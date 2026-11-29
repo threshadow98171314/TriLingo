@@ -580,17 +580,3 @@ export function FrameArt({ id }: { id: string }) {
     </svg>
   );
 }
-
-/** 商店裡的頭像框預覽：框住一個淡淡的圓 */
-export function FramePreview({ id, size = 64 }: { id: string; size?: number }) {
-  const draw = FRAMES[id];
-  return (
-    <svg width={size} height={size} viewBox="-14 -26 128 140" aria-hidden>
-      <circle cx="50" cy="50" r="46" fill="color-mix(in srgb, currentColor 10%, transparent)" />
-      <text x="50" y="62" textAnchor="middle" fontSize="34" fill={INK} opacity="0.35">
-        ?
-      </text>
-      {draw?.()}
-    </svg>
-  );
-}

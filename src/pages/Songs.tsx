@@ -156,9 +156,19 @@ export function SongsTab({ s }: { s: Save }) {
 
 // ───────── 一首歌 ─────────
 
-/** Chrome 內建的翻譯（Translator API，在裝置上翻譯，不會上傳） */
-function translatorApi(): any {
-  return typeof window !== 'undefined' ? (window as any).Translator : undefined;
+/** 用到的 Chrome 內建翻譯（Translator API）：只列出這裡用到的部分 */
+interface TranslatorLangs {
+  sourceLanguage: string;
+  targetLanguage: string;
+}
+interface TranslatorApi {
+  availability(o: TranslatorLangs): Promise<'unavailable' | 'downloadable' | 'downloading' | 'available'>;
+  create(o: TranslatorLangs & { monitor?: (m: EventTarget) => void }): Promise<{ translate(text: string): Promise<string> }>;
+}
+
+/** Chrome 內建的翻譯（Translator API，在裝置上翻譯，不會上傳）；不支援的瀏覽器是 undefined */
+function translatorApi(): TranslatorApi | undefined {
+  return typeof window !== 'undefined' ? (window as Window & { Translator?: TranslatorApi }).Translator : undefined;
 }
 
 /** 沒有內建翻譯的瀏覽器：用免費的 MyMemory 翻譯服務，一句一句翻 */
@@ -197,6 +207,7 @@ async function translateAll(texts: string[], onProgress: (msg: string) => void):
 
 async function chromeTranslate(texts: string[], onProgress: (msg: string) => void): Promise<string[]> {
   const T = translatorApi();
+  if (!T) throw new Error('這個瀏覽器沒有內建翻譯。');
   let target = 'zh-Hant';
   let avail = await T.availability({ sourceLanguage: 'ja', targetLanguage: target });
   if (avail === 'unavailable') {
@@ -208,7 +219,7 @@ async function chromeTranslate(texts: string[], onProgress: (msg: string) => voi
     sourceLanguage: 'ja',
     targetLanguage: target,
     monitor(m: EventTarget) {
-      m.addEventListener('downloadprogress', (e) => onProgress(`下載翻譯模型 ${Math.round(((e as unknown as { loaded: number }).loaded ?? 0) * 100)}%`));
+      m.addEventListener('downloadprogress', (e) => onProgress(`下載翻譯模型 ${Math.round(((e as Event & { loaded?: number }).loaded ?? 0) * 100)}%`));
     },
   });
   const out: string[] = [];

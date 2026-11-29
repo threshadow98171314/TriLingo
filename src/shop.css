@@ -299,10 +299,7 @@
 .name-fx-ice,
 .name-fx-gold,
 .name-fx-rainbow,
-.name-fx-fire,
-.title-fx-gold,
-.title-fx-rainbow,
-.title-fx-fire {
+.name-fx-fire {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -314,27 +311,23 @@
 .name-fx-ice {
   background-image: linear-gradient(90deg, #5cc8ff, #e0f7ff, #7ad8ff);
 }
-.name-fx-gold,
-.title-fx-gold {
+.name-fx-gold {
   background-image: linear-gradient(100deg, #c98a1a 0%, #ffe680 40%, #fffbe6 50%, #ffe680 60%, #c98a1a 100%);
   background-size: 250% 100%;
   animation: fx-text-shine 2.6s linear infinite;
 }
-.name-fx-rainbow,
-.title-fx-rainbow {
+.name-fx-rainbow {
   background-image: linear-gradient(90deg, #ff7a7a, #ffb35c, #ffe066, #8fdc6b, #6ab8ff, #b48cff, #ff7a7a);
   background-size: 300% 100%;
   animation: fx-text-shine 4s linear infinite;
 }
-.name-fx-fire,
-.title-fx-fire {
+.name-fx-fire {
   background-image: linear-gradient(0deg, #ff3d1a 0%, #ff9a3d 45%, #ffe066 80%, #fff6c8 100%);
   background-size: 100% 220%;
   animation: fx-text-fire 0.9s ease-in-out infinite alternate;
   filter: drop-shadow(0 0 6px rgba(255, 120, 40, 0.55));
 }
-.name-fx-neon,
-.title-fx-neon {
+.name-fx-neon {
   color: #fff;
   -webkit-text-fill-color: #fff;
   text-shadow:
@@ -580,29 +573,6 @@
 }
 .look.anim .look-art {
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 40%, transparent));
-}
-.looks-nav {
-  position: sticky;
-  top: 56px;
-  z-index: 5;
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 8px 2px;
-  margin-bottom: 8px;
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
-  backdrop-filter: blur(8px);
-  scrollbar-width: none;
-}
-.looks-nav button {
-  flex: none;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  font-weight: 700;
-  font-size: 0.85rem;
-  color: var(--text);
 }
 .mystery3 {
   margin-bottom: 14px;
@@ -1267,21 +1237,7 @@ svg [class*='sa-'] {
   }
 }
 
-/* ───────── 扭蛋機切換 ───────── */
-.machine-pick {
-  margin-bottom: 12px;
-}
-.machine-pick a {
-  padding: 8px 6px;
-  font-size: 0.9rem;
-  white-space: nowrap;
-}
-.machine-anim .gacha-machine svg {
-  filter: hue-rotate(200deg) drop-shadow(0 0 10px rgba(180, 140, 255, 0.6));
-}
-.machine-look .gacha-machine svg {
-  filter: hue-rotate(110deg) drop-shadow(0 0 10px rgba(255, 200, 90, 0.55));
-}
+/* ───────── 外觀扭蛋的結果 ───────── */
 .look-result-art {
   display: grid;
   place-items: center;
@@ -2253,7 +2209,6 @@ svg [class*='sa-'] {
 .perf-lite .session-top,
 .perf-lite .mock-grid-wrap,
 .perf-lite .jump-bar,
-.perf-lite .looks-nav,
 .perf-lite .to-top,
 .perf-lite .modal-back,
 .perf-lite .dquiz-wrap {
@@ -2263,8 +2218,7 @@ svg [class*='sa-'] {
 .perf-lite .bottomnav,
 .perf-lite .session-top,
 .perf-lite .mock-grid-wrap,
-.perf-lite .jump-bar,
-.perf-lite .looks-nav {
+.perf-lite .jump-bar {
   background: color-mix(in srgb, var(--bg) 97%, transparent);
 }
 .perf-lite .to-top {
@@ -2274,10 +2228,6 @@ svg [class*='sa-'] {
 .perf-lite .wall-art > i,
 .perf-lite .wall-art > i::after,
 .perf-lite .wall-art::after,
-.perf-lite .title-fx-gold,
-.perf-lite .title-fx-rainbow,
-.perf-lite .title-fx-fire,
-.perf-lite .title-fx-neon,
 .perf-lite .tb-bg,
 .perf-lite .tb-bg::before,
 .perf-lite .tbadge.tfx-neon,

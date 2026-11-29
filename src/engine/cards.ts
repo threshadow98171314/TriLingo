@@ -20,8 +20,6 @@ export const cardKey = (c: Card) => `${c.s}${c.r}`;
 export const sameCard = (a: Card, b: Card) => a.s === b.s && a.r === b.r;
 /** 例如「黑桃 7」 */
 export const cardName = (c: Card) => `${SUIT_NAME[c.s]} ${RANK_LABEL[c.r]}`;
-/** 例如「♠7」 */
-export const cardShort = (c: Card) => `${SUIT_SYMBOL[c.s]}${RANK_LABEL[c.r]}`;
 
 export function fullDeck(): Card[] {
   return SUITS.flatMap((s) => Array.from({ length: 13 }, (_, i) => ({ s, r: i + 1 })));

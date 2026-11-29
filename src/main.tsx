@@ -1,12 +1,14 @@
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { OUTLINE, prefetch } from './content';
+import { prefetch } from './content';
 import { initCloud } from './core/cloud';
 import { initEggs } from './core/eggs';
 import { initPerf } from './core/perf';
-import { lastStudiedLang, nextUp } from './core/progress';
+import { currentLang } from './core/currentLang';
+import { lastStudiedLang } from './core/progress';
 import { getSave, initStore } from './core/store';
+import { todayLesson } from './core/today';
 import './styles.css';
 import './fx.css';
 import './games.css';
@@ -33,11 +35,12 @@ createRoot(document.getElementById('root')!).render(
   </ErrorBoundary>,
 );
 
-// 畫面出來之後，趁空檔先把「下一堂課」的題目下載好，按「繼續」就不用等
+// 畫面出來之後，趁空檔先把「今天的學習」會上的那一課下載好，按「開始」就不用等（還沒學過任何東西的新使用者不用）
 const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 1200));
 idle(() => {
   const s = getSave();
-  const lang = lastStudiedLang(s);
-  const up = lang && nextUp(s, OUTLINE[lang]);
-  if (lang && up) prefetch(lang, { units: [up.unit.id] });
+  if (!lastStudiedLang(s)) return;
+  const lang = currentLang(s);
+  const up = todayLesson(s, lang);
+  if (up) prefetch(lang, { units: [up.unit.id] });
 });

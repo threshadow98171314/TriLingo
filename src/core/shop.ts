@@ -1,6 +1,6 @@
 // 商店的商品目錄：道具、外觀（頭像、頭像框、主題色、答對特效、稱號、喵師父裝扮）、扭蛋與每日神秘商品。
 // 價格以「每天把任務做完大約能拿 70–100 金幣」為基準。
-import { STICKERS, type Rarity } from '../art/stickers';
+import { STICKER_LIST, type Rarity } from '../art/stickerData';
 import { EGGS } from './eggData';
 import { rankOf, TIERS, TOP_TIER } from './ranks';
 import { hashStr, mulberry32, pick, type Rng } from './rng';
@@ -223,7 +223,7 @@ export const TITLES: Cosmetic[] = [
   // ───── 傳說：達成條件，專屬特效＋皇冠 ─────
   { kind: 'title', id: 'streak100', name: '百日不輟', desc: '一百天，每天都燃燒著學習的熱情。', cost: 0, tier: 5, fx: 'flame', earn: goal('連勝紀錄達到 100 天', 100, (s) => s.streak.best) },
   { kind: 'title', id: 'words5000', name: '萬語通', desc: '五千個字在腦中流動。', cost: 0, tier: 5, fx: 'aurora', earn: goal('學會 5,000 個單字或短句', 5000, (s) => learned(s)) },
-  { kind: 'title', id: 'museum', name: '貼紙博物館長', desc: '每一張貼紙都收藏在你的館裡。', cost: 0, tier: 5, fx: 'prism', earn: goal(`收集全部 ${STICKERS.length} 種貼紙`, STICKERS.length, (s) => STICKERS.filter((x) => s.stickers[x.id]).length) },
+  { kind: 'title', id: 'museum', name: '貼紙博物館長', desc: '每一張貼紙都收藏在你的館裡。', cost: 0, tier: 5, fx: 'prism', earn: goal(`收集全部 ${STICKER_LIST.length} 種貼紙`, STICKER_LIST.length, (s) => STICKER_LIST.filter((x) => s.stickers[x.id]).length) },
   { kind: 'title', id: 'egghunter', name: '彩蛋獵人', desc: '網站裡沒有你找不到的秘密。', cost: 0, tier: 5, fx: 'sakura', earn: goal(`發現全部 ${EGGS.length} 個彩蛋`, EGGS.length, (s) => EGGS.filter((e) => s.eggs[e.id]).length) },
   { kind: 'title', id: 'sage3', name: '三語聖哲', desc: '三種語言都站上了頂點。', cost: 0, tier: 5, fx: 'galaxy', earn: goal('三種語言都達到「聖哲」段位', TOP_TIER, (s) => Math.min(tierAt(s, 'en'), tierAt(s, 'ja'), tierAt(s, 'ko'))) },
   // ───── 神秘商品限定 ─────
@@ -496,7 +496,7 @@ export function rollSticker(rng: Rng, minRarity: Rarity = 'N', machine: StickerM
     r -= p;
   }
   if (order.indexOf(rarity) < order.indexOf(minRarity)) rarity = minRarity;
-  const pool = STICKERS.filter((s) => s.rarity === rarity && !!s.anim === (machine === 'anim'));
+  const pool = STICKER_LIST.filter((s) => s.rarity === rarity && !!s.anim === (machine === 'anim'));
   return pool[Math.floor(rng() * pool.length)].id;
 }
 

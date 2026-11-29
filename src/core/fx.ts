@@ -1323,15 +1323,3 @@ export function seasonOf(d: Date): AmbientKind {
   if (m <= 8) return 'firefly';
   return 'star';
 }
-
-export const SEASON_LABEL: Partial<Record<AmbientKind, string>> = {
-  sakura: '春天的櫻花',
-  clover: '春末的幸運草',
-  rain: '六月的梅雨',
-  firefly: '夏夜的螢火蟲',
-  star: '九月的秋夜星空',
-  leaf: '十月的楓葉',
-  halloween: '萬聖節',
-  ginkgo: '十一月的銀杏',
-  snow: '冬天的雪花',
-};

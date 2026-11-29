@@ -6,7 +6,7 @@ import { SECTIONS } from '../core/nav';
 import { markGuide, useSave } from '../core/store';
 import { cx } from '../core/util';
 import type { Exercise } from '../engine/exercises';
-import { href, nav } from '../router';
+import { nav } from '../router';
 import { LangBadge, Modal } from './ui';
 
 /** 某頁面第一次打開時的說明卡；按「知道了」就不再出現 */
@@ -212,14 +212,5 @@ export function ExHint({ ex }: { ex: Exercise }) {
         ✕
       </button>
     </p>
-  );
-}
-
-/** 「?」說明連結 */
-export function HelpLink({ to = '/help', children = '❓ 使用說明' }: { to?: string; children?: ReactNode }) {
-  return (
-    <a className="help-link" href={href(to)}>
-      {children}
-    </a>
   );
 }

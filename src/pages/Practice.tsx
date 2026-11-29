@@ -341,7 +341,7 @@ export function ListenPage({ lang }: { lang: LangId }) {
   // 語音清單是非同步載入的：直接開這一頁時，等語音載入後再出題
   useEffect(() => {
     if (speakable && !exercises.length) restart();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // 只在語音從「沒有」變成「有」的時候重新出題（restart 每次畫面更新都是新的函式）
   }, [speakable]);
 
   const back = `/l/${lang}/arcade`;

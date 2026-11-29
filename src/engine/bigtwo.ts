@@ -5,7 +5,7 @@
 // 順子不能有 2，A 只能當最大（10 J Q K A）。拿到梅花 3 的人先出，第一手一定要包含梅花 3。
 // 學語言的規則：玩家出牌前要答題；跟牌時答錯就算過，自己起手時答錯只能出最小的一張。
 import type { Rng } from '../core/rng';
-import { cardKey, dealHands, removeCards, sameCard, type Card, type Suit } from './cards';
+import { dealHands, removeCards, sameCard, type Card, type Suit } from './cards';
 
 export type BigTwoLevel = 'easy' | 'normal' | 'hard';
 export type ComboKind = 'single' | 'pair' | 'straight' | 'fullhouse' | 'four' | 'straightflush';
@@ -238,5 +238,3 @@ export function results(st: BigTwoState): { p: number; left: number; rank: numbe
   const sorted = [...rows].sort((a, b) => a.left - b.left || a.p - b.p);
   return sorted.map((r) => ({ ...r, rank: sorted.findIndex((x) => x.left === r.left) }));
 }
-
-export const comboKey = (c: Combo) => c.cards.map(cardKey).join(',');

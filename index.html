@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0e1220" />
+    <meta name="theme-color" content="#0d1020" />
     <meta name="description" content="TriLingo 三語道場：英文（多益）、日文（JLPT）、韓文的遊戲化自學網頁" />
     <!-- 圖示由 scripts/icons.mjs 產生；sizes 寫在 .ico 上，支援 SVG 的瀏覽器才會優先用 SVG -->
     <link rel="icon" href="./favicon.ico" sizes="32x32" />
@@ -17,6 +17,17 @@
     <meta property="og:image" content="https://threshadow98171314.github.io/TriLingo/icon-512.png" />
     <meta name="twitter:card" content="summary" />
     <title>TriLingo 三語道場</title>
+    <script>
+      // 畫面出來之前先套用上次的主題（App 啟動後會再確認一次），淺色主題才不會先閃一下深色
+      try {
+        var theme = localStorage.getItem('trilingo.theme');
+        if (theme === 'auto') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (theme === 'dark' || theme === 'light') {
+          document.documentElement.dataset.theme = theme;
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#0d1020' : '#f2f4fb');
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

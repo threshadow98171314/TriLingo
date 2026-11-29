@@ -3,8 +3,7 @@
 // - 練功：遊樂場（每日、專屬特訓、遊戲）、錯題本、模擬考
 // - 查詢：搜尋、圖鑑、觀念、五十音表／字母表、日文歌
 // 語言在上方導覽列切換。
-import { lazy, useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { CertificateModal } from '../components/Certificate';
+import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { CourseGate } from '../components/CourseGate';
 import { GuideTip } from '../components/Guide';
 import { RankLine } from '../components/RankEmblem';
@@ -28,6 +27,8 @@ const ChartTab = lazy(() => import('./tabs/Chart').then((m) => ({ default: m.Cha
 const MockTab = lazy(() => import('./Mock').then((m) => ({ default: m.MockTab })));
 const ConceptsTab = lazy(() => import('./Concepts').then((m) => ({ default: m.ConceptsTab })));
 const SongsTab = lazy(() => import('./Songs').then((m) => ({ default: m.SongsTab })));
+// 結業證書（用 canvas 畫，點開才下載）
+const CertificateModal = lazy(() => import('../components/Certificate').then((m) => ({ default: m.CertificateModal })));
 // 情境小鎮的地圖（插畫比較大）
 const TownMap = lazy(() => import('../components/TownMap').then((m) => ({ default: m.TownMap })));
 
@@ -400,7 +401,11 @@ function LearnArea({ lang, s, stageId, bank, focus, cert }: { lang: LangId; s: S
             </button>
           )}
         </header>
-        {certOpen && <CertificateModal info={{ lang, stage, name: s.name, date: s.certs[stage.id] ?? today() }} onClose={() => setCertOpen(false)} />}
+        {certOpen && (
+          <Suspense fallback={null}>
+            <CertificateModal info={{ lang, stage, name: s.name, date: s.certs[stage.id] ?? today() }} onClose={() => setCertOpen(false)} />
+          </Suspense>
+        )}
 
         {bs && (
           <SubTabs

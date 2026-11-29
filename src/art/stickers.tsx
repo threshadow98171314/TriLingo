@@ -1,36 +1,25 @@
-// 扭蛋貼紙：日本、韓國、英語圈、台灣、季節與學習主題的可愛插畫，四種稀有度；會動的動態貼紙在 stickersAnim.tsx。
+// 扭蛋貼紙的插畫：日本、韓國、英語圈、台灣、季節與學習主題的可愛插畫；會動的動態貼紙在 stickersAnim.tsx。
+// 名稱、稀有度、介紹在 stickerData.ts（存檔、商店只用資料，插畫在用得到的頁面才下載），用 id 對應。
 import type { ReactNode } from 'react';
 import { Art, Blush, Eyes, Face, Flower, INK, line, Mouth, Sparkle, starPath } from './kit';
 import { MascotBody } from './mascot';
-import { ANIM_STICKERS } from './stickersAnim';
+import { STICKER_LIST, type StickerInfo } from './stickerData';
+import { ANIM_DRAW } from './stickersAnim';
 
-export type Rarity = 'N' | 'R' | 'SR' | 'SSR';
+export { RARITY_NAME, type Rarity } from './stickerData';
 
-export interface Sticker {
-  id: string;
-  name: string;
-  rarity: Rarity;
-  /** 主題：日本、韓國、英語圈、學習、季節、台灣、傳說；會動的貼紙是「動態」 */
-  theme: '日本' | '韓國' | '英語圈' | '學習' | '季節' | '台灣' | '傳說' | '動態';
-  /** 會動的貼紙（只從動態貼紙扭蛋機抽到） */
-  anim?: boolean;
+export interface Sticker extends StickerInfo {
   /** 不加白邊的動態小零件（淡入淡出的東西加了白邊會變成方塊） */
   fx?: () => ReactNode;
-  /** 一句小介紹（收集到才看得到） */
-  note: string;
   draw: () => ReactNode;
 }
 
-export const RARITY_NAME: Record<Rarity, string> = { N: '普通', R: '稀有', SR: '超稀有', SSR: '傳說' };
+/** 一張貼紙的插畫 */
+export type StickerDraw = Pick<Sticker, 'draw' | 'fx'>;
 
-const BASE_STICKERS: Sticker[] = [
+const BASE_DRAW: Record<string, StickerDraw> = {
   // ───── 日本 ─────
-  {
-    id: 'onigiri',
-    name: '飯糰',
-    rarity: 'N',
-    theme: '日本',
-    note: 'おにぎり：便利商店最受歡迎的早餐，鮭魚（さけ）和鮪魚美乃滋（ツナマヨ）是兩大口味。',
+  onigiri: {
     draw: () => (
       <>
         <path d="M50 12 C59 12 87 60 87 72 C87 82 79 87 69 87 H31 C21 87 13 82 13 72 C13 60 41 12 50 12 Z" fill="#ffffff" {...line('#b9b9c9')} />
@@ -39,12 +28,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'sushi',
-    name: '鮭魚握壽司',
-    rarity: 'N',
-    theme: '日本',
-    note: 'サーモン：鮭魚握壽司是迴轉壽司（回転寿司）的人氣第一名。',
+  sushi: {
     draw: () => (
       <>
         <rect x="18" y="48" width="64" height="32" rx="13" fill="#ffffff" {...line('#c3c3d3')} />
@@ -58,12 +42,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'dango',
-    name: '三色糰子',
-    rarity: 'N',
-    theme: '日本',
-    note: '花見団子：賞櫻時吃的三色糰子，粉紅、白、綠代表春天。',
+  dango: {
     draw: () => (
       <>
         <path d="M50 94 V6" {...line('#c99a5b', 4)} />
@@ -76,12 +55,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'ramen',
-    name: '拉麵',
-    rarity: 'R',
-    theme: '日本',
-    note: 'ラーメン：點餐時可以說「麺かため」（麵硬一點）、「替え玉」（加麵）。',
+  ramen: {
     draw: () => (
       <>
         <path d="M42 8 L64 46" {...line('#c99a5b', 4)} />
@@ -100,12 +74,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'daruma',
-    name: '達摩',
-    rarity: 'R',
-    theme: '日本',
-    note: 'だるま：許願時先畫一隻眼睛，願望實現了再畫另一隻。',
+  daruma: {
     draw: () => (
       <>
         <path d="M50 9 C74 9 87 30 87 54 C87 77 70 91 50 91 C30 91 13 77 13 54 C13 30 26 9 50 9 Z" fill="#e8484f" {...line('#a82a32')} />
@@ -123,12 +92,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'fuji',
-    name: '富士山',
-    rarity: 'R',
-    theme: '日本',
-    note: '富士山（ふじさん）：日本最高的山，3,776 公尺。登山季節只有七、八月。',
+  fuji: {
     draw: () => (
       <>
         <circle cx="74" cy="26" r="12" fill="#ff8a7a" />
@@ -139,12 +103,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'sakura',
-    name: '櫻花',
-    rarity: 'N',
-    theme: '日本',
-    note: '桜（さくら）：三月底到四月初盛開，賞櫻叫「お花見」。',
+  sakura: {
     draw: () => (
       <>
         <Flower x={50} y={50} r={40} fill="#ffc8da" stroke="#e88aac" notch center="#fff0f5" />
@@ -154,12 +113,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'torii',
-    name: '鳥居',
-    rarity: 'R',
-    theme: '日本',
-    note: '鳥居（とりい）：神社的入口。走參道時要走兩旁，中間是神明走的路。',
+  torii: {
     draw: () => (
       <>
         <path d="M8 22 Q50 10 92 22 L89 31 Q50 21 11 31 Z" fill="#e8484f" {...line('#a82a32')} />
@@ -173,12 +127,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'koinobori',
-    name: '鯉魚旗',
-    rarity: 'R',
-    theme: '日本',
-    note: 'こいのぼり：五月五日兒童節（こどもの日）掛起來，祝男孩健康長大。',
+  koinobori: {
     draw: () => (
       <>
         <path d="M14 94 V8" {...line('#c99a5b', 4)} />
@@ -196,12 +145,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'matcha',
-    name: '抹茶',
-    rarity: 'N',
-    theme: '日本',
-    note: '抹茶（まっちゃ）：茶道裡喝之前要把碗轉兩次，讓正面朝外。',
+  matcha: {
     draw: () => (
       <>
         <path d="M44 22 Q38 15 44 8" fill="none" {...line('#c9d6c9', 3)} />
@@ -213,12 +157,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'maneki',
-    name: '招財貓',
-    rarity: 'SR',
-    theme: '日本',
-    note: '招き猫（まねきねこ）：舉右手招財、舉左手招客，兩手都舉的最貪心。',
+  maneki: {
     draw: () => (
       <>
         <path d="M72 47 C71 31 75 18 82 18 C89 18 91 30 87 47 Z" fill="#ffffff" {...line('#c3b3c2')} />
@@ -236,12 +175,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'shiba',
-    name: '柴犬',
-    rarity: 'SR',
-    theme: '日本',
-    note: '柴犬（しばいぬ）：日本最古老的犬種之一，個性獨立又忠心。',
+  shiba: {
     draw: () => (
       <>
         <path d="M19 47 L24 12 L46 29 Z" fill="#f0a253" {...line('#b86d2a')} />
@@ -261,12 +195,7 @@ const BASE_STICKERS: Sticker[] = [
     ),
   },
   // ───── 韓國 ─────
-  {
-    id: 'kimchi',
-    name: '泡菜',
-    rarity: 'N',
-    theme: '韓國',
-    note: '김치：每年冬天全家一起醃泡菜叫「김장」，已列入聯合國非物質文化遺產。',
+  kimchi: {
     draw: () => (
       <>
         <path d="M50 9 C71 13 85 36 83 58 C81 78 67 91 50 91 C33 91 19 78 17 58 C15 36 29 13 50 9 Z" fill="#ff6f5e" {...line('#c43d2e')} />
@@ -279,12 +208,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'tteokbokki',
-    name: '辣炒年糕',
-    rarity: 'N',
-    theme: '韓國',
-    note: '떡볶이：學校門口最常見的小吃，配上魚板（어묵）和炸物一起吃。',
+  tteokbokki: {
     draw: () => (
       <>
         <ellipse cx="50" cy="74" rx="41" ry="14" fill="#ffffff" {...line('#c3c3d3')} />
@@ -301,12 +225,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'kimbap',
-    name: '紫菜飯捲',
-    rarity: 'N',
-    theme: '韓國',
-    note: '김밥：校外教學、野餐必備，切成一片一片方便分著吃。',
+  kimbap: {
     draw: () => (
       <>
         <circle cx="50" cy="50" r="38" fill="#2f4a3a" {...line('#1e2f26')} />
@@ -320,12 +239,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'bibimbap',
-    name: '石鍋拌飯',
-    rarity: 'R',
-    theme: '韓國',
-    note: '비빔밥：「비빔」是拌、「밥」是飯。吃之前要先全部拌勻。',
+  bibimbap: {
     draw: () => (
       <>
         <path d="M11 46 H89 C89 70 72 87 50 87 C28 87 11 70 11 46 Z" fill="#9aa0b5" {...line('#555a6e')} />
@@ -340,12 +254,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'mugunghwa',
-    name: '木槿花',
-    rarity: 'R',
-    theme: '韓國',
-    note: '무궁화：韓國的國花，名字是「無窮花」的意思，象徵永不凋零。',
+  mugunghwa: {
     draw: () => (
       <>
         <Flower x={50} y={50} r={40} fill="#ffd3e8" stroke="#e28ab4" center="#d6336c" />
@@ -359,12 +268,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'hotteok',
-    name: '糖餅',
-    rarity: 'N',
-    theme: '韓國',
-    note: '호떡：冬天的路邊攤小吃，裡面包著黑糖和堅果，小心燙口！',
+  hotteok: {
     draw: () => (
       <>
         <path d="M70 18 Q66 12 70 6" fill="none" {...line('#d6d6e6', 3)} />
@@ -375,12 +279,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'bungeoppang',
-    name: '鯛魚燒',
-    rarity: 'R',
-    theme: '韓國',
-    note: '붕어빵（日本叫たい焼き）：你是從頭吃還是從尾巴吃？',
+  bungeoppang: {
     draw: () => (
       <>
         <path d="M13 50 C21 27 56 21 74 35 L91 23 L86 50 L91 77 L74 65 C56 79 21 73 13 50 Z" fill="#eaa85a" {...line('#b0702a')} />
@@ -396,12 +295,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'bananamilk',
-    name: '香蕉牛奶',
-    rarity: 'N',
-    theme: '韓國',
-    note: '바나나맛 우유：胖胖的罐子是招牌，泡完汗蒸幕（찜질방）來一瓶最對味。',
+  bananamilk: {
     draw: () => (
       <>
         <path d="M57 3 L53 24" {...line('#ff7ab6', 3.5)} />
@@ -412,12 +306,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'namsan',
-    name: '南山塔',
-    rarity: 'SR',
-    theme: '韓國',
-    note: '남산타워：首爾的地標，情侶會在欄杆上掛「愛情鎖」。',
+  namsan: {
     draw: () => (
       <>
         <path d="M6 92 Q50 64 94 92 Z" fill="#86d36a" {...line('#4f9a3a')} />
@@ -434,12 +323,7 @@ const BASE_STICKERS: Sticker[] = [
     ),
   },
   // ───── 英語圈 ─────
-  {
-    id: 'teacup',
-    name: '下午茶',
-    rarity: 'N',
-    theme: '英語圈',
-    note: 'afternoon tea：英國人愛喝茶，「a cup of tea」也可以用來比喻「喜歡的東西」。',
+  teacup: {
     draw: () => (
       <>
         <path d="M36 26 Q32 19 36 12" fill="none" {...line('#d6d6e6', 3)} />
@@ -454,12 +338,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'bigben',
-    name: '大笨鐘',
-    rarity: 'R',
-    theme: '英語圈',
-    note: 'Big Ben：其實是鐘樓裡那口大鐘的名字，鐘樓本身叫 Elizabeth Tower。',
+  bigben: {
     draw: () => (
       <>
         <path d="M37 26 L50 5 L63 26 Z" fill="#8b97c2" {...line('#4f5a85')} />
@@ -476,12 +355,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'bus',
-    name: '雙層巴士',
-    rarity: 'R',
-    theme: '英語圈',
-    note: 'double-decker bus：倫敦的紅色雙層巴士，坐上層最前排可以看街景。',
+  bus: {
     draw: () => (
       <>
         <rect x="9" y="18" width="82" height="62" rx="11" fill="#e8484f" {...line('#a82a32')} />
@@ -497,12 +371,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'burger',
-    name: '漢堡',
-    rarity: 'N',
-    theme: '英語圈',
-    note: '點餐時說「For here or to go?」——內用還是外帶？',
+  burger: {
     draw: () => (
       <>
         <path d="M15 47 C15 21 85 21 85 47 Z" fill="#f2b45c" {...line('#c27a2a')} />
@@ -519,12 +388,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'pizza',
-    name: '披薩',
-    rarity: 'N',
-    theme: '英語圈',
-    note: '一片披薩是「a slice of pizza」，整個是「a whole pizza」。',
+  pizza: {
     draw: () => (
       <>
         <path d="M13 22 Q50 7 87 22 L50 93 Z" fill="#ffd66b" {...line('#d99a20')} />
@@ -536,12 +400,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'umbrella',
-    name: '雨傘',
-    rarity: 'N',
-    theme: '英語圈',
-    note: '「It’s raining cats and dogs.」是「下大雨」，不是天上掉下貓狗。',
+  umbrella: {
     draw: () => (
       <>
         <path d="M9 50 C9 26 29 11 50 11 C71 11 91 26 91 50 Q83 44 75 50 Q67 44 59 50 Q50 44 41 50 Q33 44 25 50 Q17 44 9 50 Z" fill="#a8d8ff" {...line('#4f9ad9')} />
@@ -554,12 +413,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'crown',
-    name: '皇冠',
-    rarity: 'SR',
-    theme: '英語圈',
-    note: '英國王室的王冠收藏在倫敦塔，平常就能買票參觀。',
+  crown: {
     draw: () => (
       <>
         <path d="M13 76 L17 30 L35 50 L50 21 L65 50 L83 30 L87 76 Z" fill="#ffd34d" {...line('#c99a2a')} />
@@ -573,12 +427,7 @@ const BASE_STICKERS: Sticker[] = [
     ),
   },
   // ───── 學習 ─────
-  {
-    id: 'pencil',
-    name: '鉛筆',
-    rarity: 'N',
-    theme: '學習',
-    note: '鉛筆：日文「鉛筆（えんぴつ）」、韓文「연필」，連讀音都很像！',
+  pencil: {
     draw: () => (
       <g transform="rotate(-35 50 50)">
         <rect x="20" y="39" width="55" height="22" fill="#ffd34d" {...line('#c99a2a')} />
@@ -590,12 +439,7 @@ const BASE_STICKERS: Sticker[] = [
       </g>
     ),
   },
-  {
-    id: 'book',
-    name: '單字書',
-    rarity: 'N',
-    theme: '學習',
-    note: '每天背十個字，一年就是三千六百五十個字。',
+  book: {
     draw: () => (
       <>
         <rect x="21" y="12" width="58" height="76" rx="6" fill="#6a8cff" {...line('#3a5ad0')} />
@@ -606,12 +450,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'star',
-    name: '金色星星',
-    rarity: 'R',
-    theme: '學習',
-    note: '三顆星過關！全對的感覺最棒了。',
+  star: {
     draw: () => (
       <>
         <path d={starPath(50, 53, 44, 21)} fill="#ffd34d" {...line('#d99a20')} />
@@ -619,12 +458,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'trophy',
-    name: '獎盃',
-    rarity: 'SR',
-    theme: '學習',
-    note: '多益 990、日檢 N1、TOPIK 6 級——下一座獎盃就是你的。',
+  trophy: {
     draw: () => (
       <>
         <path d="M30 22 H18 C18 37 24 43 32 43" fill="none" {...line('#c99a2a', 4)} />
@@ -637,12 +471,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'bulb',
-    name: '靈光燈泡',
-    rarity: 'N',
-    theme: '學習',
-    note: '「啊！原來是這個意思！」——懂了的那一刻最開心。',
+  bulb: {
     draw: () => (
       <>
         <g {...line('#ffd34d', 3)}>
@@ -658,12 +487,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'rainbow',
-    name: '彩虹',
-    rarity: 'R',
-    theme: '學習',
-    note: '三種語言的彩虹：英文 rainbow、日文 虹（にじ）、韓文 무지개。',
+  rainbow: {
     draw: () => (
       <>
         {['#ff7a7a', '#ffb35c', '#ffe066', '#8fdc6b', '#6ab8ff', '#b48cff'].map((c, i) => (
@@ -679,12 +503,7 @@ const BASE_STICKERS: Sticker[] = [
     ),
   },
   // ───── 季節與節慶 ─────
-  {
-    id: 'furin',
-    name: '風鈴',
-    rarity: 'R',
-    theme: '季節',
-    note: '風鈴（ふうりん）：日本夏天的聲音，叮鈴叮鈴聽起來就涼快。',
+  furin: {
     draw: () => (
       <>
         <path d="M50 6 V16" {...line('#8a93b8', 2)} />
@@ -698,12 +517,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'suika',
-    name: '西瓜',
-    rarity: 'N',
-    theme: '季節',
-    note: '西瓜（すいか）／수박／watermelon：夏天海邊的「打西瓜」（スイカ割り）是日本的經典遊戲。',
+  suika: {
     draw: () => (
       <>
         <path d="M8 38 H92 C92 64 74 84 50 84 C26 84 8 64 8 38 Z" fill="#3fa34d" {...line('#2a6e34')} />
@@ -718,12 +532,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'hanabi',
-    name: '夏日花火',
-    rarity: 'SR',
-    theme: '季節',
-    note: '花火大会（はなびたいかい）：穿上浴衣去看煙火，是日本夏天最浪漫的活動。',
+  hanabi: {
     draw: () => (
       <>
         <circle cx="50" cy="44" r="40" fill="#241a5a" />
@@ -741,12 +550,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'momiji',
-    name: '紅葉',
-    rarity: 'N',
-    theme: '季節',
-    note: '紅葉（もみじ）／단풍：秋天到京都、雪嶽山賞楓，日文叫「紅葉狩り（もみじがり）」。',
+  momiji: {
     draw: () => (
       <>
         <path d="M50 8 L57 30 L74 18 L68 40 L90 38 L72 54 L84 66 L60 62 L56 80 L50 70 L44 80 L40 62 L16 66 L28 54 L10 38 L32 40 L26 18 L43 30 Z" fill="#ff7043" {...line('#c43d1a')} />
@@ -755,12 +559,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'tsukimi',
-    name: '月見糰子',
-    rarity: 'R',
-    theme: '季節',
-    note: '月見（つきみ）：中秋夜擺上糰子和芒草賞月，韓國的中秋則是秋夕（추석）。',
+  tsukimi: {
     draw: () => (
       <>
         <circle cx="74" cy="22" r="16" fill="#fff3a6" {...line('#d9b020', 2.4)} />
@@ -781,12 +580,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'snowman',
-    name: '雪人',
-    rarity: 'N',
-    theme: '季節',
-    note: '雪だるま（ゆきだるま）／눈사람／snowman：日本的雪人只有兩顆球，像不倒翁。',
+  snowman: {
     draw: () => (
       <>
         <circle cx="50" cy="66" r="24" fill="#ffffff" {...line('#b9c4d6')} />
@@ -800,12 +594,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'kotatsu',
-    name: '暖桌與橘子',
-    rarity: 'R',
-    theme: '季節',
-    note: 'こたつ：冬天在暖桌裡吃橘子（みかん），一坐下就再也不想起來。',
+  kotatsu: {
     draw: () => (
       <>
         <path d="M10 56 H90 L84 86 H16 Z" fill="#ff9fbf" {...line('#d9578f')} />
@@ -819,12 +608,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'xmas',
-    name: '聖誕樹',
-    rarity: 'N',
-    theme: '季節',
-    note: 'Merry Christmas！日本的聖誕節要吃炸雞和草莓蛋糕。',
+  xmas: {
     draw: () => (
       <>
         <path d="M50 10 L72 40 H62 L80 64 H66 L86 88 H14 L34 64 H20 L38 40 H28 Z" fill="#4cc38a" {...line('#2a7a52')} />
@@ -836,12 +620,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'pumpkin',
-    name: '南瓜燈',
-    rarity: 'N',
-    theme: '季節',
-    note: 'Trick or treat! 萬聖節（ハロウィン／핼러윈）的南瓜燈叫 jack-o\'-lantern。',
+  pumpkin: {
     draw: () => (
       <>
         <path d="M50 22 C52 14 58 10 62 12" fill="none" {...line('#3f9a3a', 4)} />
@@ -853,12 +632,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'tanabata',
-    name: '七夕許願',
-    rarity: 'R',
-    theme: '季節',
-    note: '七夕（たなばた）：把願望寫在短冊（たんざく）上綁在竹子上，例如「日本語が上手になりますように」。',
+  tanabata: {
     draw: () => (
       <>
         <path d="M30 92 C34 60 42 30 56 8" fill="none" {...line('#3f8a3a', 4)} />
@@ -885,12 +659,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'songpyeon',
-    name: '松片',
-    rarity: 'R',
-    theme: '季節',
-    note: '송편：韓國秋夕（추석）一家人一起包的半月形年糕，傳說包得漂亮會生出漂亮的女兒。',
+  songpyeon: {
     draw: () => (
       <>
         <ellipse cx="50" cy="80" rx="40" ry="9" fill="#d6c3a0" {...line('#8a7a5a', 2.4)} />
@@ -902,12 +671,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'kagami',
-    name: '鏡餅',
-    rarity: 'SR',
-    theme: '季節',
-    note: '鏡餅（かがみもち）：新年擺在家裡的兩層年糕，上面放一顆橘子（だいだい），祈求家族代代相傳。',
+  kagami: {
     draw: () => (
       <>
         <path d="M16 78 H84 L78 92 H22 Z" fill="#c98a5b" {...line('#8a5a33', 2.6)} />
@@ -922,12 +686,7 @@ const BASE_STICKERS: Sticker[] = [
     ),
   },
   // ───── 台灣 ─────
-  {
-    id: 'bubbletea',
-    name: '珍珠奶茶',
-    rarity: 'R',
-    theme: '台灣',
-    note: '珍珠奶茶：日文叫「タピオカミルクティー」，韓文叫「버블티」，全世界都愛。',
+  bubbletea: {
     draw: () => (
       <>
         <path d="M60 4 L52 40" {...line('#ff6b81', 6)} />
@@ -950,12 +709,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'xiaolongbao',
-    name: '小籠包',
-    rarity: 'N',
-    theme: '台灣',
-    note: '小籠包：日文「ショーロンポー」、韓文「샤오롱바오」，記得先戳破喝湯再吃喔。',
+  xiaolongbao: {
     draw: () => (
       <>
         <ellipse cx="50" cy="78" rx="42" ry="12" fill="#d6a06b" {...line('#8a5a33')} />
@@ -966,12 +720,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'taipei101',
-    name: '台北 101',
-    rarity: 'SR',
-    theme: '台灣',
-    note: '台北 101：跨年煙火的主角。日文「タイペイ・イチマルイチ」，英文 Taipei 101。',
+  taipei101: {
     draw: () => (
       <>
         <path d="M49 2 V14" {...line('#8a93b8', 2)} />
@@ -985,12 +734,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'pineapplecake',
-    name: '鳳梨酥',
-    rarity: 'N',
-    theme: '台灣',
-    note: '鳳梨酥：台灣人送日本、韓國朋友的必備伴手禮（お土産／선물）。',
+  pineapplecake: {
     draw: () => (
       <>
         <rect x="16" y="32" width="68" height="46" rx="8" fill="#f2c26b" {...line('#c98a1a')} />
@@ -1000,12 +744,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'chickenfillet',
-    name: '大雞排',
-    rarity: 'N',
-    theme: '台灣',
-    note: '雞排：夜市的國民美食，比臉還大！要辣嗎？',
+  chickenfillet: {
     draw: () => (
       <>
         <path d="M22 26 C34 10 70 12 80 28 C92 46 86 72 70 82 C54 92 30 88 20 72 C10 56 12 38 22 26 Z" fill="#e8a24d" {...line('#a8641a')} />
@@ -1020,12 +759,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'skylantern',
-    name: '平溪天燈',
-    rarity: 'SSR',
-    theme: '台灣',
-    note: '天燈：在平溪把願望寫在天燈上放飛。日文「ランタン」、韓文「풍등」。祝你考試順利！',
+  skylantern: {
     draw: () => (
       <>
         <circle cx="50" cy="44" r="40" fill="#ffd34d" opacity="0.18" />
@@ -1043,12 +777,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'nightmarket',
-    name: '夜市',
-    rarity: 'R',
-    theme: '台灣',
-    note: '夜市（ナイトマーケット／야시장）：士林、饒河、逢甲……邊吃邊逛最開心。',
+  nightmarket: {
     draw: () => (
       <>
         <path d="M8 34 L50 14 L92 34 Z" fill="#ff6b81" {...line('#c43d4e')} />
@@ -1062,12 +791,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'mangoice',
-    name: '芒果冰',
-    rarity: 'R',
-    theme: '台灣',
-    note: '芒果冰：夏天最幸福的甜點。日文「マンゴーかき氷」，韓文「망고빙수」。',
+  mangoice: {
     draw: () => (
       <>
         <path d="M14 58 H86 L74 86 H26 Z" fill="#e8f6ff" {...line('#8fb6d9')} />
@@ -1088,12 +812,7 @@ const BASE_STICKERS: Sticker[] = [
     ),
   },
   // ───── 第二彈：日本 ─────
-  {
-    id: 'bento',
-    name: '便當',
-    rarity: 'N',
-    theme: '日本',
-    note: 'お弁当：日本的便當常有章魚香腸（タコさんウインナー）和玉子燒（卵焼き）。',
+  bento: {
     draw: () => (
       <>
         <rect x="10" y="22" width="80" height="62" rx="11" fill="#e0574a" {...line('#a8332a')} />
@@ -1114,12 +833,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'kokeshi',
-    name: '小芥子木偶',
-    rarity: 'N',
-    theme: '日本',
-    note: 'こけし：東北地方溫泉街的木頭娃娃，頭圓圓、身體是一根圓柱。',
+  kokeshi: {
     draw: () => (
       <>
         <path d="M33 52 H67 L71 92 H29 Z" fill="#e94b5b" {...line('#b02a3a')} />
@@ -1132,12 +846,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'onsen',
-    name: '溫泉猴',
-    rarity: 'R',
-    theme: '日本',
-    note: '温泉（おんせん）：長野的地獄谷野猿公苑，冬天猴子會泡溫泉取暖。泡湯前要先洗身體喔！',
+  onsen: {
     draw: () => (
       <>
         <g fill="none" {...line('#9fb3d9', 2.6)}>
@@ -1154,12 +863,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'shinkansen',
-    name: '新幹線',
-    rarity: 'R',
-    theme: '日本',
-    note: '新幹線（しんかんせん）：東京到大阪只要兩個半小時。車內廣播「まもなく、京都です」。',
+  shinkansen: {
     draw: () => (
       <>
         <path d="M6 68 C6 50 24 38 50 38 H92 V74 H12 C8 74 6 72 6 68 Z" fill="#ffffff" {...line('#9aa6c4')} />
@@ -1178,12 +882,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'tanuki',
-    name: '狸貓',
-    rarity: 'SR',
-    theme: '日本',
-    note: '狸（たぬき）：傳說頭上放一片葉子就能變身。烏龍麵加天婦羅碎叫「たぬきうどん」。',
+  tanuki: {
     draw: () => (
       <>
         <circle cx="27" cy="26" r="10" fill="#8a5d3a" {...line('#5a3d23')} />
@@ -1206,12 +905,7 @@ const BASE_STICKERS: Sticker[] = [
     ),
   },
   // ───── 第二彈：韓國 ─────
-  {
-    id: 'dalgona',
-    name: '椪糖',
-    rarity: 'N',
-    theme: '韓國',
-    note: '달고나：用針沿著圖案把形狀完整挖出來就贏了，因為韓劇《魷魚遊戲》紅遍全世界。',
+  dalgona: {
     draw: () => (
       <>
         <circle cx="50" cy="52" r="39" fill="#e3a043" {...line('#b57524')} />
@@ -1221,12 +915,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'patbingsu',
-    name: '紅豆刨冰',
-    rarity: 'N',
-    theme: '韓國',
-    note: '팥빙수：紅豆刨冰加上麻糬塊（떡），夏天的咖啡廳必點。',
+  patbingsu: {
     draw: () => (
       <>
         <path d="M14 56 H86 C86 76 70 88 50 88 C30 88 14 76 14 56 Z" fill="#d9ecff" {...line('#7aa6d9')} />
@@ -1239,12 +928,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'hanbok',
-    name: '韓服',
-    rarity: 'R',
-    theme: '韓國',
-    note: '한복：上衣叫저고리、裙子叫치마，袖子的彩色條紋叫색동。過節（설날、추석）時穿。',
+  hanbok: {
     draw: () => (
       <>
         <path d="M31 52 C23 70 18 84 16 92 H84 C82 84 77 70 69 52 Z" fill="#ff5d8f" {...line('#c43a6a')} />
@@ -1261,12 +945,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'hahoe',
-    name: '河回面具',
-    rarity: 'SR',
-    theme: '韓國',
-    note: '하회탈：安東河回村的木頭面具，笑瞇瞇的眼睛和會動的下巴是特色，是韓國的國寶。',
+  hahoe: {
     draw: () => (
       <>
         <path d="M22 30 C22 12 78 12 78 30 C80 50 76 66 50 70 C24 66 20 50 22 30 Z" fill="#e8c18f" {...line('#9a6a3a')} />
@@ -1280,12 +959,7 @@ const BASE_STICKERS: Sticker[] = [
     ),
   },
   // ───── 第二彈：英語圈 ─────
-  {
-    id: 'taxi',
-    name: '黃色計程車',
-    rarity: 'N',
-    theme: '英語圈',
-    note: 'Yellow cab：紐約的黃色計程車。上車說 “Could you take me to …, please?”',
+  taxi: {
     draw: () => (
       <>
         <rect x="38" y="18" width="24" height="10" rx="2.5" fill="#3a3340" />
@@ -1308,12 +982,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'donut',
-    name: '甜甜圈',
-    rarity: 'N',
-    theme: '英語圈',
-    note: 'Doughnut：美國警察最愛的甜點（刻板印象）。點餐可以說 “A glazed doughnut, please.”',
+  donut: {
     draw: () => (
       <>
         <circle cx="50" cy="52" r="37" fill="#e2a35f" {...line('#a8672e')} />
@@ -1332,12 +1001,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'kangaroo',
-    name: '袋鼠',
-    rarity: 'R',
-    theme: '英語圈',
-    note: 'Kangaroo：澳洲的國寶，媽媽的育兒袋裡有寶寶（joey）。澳洲人打招呼說 “G’day, mate!”',
+  kangaroo: {
     draw: () => (
       <>
         <ellipse cx="38" cy="16" rx="6" ry="13" fill="#d9925a" {...line('#9a5a2a')} transform="rotate(-15 38 16)" />
@@ -1352,12 +1016,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'liberty',
-    name: '自由女神',
-    rarity: 'SR',
-    theme: '英語圈',
-    note: 'Statue of Liberty：法國送給美國的禮物，右手舉著火炬，左手拿著寫了 JULY IV MDCCLXXVI 的書板。',
+  liberty: {
     draw: () => (
       <>
         <path d="M30 60 C26 76 26 86 28 94 H66 C68 84 66 72 62 60 Z" fill="#7fd1b9" {...line('#3f9a80')} />
@@ -1378,12 +1037,7 @@ const BASE_STICKERS: Sticker[] = [
     ),
   },
   // ───── 第二彈：台灣 ─────
-  {
-    id: 'lurou',
-    name: '滷肉飯',
-    rarity: 'N',
-    theme: '台灣',
-    note: '滷肉飯：台灣的國民美食。日文「ルーローハン」，韓文「루러우판」。',
+  lurou: {
     draw: () => (
       <>
         <path d="M12 52 H88 C88 74 72 88 50 88 C28 88 12 74 12 52 Z" fill="#ffffff" {...line('#9aa6c4')} />
@@ -1402,12 +1056,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'guabao',
-    name: '刈包',
-    rarity: 'N',
-    theme: '台灣',
-    note: '刈包：又叫虎咬豬，夾滷五花肉、酸菜和花生粉。英文菜單常寫 “Taiwanese pork belly bun”。',
+  guabao: {
     draw: () => (
       <>
         <path d="M12 58 C12 78 30 87 50 87 C70 87 88 78 88 58 Z" fill="#fff8ee" {...line('#d9cbb0')} />
@@ -1424,12 +1073,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'scooter',
-    name: '機車',
-    rarity: 'R',
-    theme: '台灣',
-    note: '機車：台灣街頭最常見的交通工具。日文叫「スクーター」，韓文叫「스쿠터」。',
+  scooter: {
     draw: () => (
       <>
         <circle cx="26" cy="76" r="11" fill="#3a3340" />
@@ -1444,12 +1088,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'blackbear',
-    name: '台灣黑熊',
-    rarity: 'SR',
-    theme: '台灣',
-    note: '台灣黑熊：胸前有白色的 V 字。日文「タイワンツキノワグマ」，韓文「대만흑곰」。',
+  blackbear: {
     draw: () => (
       <>
         <circle cx="25" cy="22" r="10" fill="#2f2f38" />
@@ -1473,12 +1112,7 @@ const BASE_STICKERS: Sticker[] = [
     ),
   },
   // ───── 第二彈：季節 ─────
-  {
-    id: 'teru',
-    name: '晴天娃娃',
-    rarity: 'N',
-    theme: '季節',
-    note: 'てるてる坊主：梅雨季掛在窗邊，祈求明天放晴。',
+  teru: {
     draw: () => (
       <>
         <path d="M50 2 V14" {...line('#9aa6c4', 2)} />
@@ -1491,12 +1125,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'ajisai',
-    name: '紫陽花',
-    rarity: 'N',
-    theme: '季節',
-    note: '紫陽花（あじさい）：六月梅雨季的代表花，鎌倉的明月院有「繡球花寺」之稱。',
+  ajisai: {
     draw: () => (
       <>
         <path d="M24 74 C14 66 16 54 30 60 C34 66 32 72 24 74 Z" fill="#6fbf4a" {...line('#3f8a2a', 2)} />
@@ -1521,12 +1150,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'sunflower',
-    name: '向日葵',
-    rarity: 'N',
-    theme: '季節',
-    note: 'ひまわり／해바라기／sunflower：夏天的花，總是面向太陽。',
+  sunflower: {
     draw: () => (
       <>
         <path d="M50 70 V96" {...line('#5aa83a', 5)} />
@@ -1542,12 +1166,7 @@ const BASE_STICKERS: Sticker[] = [
     ),
   },
   // ───── 第二彈：學習 ─────
-  {
-    id: 'eraser',
-    name: '橡皮擦',
-    rarity: 'N',
-    theme: '學習',
-    note: 'eraser（美）／rubber（英）／消しゴム／지우개：寫錯了沒關係，擦掉重來！',
+  eraser: {
     draw: () => (
       <>
         <g transform="rotate(-8 50 54)">
@@ -1564,12 +1183,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'headphones',
-    name: '耳機',
-    rarity: 'N',
-    theme: '學習',
-    note: '聽力練習的好夥伴。多益 Part 2 的問答題，一定要聽清楚第一個字（Who、When、Where）。',
+  headphones: {
     draw: () => (
       <>
         <path d="M22 58 C22 22 78 22 78 58" fill="none" {...line('#5a6aa8', 8)} />
@@ -1586,12 +1200,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'blocks',
-    name: '三語積木',
-    rarity: 'R',
-    theme: '學習',
-    note: 'A、あ、가：一塊一塊疊上去，三種語言的基礎就打好了。',
+  blocks: {
     draw: () => (
       <>
         {[
@@ -1611,12 +1220,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'owl',
-    name: '貓頭鷹博士',
-    rarity: 'SR',
-    theme: '學習',
-    note: 'owl／フクロウ（不苦労＝不吃苦）／부엉이：日本人覺得貓頭鷹會帶來好運。',
+  owl: {
     draw: () => (
       <>
         <path d="M24 34 L28 18 L38 28 Z M76 34 L72 18 L62 28 Z" fill="#8a6a46" {...line('#5a4228', 2)} />
@@ -1640,12 +1244,7 @@ const BASE_STICKERS: Sticker[] = [
     ),
   },
   // ───── 傳說 ─────
-  {
-    id: 'goldcat',
-    name: '金色喵師父',
-    rarity: 'SSR',
-    theme: '傳說',
-    note: '傳說摸到金色喵師父的人，考試都會過。',
+  goldcat: {
     draw: () => (
       <>
         <MascotBody gold />
@@ -1654,12 +1253,7 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'globe',
-    name: '三語地球',
-    rarity: 'SSR',
-    theme: '傳說',
-    note: '會三種語言，世界就大了三倍。',
+  globe: {
     draw: () => (
       <>
         <circle cx="50" cy="52" r="34" fill="#74bfff" {...line('#3a7fd0')} />
@@ -1683,9 +1277,13 @@ const BASE_STICKERS: Sticker[] = [
       </>
     ),
   },
-];
+};
 
-export const STICKERS: Sticker[] = [...BASE_STICKERS, ...ANIM_STICKERS];
+/** 全部的貼紙：資料加上插畫 */
+const DRAW: Record<string, StickerDraw> = { ...BASE_DRAW, ...ANIM_DRAW };
+/** 有插畫的貼紙 id（測試用來檢查和資料一一對應） */
+export const STICKER_ART_IDS = Object.keys(DRAW);
+export const STICKERS: Sticker[] = STICKER_LIST.map((s) => ({ ...s, ...DRAW[s.id] }));
 
 export const STICKER_BY_ID = new Map(STICKERS.map((s) => [s.id, s]));
 

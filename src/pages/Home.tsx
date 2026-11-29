@@ -1,7 +1,6 @@
 // 「今天」頁：連勝與每日目標、一鍵開始今天的學習（先複習、再上新課）、三種語言的進度、每日任務。
 // 只看存檔和大綱，不用下載題目。小知識、諺語、一週紀錄在「我的」頁。學習目標的每週計畫也在今天的卡片上。
-import { useRef, useState, type CSSProperties } from 'react';
-import { GoalModal } from '../components/GoalModal';
+import { lazy, Suspense, useRef, useState, type CSSProperties } from 'react';
 import { GuideTip } from '../components/Guide';
 import { Mascot } from '../components/Mascot';
 import { RankEmblem } from '../components/RankEmblem';
@@ -21,6 +20,9 @@ import { claimChest, claimQuest, useSave } from '../core/store';
 import { todayPlan } from '../core/today';
 import { cx, sum, zhJoin } from '../core/util';
 import { href, lessonPath } from '../router';
+
+// 設定學習目標的視窗：點開才下載
+const GoalModal = lazy(() => import('../components/GoalModal').then((m) => ({ default: m.GoalModal })));
 
 function GoalRing({ value, goal }: { value: number; goal: number }) {
   const R = 52;
@@ -156,7 +158,11 @@ function TodayCard({ s }: { s: Save }) {
       <a className="btn primary wide today-go" href={href(start)}>
         {label}
       </a>
-      {goalOpen && <GoalModal lang={lang} onClose={() => setGoalOpen(false)} />}
+      {goalOpen && (
+        <Suspense fallback={null}>
+          <GoalModal lang={lang} onClose={() => setGoalOpen(false)} />
+        </Suspense>
+      )}
     </section>
   );
 }

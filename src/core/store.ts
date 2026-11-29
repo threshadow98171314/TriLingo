@@ -10,7 +10,7 @@ import { newProg, rolloverStreak, srsReview, srsTouch, touchStreak } from './log
 import { CHEST_COINS, questsFor } from './quests';
 import { rankOf } from './ranks';
 import { randInt } from './rng';
-import { STICKER_BY_ID, type Rarity } from '../art/stickers';
+import { STICKER_INFO, type Rarity } from '../art/stickerData';
 import type { SongLine } from './songs';
 import { BOARD_LIMITS, cleanBoardItem, defaultSave, emptyDay, migrate, type BoardItem, type DayLog, type Save, type Settings } from './save';
 import {
@@ -781,7 +781,7 @@ export interface GachaPull {
 function addSticker(d: Save, id: string): GachaPull {
   const fresh = !d.stickers[id];
   d.stickers[id] = (d.stickers[id] ?? 0) + 1;
-  const st = STICKER_BY_ID.get(id);
+  const st = STICKER_INFO.get(id);
   const refund = fresh || !st ? 0 : DUPE_REFUND[st.rarity];
   addCoins(d, refund);
   return { id, fresh, refund };
@@ -802,7 +802,7 @@ export function pullGacha(n: 1 | 10, machine: StickerMachine = 'basic'): GachaPu
     const res: GachaPull[] = [];
     for (let i = 0; i < n; i++) {
       const last = n === 10 && i === n - 1;
-      const hit = res.some((r) => order.indexOf(STICKER_BY_ID.get(r.id)?.rarity ?? 'N') >= order.indexOf(floor));
+      const hit = res.some((r) => order.indexOf(STICKER_INFO.get(r.id)?.rarity ?? 'N') >= order.indexOf(floor));
       res.push(addSticker(d, rollSticker(Math.random, last && !hit ? floor : 'N', machine)));
     }
     d.stats.gacha += n;
@@ -821,7 +821,7 @@ export function setBoard(patch: { items?: BoardItem[]; bg?: string }) {
     const items = (patch.items ?? d.board.items)
       .filter((it) => {
         used[it.id] = (used[it.id] ?? 0) + 1;
-        return STICKER_BY_ID.has(it.id) && used[it.id] <= (d.stickers[it.id] ?? 0);
+        return STICKER_INFO.has(it.id) && used[it.id] <= (d.stickers[it.id] ?? 0);
       })
       .slice(0, BOARD_LIMITS.max)
       .map(cleanBoardItem);
@@ -886,7 +886,7 @@ function tenPulls(d: Save): GachaPull[] {
   const res: GachaPull[] = [];
   for (let i = 0; i < 10; i++) {
     const last = i === 9;
-    const rare = res.some((r) => STICKER_BY_ID.get(r.id)?.rarity !== 'N');
+    const rare = res.some((r) => STICKER_INFO.get(r.id)?.rarity !== 'N');
     res.push(addSticker(d, rollSticker(Math.random, last && !rare ? 'R' : 'N')));
   }
   d.stats.gacha += 10;

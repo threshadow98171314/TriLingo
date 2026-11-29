@@ -230,7 +230,6 @@ export function Session({
       sfx.combo(level);
     }
     // 只在回饋出現的那一刻播放
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fb]);
 
   // 「繼續」按鈕一出現就取得焦點，按 Enter 即可前進

@@ -1,5 +1,5 @@
 // 成就：value(存檔) 達到 goal 就解鎖，同時可以拿來畫進度條。
-import { STICKERS } from '../art/stickers';
+import { STICKER_LIST } from '../art/stickerData';
 import { EGGS } from './eggData';
 import { rankOf, TIERS } from './ranks';
 import type { Save } from './save';
@@ -57,7 +57,7 @@ const a = (
 const RANK_ICONS = ['', '🥉', '🥈', '🥇', '💠', '💎', '🔮', '🏵️', '🔥', '👑'];
 
 /** 收集到的貼紙種類數 */
-const stickers = (s: Save) => STICKERS.filter((x) => (s.stickers[x.id] ?? 0) > 0).length;
+const stickers = (s: Save) => STICKER_LIST.filter((x) => (s.stickers[x.id] ?? 0) > 0).length;
 
 export const ACHIEVEMENTS: Achievement[] = [
   a('學習', 'lesson_1', '🎬', '踏出第一步', '完成第一堂課', 1, (s) => s.stats.lessons, 10),
@@ -107,8 +107,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   a('收藏', 'sticker_1', '🎴', '第一張貼紙', '從扭蛋機抽到第一張貼紙', 1, stickers, 10),
   a('收藏', 'sticker_12', '📒', '貼紙收藏家', '收集 12 種貼紙', 12, stickers, 60),
   a('收藏', 'sticker_30', '📚', '貼紙大收藏家', '收集 30 種貼紙', 30, stickers, 120),
-  a('收藏', 'sticker_anim5', '✨', '會動的收藏', '收集 5 種動態貼紙', 5, (s) => STICKERS.filter((x) => x.anim && (s.stickers[x.id] ?? 0) > 0).length, 80),
-  a('收藏', 'sticker_all', '🌈', '貼紙簿完成', `收集全部 ${STICKERS.length} 種貼紙`, STICKERS.length, stickers, 500),
+  a('收藏', 'sticker_anim5', '✨', '會動的收藏', '收集 5 種動態貼紙', 5, (s) => STICKER_LIST.filter((x) => x.anim && (s.stickers[x.id] ?? 0) > 0).length, 80),
+  a('收藏', 'sticker_all', '🌈', '貼紙簿完成', `收集全部 ${STICKER_LIST.length} 種貼紙`, STICKER_LIST.length, stickers, 500),
   a('收藏', 'board_8', '🖼️', '貼紙板設計師', '在「我的」頁的貼紙板上貼 8 張貼紙', 8, (s) => s.board.items.length, 40),
   a('收藏', 'looks_3', '🎨', '時尚達人', '擁有 3 件外觀（頭像框、主題色、特效、稱號或裝扮）', 3, (s) => s.owned.length, 40),
 

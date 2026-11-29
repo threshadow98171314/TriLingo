@@ -21,8 +21,10 @@
   - `src/content/gen/` 是產生的檔案，不要手改；改了題目要讓它重新產生（`npm test`、`npm run build` 會自動跑，開發伺服器開著時也會自動更新），並一起提交。
   - 頁面元件在 `App.tsx` 用 `lazy` 載入；語言頁的分頁在 `pages/tabs/`。
 - 導覽列分成今天／學習／練功／查詢／我的五個區域（`core/nav.ts`）：新增頁面時要讓 `sectionOf` 認得它的網址（導覽列才會亮對），換語言時去哪一頁寫在 `switchLangPath`，並補 `tests/nav.test.ts`。目前的語言存在這台裝置（`core/currentLang.ts`）。
+- 插畫：貼紙的資料在 `art/stickerData.ts`、插畫在 `art/stickers.tsx`（會動的在 `stickersAnim.tsx`），用 id 對應。`core/` 的程式（存檔、商店、成就）只能引用 `stickerData.ts`，不要 import 插畫檔（會把插畫打包回主程式）；新增貼紙兩邊都要加，`tests/shop.test.ts` 會檢查。
 - 學習進度以「單元 id＋原文」當 key 儲存：已上線項目的原文不要改，否則該字的進度會歸零。
 - 新增內容後一定要跑 `npm test`，`tests/content.test.ts` 會抓 id 重複、振假名漏標、選項重複等筆誤。
+- `tsconfig.json` 開了 `noUnusedLocals`、`noUnusedParameters`：用不到的變數、匯入要刪掉，不然 `npm run build` 會失敗。
 
 ## 版面（使用者的要求：不要跑版）
 

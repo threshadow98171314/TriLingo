@@ -1,25 +1,44 @@
 // YouTube 播放器（IFrame Player API），用 youtube-nocookie.com 嵌入。
 import { useEffect, useRef } from 'react';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/** 用到的 YouTube IFrame Player API（只列出這裡用到的部分） */
+interface YTPlayer {
+  seekTo(seconds: number, allowSeekAhead: boolean): void;
+  playVideo(): void;
+  pauseVideo(): void;
+  getCurrentTime?(): number;
+  destroy?(): void;
+}
+interface YTApi {
+  Player: new (
+    el: HTMLElement,
+    options: {
+      videoId: string;
+      host: string;
+      playerVars: Record<string, string | number>;
+      events: { onReady: () => void; onStateChange: (e: { data: number }) => void };
+    },
+  ) => YTPlayer;
+}
+
 declare global {
   interface Window {
-    YT?: any;
+    YT?: YTApi;
     onYouTubeIframeAPIReady?: () => void;
   }
 }
 
-let api: Promise<any> | null = null;
+let api: Promise<YTApi> | null = null;
 
 /** 第一次用到才載入 YouTube 的播放器程式 */
-function loadApi(): Promise<any> {
+function loadApi(): Promise<YTApi> {
   if (window.YT?.Player) return Promise.resolve(window.YT);
   if (api) return api;
   api = new Promise((resolve) => {
     const prev = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
       prev?.();
-      resolve(window.YT);
+      if (window.YT) resolve(window.YT);
     };
     const s = document.createElement('script');
     s.src = 'https://www.youtube.com/iframe_api';
@@ -44,7 +63,7 @@ export function YouTubePlayer({ videoId, onReady, onPlaying, cc }: { videoId: st
   cb.current = { onReady, onPlaying };
 
   useEffect(() => {
-    let player: any;
+    let player: YTPlayer | undefined;
     let cancelled = false;
     const box = host.current;
     loadApi().then((YT) => {
@@ -60,12 +79,12 @@ export function YouTubePlayer({ videoId, onReady, onPlaying, cc }: { videoId: st
           onReady: () =>
             cb.current.onReady?.({
               seek: (t) => {
-                player.seekTo(t, true);
-                player.playVideo();
+                player?.seekTo(t, true);
+                player?.playVideo();
               },
-              play: () => player.playVideo(),
-              pause: () => player.pauseVideo(),
-              time: () => player.getCurrentTime?.() ?? 0,
+              play: () => player?.playVideo(),
+              pause: () => player?.pauseVideo(),
+              time: () => player?.getCurrentTime?.() ?? 0,
             }),
           onStateChange: (e: { data: number }) => cb.current.onPlaying?.(e.data === 1),
         },

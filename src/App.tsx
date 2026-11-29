@@ -6,10 +6,12 @@ import { BottomNav, TopBar } from './components/Layout';
 import { ToTop } from './components/ToTop';
 import { Empty } from './components/ui';
 import { WallLayer } from './components/Wall';
+import { META } from './content';
 import { setCurrentLang } from './core/currentLang';
 import { nowMs } from './core/date';
 import { setEggKeysEnabled } from './core/eggs';
 import { fx, seasonOf, type AmbientKind } from './core/fx';
+import { sectionOf, SECTIONS } from './core/nav';
 import { SKINS } from './core/shop';
 import { useSave } from './core/store';
 import { LANGS, type LangId } from './core/types';
@@ -56,6 +58,20 @@ const P = {
   WordChain: page(() => import('./pages/WordChain'), 'WordChainPage'),
   Wordle: page(() => import('./pages/Wordle'), 'WordlePage'),
 };
+
+const SITE = 'TriLingo 三語道場';
+/** 「我的」區的各頁 */
+const ME_TITLE: Record<string, string> = { me: '我的', profile: '成就', shop: '商店', settings: '設定', help: '使用說明', art: '插畫' };
+
+/** 瀏覽器分頁的標題：在哪一區（語言的頁面加上語言名稱），分頁列、上一頁的清單比較好認 */
+function pageTitle(parts: string[]): string {
+  const sec = sectionOf(parts);
+  if (!sec) return `找不到這個頁面｜${SITE}`;
+  if (sec === 'me') return `${ME_TITLE[parts[0]] ?? '我的'}｜${SITE}`;
+  if (parts[0] !== 'l') return SITE;
+  const area = sec === 'today' ? '今天的學習' : SECTIONS.find((x) => x.id === sec)!.label;
+  return `${META[parts[1] as LangId].name}・${area}｜${SITE}`;
+}
 
 /** 網址 → 頁面。focus 為 true 的頁面（上課、玩遊戲）不顯示導覽列。 */
 function resolve(route: Route): { page: ReactNode; focus: boolean } {
@@ -170,6 +186,12 @@ export function App() {
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0d1020' : '#f2f4fb');
     };
     apply();
+    // 記下主題設定：下次打開時 index.html 在畫面出來之前就先套用，淺色主題才不會先閃一下深色
+    try {
+      localStorage.setItem('trilingo.theme', theme);
+    } catch {
+      // 無痕模式等不能存的情況：只是開站時可能閃一下
+    }
     if (theme !== 'auto') return;
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
@@ -193,6 +215,10 @@ export function App() {
   }, [skin]);
 
   const { page, focus } = resolve(route);
+
+  useEffect(() => {
+    document.title = pageTitle(route.parts);
+  }, [route.parts]);
 
   // 進到哪個語言的頁面，導覽列的「學習、練功、查詢」就跟著換成那個語言
   const routeLang = route.parts[0] === 'l' && (LANGS as string[]).includes(route.parts[1]) ? (route.parts[1] as LangId) : null;

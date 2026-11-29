@@ -1,8 +1,8 @@
-// 動態貼紙：只會從「動態貼紙扭蛋機」（和外觀扭蛋機的安慰獎）抽到。
+// 動態貼紙的插畫：只會從「動態貼紙扭蛋機」（和外觀扭蛋機的安慰獎）抽到；名稱、稀有度、介紹在 stickerData.ts。
 // 會動的部分加上 sa-* class，動畫寫在 shop.css；系統要求減少動態效果時一律不動。
 import type { CSSProperties } from 'react';
 import { Blush, Eyes, Face, INK, line, Mouth, Sparkle, starPath } from './kit';
-import type { Sticker } from './stickers';
+import type { StickerDraw } from './stickers';
 
 const delay = (s: number): CSSProperties => ({ animationDelay: `${s}s` });
 
@@ -12,14 +12,8 @@ const heart = (x: number, y: number, r = 5) =>
 
 const RAINBOW = ['#ff6b6b', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#9775fa'];
 
-export const ANIM_STICKERS: Sticker[] = [
-  {
-    id: 'a_wave',
-    name: '揮手喵',
-    rarity: 'R',
-    theme: '動態',
-    anim: true,
-    note: '「やあ！」「안녕！」「Hi!」喵師父的弟子跟你打招呼。',
+export const ANIM_DRAW: Record<string, StickerDraw> = {
+  a_wave: {
     draw: () => (
       <>
         <g className="sa-bob">
@@ -38,13 +32,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_ramen',
-    name: '熱騰騰拉麵',
-    rarity: 'R',
-    theme: '動態',
-    anim: true,
-    note: 'いただきます！日本人吃麵會發出聲音（すする），表示很好吃。',
+  a_ramen: {
     fx: () => (
       <>
         {[30, 50, 70].map((x, i) => (
@@ -64,13 +52,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_shiba',
-    name: '眨眼柴犬',
-    rarity: 'R',
-    theme: '動態',
-    anim: true,
-    note: '柴犬（しばいぬ）會歪頭看你。韓文叫「시바견」。',
+  a_shiba: {
     draw: () => (
       <g className="sa-tilt">
         <path d="M20 42 L25 12 L44 28 Z M80 42 L75 12 L56 28 Z" fill="#e8a25a" {...line('#a8672e')} />
@@ -88,13 +70,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </g>
     ),
   },
-  {
-    id: 'a_heart',
-    name: '噗通愛心',
-    rarity: 'R',
-    theme: '動態',
-    anim: true,
-    note: 'ドキドキ／두근두근／thump-thump：心跳的聲音。',
+  a_heart: {
     fx: () => (
       <>
         {[
@@ -116,13 +92,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_star',
-    name: '搖擺星星',
-    rarity: 'R',
-    theme: '動態',
-    anim: true,
-    note: 'twinkle, twinkle, little star：英文童謠「小星星」。',
+  a_star: {
     fx: () => (
       <>
         <g className="sa-twinkle">
@@ -142,13 +112,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_ghost',
-    name: '飄飄幽靈',
-    rarity: 'R',
-    theme: '動態',
-    anim: true,
-    note: 'おばけ／유령／ghost：日本的鬼故事叫「怪談（かいだん）」。',
+  a_ghost: {
     fx: () => (
       <>
         <ellipse className="sa-glow" cx="50" cy="97" rx="18" ry="3.2" fill="#000000" opacity="0.15" />
@@ -164,13 +128,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_penguin',
-    name: '搖擺企鵝',
-    rarity: 'R',
-    theme: '動態',
-    anim: true,
-    note: 'ペンギン／펭귄／penguin：韓國超人氣的企鵝 YouTuber「펭수」。',
+  a_penguin: {
     draw: () => (
       <g className="sa-waddle">
         <ellipse cx="38" cy="91" rx="9" ry="4" fill="#ffb347" {...line('#d9772a', 1.6)} />
@@ -186,13 +144,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </g>
     ),
   },
-  {
-    id: 'a_goldfish',
-    name: '金魚',
-    rarity: 'R',
-    theme: '動態',
-    anim: true,
-    note: '金魚すくい：日本夏日祭典的撈金魚遊戲，紙網破了就結束。',
+  a_goldfish: {
     fx: () => (
       <>
         {[
@@ -216,13 +168,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_chick',
-    name: '啾啾小雞',
-    rarity: 'R',
-    theme: '動態',
-    anim: true,
-    note: 'ぴよぴよ／삐약삐약／cheep cheep：小雞的叫聲，三種語言都不一樣。',
+  a_chick: {
     draw: () => (
       <>
         <ellipse cx="50" cy="94" rx="20" ry="3.4" fill="#000000" opacity="0.12" />
@@ -239,13 +185,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_cake',
-    name: '生日蛋糕',
-    rarity: 'SR',
-    theme: '動態',
-    anim: true,
-    note: 'お誕生日おめでとう！／생일 축하해！／Happy birthday!',
+  a_cake: {
     draw: () => (
       <>
         <ellipse cx="50" cy="88" rx="40" ry="6" fill="#e6e9f5" {...line('#b9c0d6', 2)} />
@@ -268,13 +208,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_rocket',
-    name: '火箭發射',
-    rarity: 'SR',
-    theme: '動態',
-    anim: true,
-    note: '3、2、1，發射！日文「発射（はっしゃ）」，韓文「발사」，英文 “Lift off!”',
+  a_rocket: {
     fx: () => (
       <>
         <g className="sa-twinkle">
@@ -302,13 +236,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_ufo',
-    name: '幽浮',
-    rarity: 'SR',
-    theme: '動態',
-    anim: true,
-    note: 'UFO（ユーフォー）：外星人也在學三種語言嗎？',
+  a_ufo: {
     fx: () => (
       <>
         <path className="sa-glow" d="M38 56 L20 96 H80 L62 56 Z" fill="#c8ffb0" opacity="0.6" />
@@ -331,13 +259,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_takoyaki',
-    name: '章魚燒',
-    rarity: 'SR',
-    theme: '動態',
-    anim: true,
-    note: 'たこ焼き：大阪的名物，上面的柴魚片（かつおぶし）遇熱會跳舞。',
+  a_takoyaki: {
     draw: () => (
       <>
         <path d="M70 52 L88 24" {...line('#c99a5b', 2.4)} />
@@ -365,13 +287,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_fingerheart',
-    name: '比心',
-    rarity: 'SR',
-    theme: '動態',
-    anim: true,
-    note: '손가락 하트：韓國偶像最愛的手指愛心，拇指和食指交叉就完成了。',
+  a_fingerheart: {
     fx: () => (
       <>
         {[
@@ -396,13 +312,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_furin',
-    name: '叮噹風鈴',
-    rarity: 'SR',
-    theme: '動態',
-    anim: true,
-    note: '風鈴（ふうりん）：風一吹就「チリンチリン」響，聽起來就涼快。',
+  a_furin: {
     draw: () => (
       <>
         <path d="M50 0 V13" {...line('#9aa6c4', 2)} />
@@ -422,13 +332,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_mochi',
-    name: '月兔搗麻糬',
-    rarity: 'SR',
-    theme: '動態',
-    anim: true,
-    note: '日本、韓國都說月亮上的兔子在搗麻糬（餅つき／떡방아），中秋節賞月吃月見糰子、松片。',
+  a_mochi: {
     draw: () => (
       <>
         <circle cx="50" cy="48" r="45" fill="#fff3b0" {...line('#e0c060')} />
@@ -447,13 +351,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_lantern',
-    name: '天燈升空',
-    rarity: 'SSR',
-    theme: '動態',
-    anim: true,
-    note: '在平溪寫下願望放天燈。祝你考試合格！日文「合格祈願」，韓文「합격 기원」。',
+  a_lantern: {
     draw: () => (
       <>
         <circle cx="50" cy="50" r="45" fill="#262c66" {...line('#1a1f4b')} />
@@ -481,13 +379,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_dragon',
-    name: '小龍寶寶',
-    rarity: 'SSR',
-    theme: '動態',
-    anim: true,
-    note: 'ドラゴン／용／dragon：日文、韓文的「龍」也都寫作漢字「竜・龍」與「용（龍）」。',
+  a_dragon: {
     fx: () => (
       <>
         {[
@@ -516,13 +408,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_rainbowcat',
-    name: '彩虹喵',
-    rarity: 'SSR',
-    theme: '動態',
-    anim: true,
-    note: '拖著彩虹在宇宙裡飛的貓，學到停不下來！',
+  a_rainbowcat: {
     draw: () => (
       <>
         <circle cx="50" cy="50" r="45" fill="#1f2a5c" {...line('#141c42')} />
@@ -557,13 +443,7 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-  {
-    id: 'a_luckycat',
-    name: '招財金貓',
-    rarity: 'SSR',
-    theme: '動態',
-    anim: true,
-    note: '招き猫：舉右手招財、舉左手招客。這隻金色的兩樣都招！',
+  a_luckycat: {
     fx: () => (
       <>
         <g className="sa-twinkle">
@@ -595,4 +475,4 @@ export const ANIM_STICKERS: Sticker[] = [
       </>
     ),
   },
-];
+};

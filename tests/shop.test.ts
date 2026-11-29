@@ -1,6 +1,8 @@
 // 商店：道具、外觀、扭蛋、每日神秘商品，以及雲端同步時的合併規則。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { STICKER_BY_ID, STICKERS } from '../src/art/stickers';
+import { STICKER_LIST } from '../src/art/stickerData';
+import { STICKER_ART_IDS, STICKER_BY_ID, STICKERS } from '../src/art/stickers';
+import { ANIM_DRAW } from '../src/art/stickersAnim';
 import { mergeSaves } from '../src/core/merge';
 import { mulberry32 } from '../src/core/rng';
 import { defaultSave, migrate, type Save } from '../src/core/save';
@@ -77,6 +79,14 @@ describe('商品資料', () => {
   it('貼紙 id 不重複，四種稀有度都有', () => {
     expect(new Set(STICKERS.map((s) => s.id)).size).toBe(STICKERS.length);
     expect(new Set(STICKERS.map((s) => s.rarity))).toEqual(new Set(['N', 'R', 'SR', 'SSR']));
+  });
+
+  it('貼紙的資料（stickerData.ts）和插畫（stickers.tsx、stickersAnim.tsx）一一對應', () => {
+    // 每一張都畫得出來；插畫的 id 都有資料（打錯字的話那張插畫會默默用不到）
+    for (const s of STICKERS) expect(typeof s.draw, s.id).toBe('function');
+    expect([...STICKER_ART_IDS].sort()).toEqual(STICKER_LIST.map((s) => s.id).sort());
+    // 只有動態貼紙在動態那份插畫裡
+    for (const s of STICKER_LIST) expect(s.id in ANIM_DRAW, s.id).toBe(!!s.anim);
   });
 });
 

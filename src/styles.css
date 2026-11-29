@@ -199,12 +199,6 @@ rt {
   margin: 4px 2px 8px;
 }
 
-.grid-2 {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
-}
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -1482,6 +1476,9 @@ a.node:active .node-dot {
   display: grid;
   gap: 10px;
   padding: 14px;
+  /* 圖鑑很長：畫面外的單元先不畫，捲到才畫（大小用上次量到的） */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
 }
 .dex-unit header {
   display: flex;
@@ -2627,11 +2624,6 @@ button.dex-tile:hover {
   outline: none;
   border-color: var(--line);
   background: var(--card-2);
-}
-.avatar-pick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 .rank-trio {
   display: grid;
@@ -4551,13 +4543,6 @@ kbd,
   font-weight: 800;
   color: var(--accent);
 }
-.profile-stickers {
-  display: inline-block;
-  margin-top: 8px;
-  font-size: 0.88rem;
-  color: var(--muted);
-  text-decoration: none;
-}
 .shop-page .shop-icon {
   background: color-mix(in srgb, var(--accent) 10%, var(--card-2));
 }
@@ -4612,12 +4597,6 @@ kbd,
 }
 .mystery-art.wobble {
   animation: wiggle 1.6s ease-in-out infinite;
-}
-.mystery .mystery-tag {
-  font-size: 0.78rem;
-  font-weight: 800;
-  color: #b48cff;
-  margin: 0;
 }
 .mystery-buy {
   display: flex;
@@ -4731,12 +4710,6 @@ kbd,
   gap: 18px;
   margin-bottom: 14px;
 }
-.gacha-machine {
-  flex: none;
-}
-.gacha-machine.spin {
-  animation: chest-shake 0.3s ease-in-out infinite;
-}
 .gacha-btns {
   display: flex;
   flex-wrap: wrap;
@@ -4760,11 +4733,6 @@ p.small {
   .gacha-btns {
     justify-content: center;
   }
-}
-.album-theme h3 {
-  margin: 12px 0 6px;
-  font-size: 0.95rem;
-  color: var(--muted);
 }
 .album {
   display: grid;

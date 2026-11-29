@@ -82,7 +82,6 @@ export function ResultScreen({ data, lang }: { data: ResultData; lang: LangId })
     later(400, () => setShown(after.progress));
     return () => timers.forEach(clearTimeout);
     // 只在進入結算畫面時播一次
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

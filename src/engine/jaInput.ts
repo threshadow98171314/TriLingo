@@ -63,6 +63,3 @@ export function kanaHint(furi: string): string {
   const chars = Array.from(readingOf(furi));
   return chars.map((c, i) => (i === 0 ? c : '・')).join('');
 }
-
-/** 輸入裡有沒有漢字（答錯時用來判斷要不要提供「我的答案也對」） */
-export const hasKanjiInput = (s: string) => /[㐀-鿿々]/.test(s);

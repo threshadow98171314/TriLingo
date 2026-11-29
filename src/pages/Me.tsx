@@ -2,7 +2,7 @@
 // 以及外觀切換（商店買的東西都在這裡換）、貼紙板、學習紀錄、充電站（小知識、諺語）四個分頁
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { AVATAR_NAME } from '../art/avatars';
-import { STICKERS } from '../art/stickers';
+import { STICKER_LIST } from '../art/stickerData';
 import { Avatar, Pet } from '../components/Avatar';
 import { RankEmblem, RankLine } from '../components/RankEmblem';
 import { ProverbCard, TipCard } from '../components/Recharge';
@@ -91,7 +91,7 @@ function ProfileCard() {
   const [name, setName] = useState(s.name);
   const [editing, setEditing] = useState(false);
   const title = TITLES.find((t) => t.id === s.equip.title);
-  const stickerCount = STICKERS.filter((x) => s.stickers[x.id]).length;
+  const stickerCount = STICKER_LIST.filter((x) => s.stickers[x.id]).length;
   return (
     <section className={cx('card profile-head', s.equip.bg && 'has-scene')}>
       {s.equip.bg && <CardScene id={s.equip.bg} />}
@@ -129,7 +129,7 @@ function ProfileCard() {
         {/* 成就、金幣在下方的入口；這裡只放貼紙收集進度 */}
         <div className="me-chips">
           <a className="chip" href={href('/me?tab=board')}>
-            🎴 貼紙 {stickerCount} / {STICKERS.length}
+            🎴 貼紙 {stickerCount} / {STICKER_LIST.length}
           </a>
         </div>
       </div>

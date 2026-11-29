@@ -308,7 +308,7 @@ function MockRunner({ lang, paper, onSubmit }: { lang: LangId; paper: Paper; onS
     played.current.add(g.id);
     const t = setTimeout(() => play(g), 350);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // play 每次畫面更新都是新的函式，但只用到作答中不會變的語言，所以只看題組和語音
   }, [q.group, voice]);
 
   const go = (i: number) => {
@@ -339,7 +339,7 @@ function MockRunner({ lang, paper, onSubmit }: { lang: LangId; paper: Paper; onS
     };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // 按鍵透過 keys 這個 ref 讀最新的狀態，只要註冊一次
   }, []);
 
   useEffect(() => () => stopSpeaking(), []);

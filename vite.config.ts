@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import pkg from './package.json';
+import pkg from './package.json' with { type: 'json' };
 
 /**
  * 開發時改了題目檔（src/content/）就重新產生大綱（scripts/outline.mjs → src/content/gen/）。

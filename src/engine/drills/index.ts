@@ -6,7 +6,7 @@ import { conjQuestions } from './jaConj';
 import { counterQuestions } from './jaCounters';
 import { koConjQuestions } from './koConj';
 import { koNumberQuestions } from './koNumbers';
-import type { DrillCtx, DrillDef, DrillId, DrillQ } from './types';
+import type { DrillCtx, DrillDef, DrillQ } from './types';
 
 export type { DrillDef, DrillId, DrillQ } from './types';
 export { DRILL_IDS, DRILL_LANG } from './types';

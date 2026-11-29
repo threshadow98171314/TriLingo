@@ -293,24 +293,6 @@ html.fx-rainbow {
   box-shadow: 0 4px 0 var(--edge);
   animation: mascot-bob 3.2s ease-in-out infinite;
 }
-.mascot-face {
-  font-size: 2.3rem;
-  line-height: 1;
-}
-.mascot-band {
-  position: absolute;
-  top: 5px;
-  left: 50%;
-  translate: -50% 0;
-  padding: 0 6px;
-  border-radius: 4px;
-  background: #e5484d;
-  color: #fff;
-  font-size: 0.62rem;
-  font-weight: 900;
-  line-height: 1.4;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
-}
 @keyframes mascot-bob {
   50% {
     transform: translateY(-3px);
