@@ -245,6 +245,7 @@ function Round({ def, mode, lang, onAgain }: { def: DrillDef; mode: string; lang
                 disabled={done}
                 autoComplete="off"
                 autoCapitalize="off"
+                autoCorrect="off"
                 spellCheck={false}
                 lang={lang}
                 aria-label="拼出這個字"

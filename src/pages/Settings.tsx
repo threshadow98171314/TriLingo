@@ -4,12 +4,13 @@ import { Modal } from '../components/ui';
 import { connect, disconnect, syncNow, useCloud } from '../core/cloud';
 import { META_LIST } from '../content';
 import { today } from '../core/date';
+import { isIOS } from '../core/device';
 import { tapCount, triggerEgg } from '../core/eggs';
 import { fx } from '../core/fx';
 import { setFxQuality, usePerf } from '../core/perf';
 import { sfx } from '../core/sfx';
 import { exportSave, importSave, resetGuides, resetSave, updateSettings, useSave } from '../core/store';
-import { listenMutedUntil, speak, unmuteListening, useVoices, voicesFor } from '../core/tts';
+import { isHighQuality, listenMutedUntil, rankVoices, speak, unmuteListening, useVoices, voicesFor } from '../core/tts';
 import type { LangId } from '../core/types';
 import { cx } from '../core/util';
 import { href } from '../router';
@@ -26,6 +27,18 @@ const SAMPLE: Record<LangId, string> = {
   ja: 'こんにちは。日本語を勉強しています。',
   ko: '안녕하세요. 한국어를 공부해요.',
 };
+
+/** iPhone、iPad 下載語音的地方 */
+const IOS_VOICES = '「設定 → 輔助使用 → 朗讀內容 → 聲音」';
+
+/** 語音那一列的說明：沒有語音時說怎麼辦；iPhone 只有內建的機械聲音時，提示可以下載比較自然的 */
+function voiceTip(list: SpeechSynthesisVoice[]): string | undefined {
+  const ios = isIOS();
+  if (!list.length) return ios ? `這台裝置沒有這個語言的語音，聽力題會自動略過。可以到 iPhone 的${IOS_VOICES}下載。` : '這個瀏覽器沒有這個語言的語音，聽力題會自動略過。建議使用 Chrome 或 Edge。';
+  if (ios && !list.some(isHighQuality))
+    return `內建的語音比較機械：到 iPhone 的${IOS_VOICES}下載這個語言比較自然的版本（加強版或高品質），重新打開網站後，「自動選擇」就會改用它。`;
+  return undefined;
+}
 
 function Row({ title, desc, children }: { title: string; desc?: string; children: ReactNode }) {
   return (
@@ -263,9 +276,9 @@ export function SettingsPage() {
           />
         </Row>
         {META_LIST.map((c) => {
-          const list = voicesFor(c.id);
+          const list = rankVoices(voicesFor(c.id), c.id);
           return (
-            <Row key={c.id} title={`${c.name}語音`} desc={list.length ? undefined : '這個瀏覽器沒有這個語言的語音，聽力題會自動略過。建議使用 Chrome 或 Edge。'}>
+            <Row key={c.id} title={`${c.name}語音`} desc={voiceTip(list)}>
               {list.length > 0 && (
                 <>
                   <select

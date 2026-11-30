@@ -338,6 +338,7 @@ function Game({ lang, level, onAgain, onMenu }: { lang: LangId; level: C.Level; 
                 lang={lang}
                 autoComplete="off"
                 autoCapitalize="off"
+                autoCorrect="off"
                 spellCheck={false}
                 placeholder={lang === 'ja' ? '打假名或漢字' : lang === 'ko' ? '用韓文輸入法打字' : 'type a word'}
               />

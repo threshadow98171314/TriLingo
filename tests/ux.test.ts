@@ -1,4 +1,5 @@
-// 首頁與練習的使用體驗：知識補充、「現在不方便聽」、接續學習。
+// 首頁與練習的使用體驗：知識補充、「現在不方便聽」、接續學習、iPhone。
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COURSES } from '../src/content/all';
 import { APP_MINOR, NEWS, stageIsNew, stageSeenKey } from '../src/content/news';
@@ -8,7 +9,8 @@ import { lastStudiedLang, quickStats } from '../src/core/progress';
 import { defaultSave } from '../src/core/save';
 import type { ClozeItem, QaItem, VocabItem } from '../src/core/types';
 import { ja } from '../src/content/dsl';
-import { scriptLines } from '../src/core/tts';
+import { isIOS } from '../src/core/device';
+import { isHighQuality, pickVoice, scriptLines } from '../src/core/tts';
 import { clozeSentence, listenEx, qaEx, recog, tokenPool, transcriptOf, typeWordEx, unlisten, type Ctx } from '../src/engine/exercises';
 import { furiPlain } from '../src/engine/furigana';
 
@@ -213,5 +215,65 @@ describe('這次更新了什麼', () => {
     expect(stageIsNew(st, { [stageSeenKey(st)]: 1 })).toBe(false);
     expect(stageIsNew({ id: 'ja.n1', fresh: '0.1' }, {})).toBe(false);
     expect(stageIsNew({ id: 'ja.n1' }, {})).toBe(false);
+  });
+});
+
+describe('iPhone', () => {
+  it('輸入框至少 16px（iPhone 上更小的字一點就會放大畫面）：沒有用 font 簡寫或更小的字級蓋掉', () => {
+    const css = ['styles', 'games', 'shop', 'fx']
+      .map((f) => readFileSync(`src/${f}.css`, 'utf8'))
+      .join('\n')
+      .replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).toMatch(/input,\s*select,\s*textarea\s*\{\s*font-size:\s*max\(16px, 1em\);\s*\}/);
+    // 直接寫到 input、select、textarea 標籤的規則（.type-input 這種 class 名稱不算）
+    const field = /(^|[\s,>+~(])(input|select|textarea)(?=$|[\s,.:#[>+~)])/;
+    let checked = 0;
+    for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const s = sel.trim().replace(/\s+/g, ' ');
+      const parts = s.split(',').filter((p) => field.test(p) && !/placeholder|\[type=['"]?(checkbox|radio|range)/.test(p));
+      if (!parts.length || s === 'button, input, select, textarea') continue;
+      checked++;
+      expect(body, s).not.toMatch(/(^|;)\s*font:/);
+      for (const [, raw] of body.matchAll(/font-size:\s*([^;]+)/g)) {
+        const v = raw.trim();
+        const px = v.startsWith('max(16px') ? 16 : v.endsWith('rem') ? parseFloat(v) * 16 : v.endsWith('px') ? parseFloat(v) : NaN;
+        expect(px, `${s} { font-size: ${v} }`).toBeGreaterThanOrEqual(16);
+      }
+    }
+    expect(checked).toBeGreaterThan(5);
+  });
+
+  it('語音：iPhone 優先用加強版、高品質語音，不會挑到特效聲音；Chrome、Edge 照舊挑線上的自然語音', () => {
+    const v = (name: string, lang: string, voiceURI = name) => ({ name, lang, voiceURI });
+    const en = [
+      v('Albert', 'en-US', 'com.apple.speech.synthesis.voice.Albert'),
+      v('Bad News', 'en-US', 'com.apple.speech.synthesis.voice.BadNews'),
+      v('Eddy (English (US))', 'en-US', 'com.apple.eloquence.en-US.Eddy'),
+      v('Samantha', 'en-US', 'com.apple.voice.compact.en-US.Samantha'),
+    ];
+    expect(pickVoice(en, 'en')?.name).toBe('Samantha');
+    const ja = [v('Kyoko', 'ja-JP', 'com.apple.voice.compact.ja-JP.Kyoko'), v('O-ren', 'ja-JP', 'com.apple.voice.compact.ja-JP.O-ren')];
+    const enhanced = v('Kyoko (Enhanced)', 'ja-JP', 'com.apple.voice.enhanced.ja-JP.Kyoko');
+    const premium = v('O-ren (Premium)', 'ja-JP', 'com.apple.voice.premium.ja-JP.O-ren');
+    expect(pickVoice([...ja, enhanced], 'ja')).toBe(enhanced);
+    expect(pickVoice([...ja, enhanced, premium], 'ja')).toBe(premium);
+    // 自己選的語音優先；選的語音不在了就自動挑
+    expect(pickVoice([...ja, enhanced], 'ja', 'O-ren')?.name).toBe('O-ren');
+    expect(pickVoice([...ja, enhanced], 'ja', '已經刪掉的語音')).toBe(enhanced);
+    expect(pickVoice([], 'ja')).toBeNull();
+    expect(ja.some(isHighQuality)).toBe(false);
+    expect(isHighQuality(enhanced) && isHighQuality(premium)).toBe(true);
+    const edge = [v('Microsoft Ayumi - Japanese (Japan)', 'ja-JP'), v('Google 日本語', 'ja-JP'), v('Microsoft Nanami Online (Natural) - Japanese (Japan)', 'ja-JP')];
+    expect(pickVoice(edge, 'ja')?.name).toBe('Microsoft Nanami Online (Natural) - Japanese (Japan)');
+  });
+
+  it('認得 iPhone、iPad（iPad 的 Safari 會假裝成 Mac，用觸控點數分辨）', () => {
+    const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+    const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15';
+    const android = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+    expect(isIOS(iphone, 5)).toBe(true);
+    expect(isIOS(mac, 5)).toBe(true);
+    expect(isIOS(mac, 0)).toBe(false);
+    expect(isIOS(android, 5)).toBe(false);
   });
 });

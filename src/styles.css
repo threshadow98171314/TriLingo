@@ -112,9 +112,17 @@ a {
 }
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
+}
+/* 輸入框至少 16px：iPhone 上字比 16px 小的輸入框，一點就會把整個畫面放大。
+   外層的字比較小時也一樣（1em＝外層的字級）；要放大用 font-size，不要用 font 簡寫蓋掉（tests/ux.test.ts 會檢查） */
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
 }
 button {
   cursor: pointer;
@@ -3645,6 +3653,13 @@ button.dex-tile:hover {
 .guide-body p {
   margin: 0;
 }
+/* 說明卡內文裡的連結（例如「加到主畫面」說明卡的「設定 → 雲端同步」） */
+.guide-body .tip-link {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .guide-tip > .btn {
   flex: none;
   align-self: center;
@@ -5386,7 +5401,6 @@ p.small {
   border: 1px solid var(--line);
   background: var(--card-2);
   color: var(--text);
-  font: inherit;
 }
 .song-head {
   display: flex;
@@ -6723,7 +6737,6 @@ p.small {
   outline: 0;
   background: transparent;
   color: var(--text);
-  font: inherit;
   font-size: 1.05rem;
 }
 .search-field input::-webkit-search-cancel-button {
@@ -7009,7 +7022,6 @@ p.small {
   border: 1px solid var(--line);
   background: var(--card-2);
   color: var(--text);
-  font: inherit;
   font-weight: 600;
   color-scheme: light dark;
 }

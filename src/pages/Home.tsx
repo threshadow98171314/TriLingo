@@ -7,9 +7,11 @@ import { RankEmblem } from '../components/RankEmblem';
 import { Bar, Coin, flameTier, flyCoins, LangBadge, Modal } from '../components/ui';
 import { META, META_LIST, OUTLINE } from '../content';
 import { APP_MINOR, NEWS, newsSeenKey } from '../content/news';
+import { useCloud } from '../core/cloud';
 import { setCurrentLang, useCurrentLang } from '../core/currentLang';
 import { fx } from '../core/fx';
 import { nowMs, slashDate, today } from '../core/date';
+import { isIOS, isStandalone } from '../core/device';
 import { goalPlan, type GoalPlan } from '../core/goals';
 import { quickStats, stageState } from '../core/progress';
 import { questsFor } from '../core/quests';
@@ -359,6 +361,43 @@ function NewsCard({ s }: { s: Save }) {
   );
 }
 
+/**
+ * iPhone、iPad：在瀏覽器裡打開時，教怎麼加到主畫面；從主畫面打開、還沒開雲端同步時，提醒開啟。
+ * 主畫面的 App 和瀏覽器的存檔是分開的，刪掉圖示也會刪掉裡面的存檔。
+ */
+function IosTips() {
+  const cloud = useCloud();
+  if (!isIOS()) return null;
+  const synced = cloud.login !== null;
+  const settings = (
+    <a className="tip-link" href={href('/settings')}>
+      設定 → 雲端同步
+    </a>
+  );
+  if (!isStandalone())
+    return (
+      <GuideTip id="ios-home" icon="📱" title="把 TriLingo 加到主畫面">
+        <ul>
+          <li>點瀏覽器的「分享」按鈕（有的版本在「⋯」選單裡），選「加入主畫面」：以後一點圖示就能開，全螢幕，不用再找分頁。</li>
+          <li>
+            主畫面的 App 和這裡的存檔是分開的，刪掉圖示也會刪掉裡面的存檔。
+            {synced ? (
+              '加好之後，到 App 的「設定 → 雲端同步」用同一個權杖再連結一次，進度就會接上。'
+            ) : (
+              <>先到「{settings}」連結 GitHub，加好之後在 App 裡用同一個權杖再連結一次，進度就會接上。</>
+            )}
+          </li>
+        </ul>
+      </GuideTip>
+    );
+  if (synced) return null;
+  return (
+    <GuideTip id="ios-cloud" icon="☁️" title="開啟雲端同步，存檔才不會不見">
+      <p>從主畫面打開的 App 有自己的存檔，刪掉圖示就會跟著刪掉。到「{settings}」連結 GitHub，進度會備份到你的 GitHub；在 Safari 或電腦上學過的進度也會合併進來。</p>
+    </GuideTip>
+  );
+}
+
 export function Home() {
   const s = useSave();
   const t = today();
@@ -395,6 +434,8 @@ export function Home() {
       </section>
 
       <TodayCard s={s} />
+
+      <IosTips />
 
       <NewsCard s={s} />
 

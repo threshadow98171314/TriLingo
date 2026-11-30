@@ -1,5 +1,6 @@
 // 語音朗讀：使用瀏覽器內建的 Web Speech API。
-// 有哪些語言的語音取決於瀏覽器與作業系統（Chrome、Edge 內建線上的日語、韓語語音）。
+// 有哪些語言的語音取決於瀏覽器與作業系統（Chrome、Edge 內建線上的日語、韓語語音；
+// iPhone、Mac 用系統的語音，可以另外下載比較自然的「加強版」「高品質」語音）。
 import { useSyncExternalStore } from 'react';
 import { furiKana } from '../engine/furigana';
 import type { LangId } from './types';
@@ -31,19 +32,47 @@ export function voicesFor(lang: LangId): SpeechSynthesisVoice[] {
   return voices.filter((v) => norm(v.lang).startsWith(lang));
 }
 
-function score(v: SpeechSynthesisVoice, lang: LangId): number {
+type VoiceInfo = Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'voiceURI'>;
+
+/** iPhone、Mac 內建的特效聲音：不適合拿來學發音 */
+const NOVELTY = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Hysterical|Jester|Organ|Pipe Organ|Princess|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/i;
+/** iPhone、Mac 的老式合成聲音（Eloquence 與早期的 MacinTalk），聽起來比較機械 */
+const OLD = /^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Fred|Junior|Kathy|Ralph)\b/i;
+
+/** iPhone、Mac 另外下載的語音：高品質 2、加強版 1、內建的 0（看 voiceURI，例如 com.apple.voice.enhanced.ja-JP.Kyoko） */
+function quality(v: VoiceInfo): number {
+  const id = `${v.voiceURI} ${v.name}`;
+  return /premium/i.test(id) ? 2 : /enhanced/i.test(id) ? 1 : 0;
+}
+
+/** 是不是比較自然的「加強版」「高品質」語音（設定頁用來判斷要不要提示下載） */
+export const isHighQuality = (v: VoiceInfo) => quality(v) > 0;
+
+/** 語音好不好聽的分數：Chrome、Edge 的線上自然語音與 iPhone、Mac 的加強版語音優先，特效聲音排最後 */
+export function voiceScore(v: VoiceInfo, lang: LangId): number {
   let s = 0;
   if (norm(v.lang) === BCP[lang].toLowerCase()) s += 2;
   if (/natural/i.test(v.name)) s += 4;
   if (/google/i.test(v.name)) s += 3;
   if (/online/i.test(v.name)) s += 1;
+  s += [0, 4, 5][quality(v)];
+  if (NOVELTY.test(v.name)) s -= 20;
+  else if (OLD.test(v.name) || /eloquence/i.test(v.voiceURI)) s -= 3;
   return s;
 }
 
+/** 由好聽到不好聽排好（設定頁的語音選單也照這個順序） */
+export function rankVoices<V extends VoiceInfo>(list: V[], lang: LangId): V[] {
+  return list.slice().sort((a, b) => voiceScore(b, lang) - voiceScore(a, lang));
+}
+
+/** 使用者選的語音；沒選、或選的語音已經不在了，就挑最好聽的 */
+export function pickVoice<V extends VoiceInfo>(list: V[], lang: LangId, preferred?: string): V | null {
+  return list.find((v) => v.name === preferred) ?? rankVoices(list, lang)[0] ?? null;
+}
+
 export function bestVoice(lang: LangId, preferred?: string): SpeechSynthesisVoice | null {
-  const list = voicesFor(lang);
-  if (!list.length) return null;
-  return list.find((v) => v.name === preferred) ?? list.slice().sort((a, b) => score(b, lang) - score(a, lang))[0];
+  return pickVoice(voicesFor(lang), lang, preferred);
 }
 
 export function canSpeak(lang: LangId): boolean {
@@ -103,7 +132,8 @@ export function speakScript(lines: { who: 'M' | 'F' | null; text: string }[], la
   if (!s || !lines.length) return false;
   const main = bestVoice(lang, prefs.voices[lang]);
   if (!main) return false;
-  const other = voicesFor(lang).find((v) => v.name !== main.name) ?? main;
+  // 另一個人：挑另一個好聽的語音（不用特效聲音）；只有一個語音時用同一個、改變音高
+  const other = rankVoices(voicesFor(lang), lang).find((v) => v.name !== main.name && !NOVELTY.test(v.name)) ?? main;
   try {
     s.cancel();
     lines.forEach((l, i) => {

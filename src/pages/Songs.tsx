@@ -134,7 +134,7 @@ export function SongsTab({ s }: { s: Save }) {
         <form className="card song-add" onSubmit={add}>
           <label>
             YouTube 網址
-            <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" inputMode="url" />
+            <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
           </label>
           <label>
             歌名
