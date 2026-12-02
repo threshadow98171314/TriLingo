@@ -336,7 +336,7 @@ const KO: CourseMeta = {
     }),
     stage({
       id: 'ko.k5',
-      fresh: '0.11',
+      fresh: '0.15',
       short: '高級 1',
       title: '高級 1',
       subtitle: 'TOPIK 5 級',
@@ -347,7 +347,7 @@ const KO: CourseMeta = {
     }),
     stage({
       id: 'ko.k6',
-      fresh: '0.11',
+      fresh: '0.15',
       short: '高級 2',
       title: '高級 2',
       subtitle: 'TOPIK 6 級',

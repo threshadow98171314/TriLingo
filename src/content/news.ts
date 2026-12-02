@@ -18,6 +18,7 @@ export interface NewsItem {
 export const NEWS: { version: string; items: NewsItem[] } = {
   version: '0.15',
   items: [
+    { lang: 'ko', text: '高級 1、高級 2 單字庫新增 7 組 175 字：社會與福利、醫療、高級副詞，以及四字成語、經濟與金融、文學與修辭、公文用語', to: '/l/ko/bank/ko.k6', cta: '去看看' },
     { lang: 'ja', text: 'N1 單字庫新增 3 組 75 字：時事與報導、心情與態度、商務與交涉', to: '/l/ja/bank/ja.n1', cta: '去看看' },
     { lang: 'ko', text: '中級 2 單字庫新增「漢字詞擴充」3 組 75 字，每個字都附上漢字，認得漢字就猜得出意思', to: '/l/ko/bank/ko.k4', cta: '去看看' },
     { lang: 'en', text: '金色單字庫新增 3 組 75 字：商務慣用語、正式書信與公告用語、學術與報告字彙', to: '/l/en/bank/en.gold', cta: '去看看' },
