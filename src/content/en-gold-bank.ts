@@ -1,4 +1,6 @@
-// 英文金色證書單字庫：多益 860 分以上的高階字彙、商務搭配詞、片語動詞，以及 Part 5 常考的易混淆字。
+// 英文金色證書單字庫：多益 860 分以上的高階字彙、商務搭配詞、片語動詞、Part 5 常考的易混淆字，
+// 以及商務慣用語、正式書信與公告用語、學術與報告字彙（Part 7 長篇閱讀常見）。
+// 原文只能有小寫英文字母與空格；例句裡要出現原文（測試會檢查），所以片語寫成例句裡的樣子（例如 keep me posted）。
 import type { Unit } from '../core/types';
 import { deck, enList } from './dsl';
 
@@ -7,6 +9,8 @@ const ADJ = '高階形容詞';
 const NOUN = '高階名詞';
 const PHRASE = '搭配詞與片語動詞';
 const TRAP = '易混淆字';
+const USAGE = '慣用語與正式用語';
+const ACADEMIC = '學術與報告';
 
 export const GOLD_BANK: Unit[] = [
   deck('en.gold.bank.verbs1', '🏃', '高階動詞 ①', VERB, enList(`
@@ -542,5 +546,86 @@ export const GOLD_BANK: Unit[] = [
     turmoil|n.|混亂|The market was in turmoil after the news.|消息傳出後市場一片混亂。
     upheaval|n.|劇變|The merger caused major upheaval in the company.|合併在公司內引發巨大動盪。
     windfall|n.|意外之財|The company used the windfall to pay off debt.|公司用這筆意外之財還清債務。
+  `)),
+  deck('en.gold.bank.idioms', '💬', '商務慣用語', USAGE, enList(`
+    ballpark figure|n.|大概的數字；粗估|Can you give me a ballpark figure for the repairs?|你可以給我修理費用的粗估嗎？
+    get the ball rolling|v.|開始進行；起個頭|Let's get the ball rolling on the new campaign.|我們開始進行新的宣傳活動吧。
+    on the same page|phr.|有共識；想法一致|Let's make sure we're all on the same page before the meeting.|開會前先確認大家的想法一致。
+    cut corners|v.|偷工減料；走捷徑|We can't afford to cut corners on safety.|安全方面絕不能偷工減料。
+    think outside the box|v.|跳脫框架思考|We need to think outside the box to solve this problem.|我們需要跳脫框架思考才能解決這個問題。
+    the bottom line|n.|最重要的事；結論|The bottom line is that we need more customers.|說到底，我們需要更多客戶。
+    back to square one|phr.|回到原點|The client rejected our proposal, so we're back to square one.|客戶否決了我們的提案，一切又回到原點。
+    call it a day|v.|今天到此為止；收工|We've done enough for now, so let's call it a day.|今天做得差不多了，就到此為止吧。
+    go the extra mile|v.|多付出一分心力|Our staff always go the extra mile for customers.|我們的員工總是為顧客多付出一分心力。
+    in the long run|phr.|從長遠來看|Investing in training will save money in the long run.|從長遠來看，投資員工訓練能省錢。
+    keep me posted|v.|有新消息隨時告訴我|Please keep me posted on the negotiations.|談判有任何進展請隨時告訴我。
+    learn the ropes|v.|熟悉工作；學會門道|It took me a few weeks to learn the ropes.|我花了幾週才熟悉工作。
+    a level playing field|n.|公平競爭的環境|The new rules create a level playing field for small businesses.|新規定為小型企業創造公平的競爭環境。
+    hit the ground running|v.|一上手就全力投入|We need someone who can hit the ground running.|我們需要一來就能立刻上手的人。
+    move the needle|v.|產生明顯的影響|Small price cuts won't move the needle on sales.|小幅降價對銷售不會有明顯影響。
+    the big picture|n.|大局；整體情況|Don't get lost in the details; look at the big picture.|別陷在細節裡，要看大局。
+    red tape|n.|繁文縟節；官僚程序|Getting a permit involves a lot of red tape.|申請許可證要經過很多繁瑣的程序。
+    raise the bar|v.|提高標準|The new model will raise the bar for the entire industry.|新機型將提高整個產業的標準。
+    up in the air|phr.|懸而未決；還不確定|The date of the conference is still up in the air.|研討會的日期還沒確定。
+    ahead of the curve|phr.|走在趨勢前面；領先|The company stays ahead of the curve by investing in research.|這家公司投資研發，始終走在趨勢前面。
+    across the board|phr.|全面地；一律|The company announced pay raises across the board.|公司宣布全面加薪。
+    by the book|phr.|照規矩；按部就班|Our accountant does everything by the book.|我們的會計做什麼都照規矩來。
+    a long shot|n.|希望渺茫的事|Winning the contract is a long shot, but it's worth trying.|拿下這份合約的希望很渺茫，但值得一試。
+    from scratch|phr.|從零開始|We had to rebuild the website from scratch.|我們只好從零開始重做網站。
+    drop the ball|v.|出差錯；把事情搞砸|Try not to drop the ball on this important order.|這張重要的訂單千萬別出差錯。
+  `)),
+  deck('en.gold.bank.formal', '✉️', '正式書信與公告用語', USAGE, enList(`
+    please be advised|phr.|特此通知；敬請留意|Please be advised that the office will be closed on Friday.|特此通知，辦公室週五不上班。
+    pursuant to|prep.|依據；按照（法規、合約）|Pursuant to the contract, payment is due within 30 days.|依據合約，款項須於三十天內付清。
+    notwithstanding|prep.|儘管；雖然|Notwithstanding the delay, the project was a success.|儘管有所延誤，這個專案仍然很成功。
+    henceforth|adv.|從今以後|Henceforth, all expense reports must be submitted online.|從今以後，所有費用報告一律線上提交。
+    hereby|adv.|特此；藉此|I hereby resign from my position as treasurer.|本人特此辭去財務長一職。
+    aforementioned|adj.|上述的；前面提到的|The aforementioned changes will take effect next month.|上述變更將於下個月生效。
+    enclosed|adj.|隨函附上的|Please complete the enclosed form and return it to us.|請填寫隨函附上的表格並寄回。
+    forthcoming|adj.|即將到來的；即將發表的|Details will be announced in the forthcoming newsletter.|詳情將在下一期電子報公布。
+    as per|prep.|按照；根據（要求、指示）|As per your request, I have attached the invoice.|依您的要求，附上發票。
+    subsequent to|prep.|在……之後|Subsequent to the merger, several managers left the company.|合併之後，有幾位經理離開了公司。
+    to whom it may concern|phr.|敬啟者（不知道收件人時）|The letter began with "To whom it may concern."|這封信以「敬啟者」開頭。
+    we regret to inform you|phr.|很遺憾地通知您|We regret to inform you that the position has been filled.|很遺憾地通知您，該職位已經有人錄取。
+    at your disposal|phr.|供您使用；隨時為您服務|A company car will be at your disposal during your stay.|您停留期間會有一輛公務車供您使用。
+    respectively|adv.|分別地|Sales rose by 5% and 8% in May and June, respectively.|五月和六月的銷售額分別成長了 5% 和 8%。
+    thereby|adv.|藉此；因而|The company cut costs, thereby increasing its profits.|公司削減成本，因而提高了利潤。
+    whereas|conj.|然而；（合約開頭）鑑於|Some staff prefer working from home, whereas others prefer the office.|有些員工喜歡在家工作，然而其他人比較喜歡進辦公室。
+    herewith|adv.|隨函附上|I send herewith a copy of the agreement.|隨函附上合約影本一份。
+    under separate cover|phr.|另函寄出|The catalog will be sent under separate cover.|型錄將另函寄出。
+    upon receipt|phr.|一收到就；收到時|Payment is due upon receipt of the invoice.|收到發票後即須付款。
+    in due course|phr.|在適當的時候；到時候|You will be notified of the results in due course.|結果出來時會再通知您。
+    for your reference|phr.|供您參考|I've attached last year's report for your reference.|附上去年的報告供您參考。
+    with immediate effect|phr.|即刻生效|The new policy applies with immediate effect.|新政策即刻生效。
+    in lieu of|prep.|代替|Employees may take time off in lieu of overtime pay.|員工可以補休代替加班費。
+    in the interim|phr.|在此期間；暫時|In the interim, Ms. Lee will handle your account.|在此期間，由李小姐負責您的帳戶。
+    by virtue of|prep.|由於；憑藉|She was promoted by virtue of her excellent performance.|她憑藉出色的表現獲得升遷。
+  `)),
+  deck('en.gold.bank.academic', '📑', '學術與報告字彙', ACADEMIC, enList(`
+    extrapolate|v.|推斷；外推|We can extrapolate future sales from current trends.|我們可以從目前的趨勢推斷未來的銷售量。
+    juxtapose|v.|並列對照|The exhibition juxtaposes old and new designs.|這個展覽把新舊設計並列對照。
+    hypothesize|v.|提出假說|Researchers hypothesize that sleep affects memory.|研究人員提出假說：睡眠會影響記憶。
+    salient|adj.|顯著的；最重要的|The report summarizes the salient points of the meeting.|這份報告摘要了會議的重點。
+    intrinsic|adj.|本質的；內在的|The intrinsic value of the artwork is hard to measure.|這件藝術品的內在價值很難衡量。
+    implicit|adj.|含蓄的；不言而喻的|There was an implicit agreement not to discuss salaries.|大家心照不宣地不談論薪水。
+    methodology|n.|研究方法；方法論|The study's methodology was clearly explained.|這項研究的方法說明得很清楚。
+    variable|n.|變數；變因|Weather is a key variable in crop production.|天氣是農作物產量的關鍵變因。
+    correlation|n.|相關性；關聯|There is a strong correlation between exercise and health.|運動和健康之間有很強的相關性。
+    inference|n.|推論（名詞）|The inference drawn from the data was misleading.|從資料得出的推論有誤導性。
+    corollary|n.|必然的結果|Higher prices are a natural corollary of rising costs.|價格上漲是成本增加的必然結果。
+    credence|n.|可信度；相信|The new evidence gives credence to her theory.|新證據讓她的理論更加可信。
+    deduce|v.|推論出；演繹|From the clues, we deduced who had sent the letter.|我們從線索推論出是誰寄了那封信。
+    elucidate|v.|闡明；解釋清楚|The speaker elucidated the main causes of the crisis.|講者闡明了這次危機的主要原因。
+    inconclusive|adj.|沒有定論的|The results of the trial were inconclusive.|試驗的結果沒有定論。
+    longitudinal|adj.|長期追蹤的（縱向的）|The longitudinal study followed 500 patients for ten years.|這項長期追蹤研究追蹤了 500 名病患十年。
+    postulate|v.|假定（作為前提）|Scientists postulate that the planet once had water.|科學家假定這顆行星曾經有水。
+    quantitative|adj.|量化的；定量的|We collected quantitative data through online surveys.|我們透過線上問卷蒐集量化資料。
+    qualitative|adj.|質性的；定性的|Interviews provide qualitative insights into customer needs.|訪談能提供關於顧客需求的質性洞見。
+    rudimentary|adj.|基本的；初步的|He has only a rudimentary knowledge of accounting.|他對會計只有基本的認識。
+    speculative|adj.|推測的；投機的|The article is largely speculative and lacks evidence.|這篇文章大多是推測，缺乏證據。
+    synthesis|n.|綜合；統整|The report is a synthesis of several earlier studies.|這份報告統整了先前的幾項研究。
+    outlier|n.|離群值；特例|We removed the outliers before analyzing the data.|分析資料前，我們先刪除了離群值。
+    underlying|adj.|根本的；潛在的|We need to address the underlying causes of the problem.|我們必須處理問題的根本原因。
+    anecdotal|adj.|傳聞的；只憑個人經驗的|There is only anecdotal evidence that the product works.|這項產品有效，只有個人經驗的說法，沒有科學證據。
   `)),
 ];

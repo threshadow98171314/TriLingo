@@ -11,7 +11,7 @@ import { useCloud } from '../core/cloud';
 import { setCurrentLang, useCurrentLang } from '../core/currentLang';
 import { fx } from '../core/fx';
 import { nowMs, slashDate, today } from '../core/date';
-import { isIOS, isStandalone } from '../core/device';
+import { iosBrowser, isIOS, isStandalone } from '../core/device';
 import { goalPlan, type GoalPlan } from '../core/goals';
 import { quickStats, stageState } from '../core/progress';
 import { questsFor } from '../core/quests';
@@ -361,6 +361,14 @@ function NewsCard({ s }: { s: Save }) {
   );
 }
 
+/** 各瀏覽器加到主畫面的步驟（iPhone、iPad 的 Chrome 和 Safari「分享」按鈕的位置不同） */
+const ADD_STEPS = {
+  chrome: '點網址列右邊的「分享」圖示（方框加向上的箭頭），在跳出來的選單往下滑，選「加入主畫面」：',
+  safari: '點 Safari 的「分享」按鈕（方框加向上的箭頭，有的版本在「⋯」選單裡），選「加入主畫面」：',
+  inapp: '在 LINE、Facebook 這類 App 裡打開的網頁不能加到主畫面：先用 Chrome 或 Safari 打開這個網址，再按「分享」→「加入主畫面」。',
+  other: '點瀏覽器的「分享」按鈕，選「加入主畫面」：',
+};
+
 /**
  * iPhone、iPad：在瀏覽器裡打開時，教怎麼加到主畫面；從主畫面打開、還沒開雲端同步時，提醒開啟。
  * 主畫面的 App 和瀏覽器的存檔是分開的，刪掉圖示也會刪掉裡面的存檔。
@@ -374,13 +382,15 @@ function IosTips() {
       設定 → 雲端同步
     </a>
   );
-  if (!isStandalone())
+  if (!isStandalone()) {
+    const browser = iosBrowser();
+    const name = { chrome: ' Chrome ', safari: ' Safari ', inapp: '這個瀏覽器', other: '這個瀏覽器' }[browser];
     return (
       <GuideTip id="ios-home" icon="📱" title="把 TriLingo 加到主畫面">
         <ul>
-          <li>點瀏覽器的「分享」按鈕（有的版本在「⋯」選單裡），選「加入主畫面」：以後一點圖示就能開，全螢幕，不用再找分頁。</li>
+          <li>{ADD_STEPS[browser]}以後一點圖示就能開，全螢幕，不用再找分頁。</li>
           <li>
-            主畫面的 App 和這裡的存檔是分開的，刪掉圖示也會刪掉裡面的存檔。
+            主畫面的 App 和{name}裡的存檔是分開的，刪掉圖示也會刪掉裡面的存檔。
             {synced ? (
               '加好之後，到 App 的「設定 → 雲端同步」用同一個權杖再連結一次，進度就會接上。'
             ) : (
@@ -390,10 +400,11 @@ function IosTips() {
         </ul>
       </GuideTip>
     );
+  }
   if (synced) return null;
   return (
     <GuideTip id="ios-cloud" icon="☁️" title="開啟雲端同步，存檔才不會不見">
-      <p>從主畫面打開的 App 有自己的存檔，刪掉圖示就會跟著刪掉。到「{settings}」連結 GitHub，進度會備份到你的 GitHub；在 Safari 或電腦上學過的進度也會合併進來。</p>
+      <p>從主畫面打開的 App 有自己的存檔，刪掉圖示就會跟著刪掉。到「{settings}」連結 GitHub，進度會備份到你的 GitHub；在 Chrome、Safari 或電腦上學過的進度也會合併進來。</p>
     </GuideTip>
   );
 }

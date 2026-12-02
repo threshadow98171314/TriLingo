@@ -9,7 +9,7 @@ import { lastStudiedLang, quickStats } from '../src/core/progress';
 import { defaultSave } from '../src/core/save';
 import type { ClozeItem, QaItem, VocabItem } from '../src/core/types';
 import { ja } from '../src/content/dsl';
-import { isIOS } from '../src/core/device';
+import { iosBrowser, isIOS } from '../src/core/device';
 import { isHighQuality, pickVoice, scriptLines } from '../src/core/tts';
 import { clozeSentence, listenEx, qaEx, recog, tokenPool, transcriptOf, typeWordEx, unlisten, type Ctx } from '../src/engine/exercises';
 import { furiPlain } from '../src/engine/furigana';
@@ -275,5 +275,12 @@ describe('iPhone', () => {
     expect(isIOS(mac, 5)).toBe(true);
     expect(isIOS(mac, 0)).toBe(false);
     expect(isIOS(android, 5)).toBe(false);
+    // iPhone 上的 Chrome 也是 iPhone；依瀏覽器給不同的「加到主畫面」步驟
+    const chrome = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1';
+    const line = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari Line/14.10.0';
+    expect(isIOS(chrome, 5)).toBe(true);
+    expect(iosBrowser(chrome)).toBe('chrome');
+    expect(iosBrowser(iphone)).toBe('safari');
+    expect(iosBrowser(line)).toBe('inapp');
   });
 });

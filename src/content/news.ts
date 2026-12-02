@@ -16,12 +16,13 @@ export interface NewsItem {
 }
 
 export const NEWS: { version: string; items: NewsItem[] } = {
-  version: '0.14',
+  version: '0.15',
   items: [
-    { icon: '🎯', text: '「今天」頁可以設定學習目標：在哪一天之前完成哪一關，自動算出每週要上幾課，「開始今天的學習」也會照目標排課' },
-    { icon: '🎓', text: '完成一整條學習路線就能領結業證書，可以存成圖片或分享；「我的 → 成就」看得到所有證書', to: '/profile', cta: '去看看' },
-    { icon: '⚔️', text: '模擬考交卷後可以挑戰朋友：朋友打開連結會考同一份考卷，考完比分數', to: '/l/{lang}/mock', cta: '去考考看' },
-    { icon: '🔎', text: '上一版：搜尋、錯題本與弱點特訓、N1 與韓文中級 2 單字庫擴充' },
+    { lang: 'ja', text: 'N1 單字庫新增 3 組 75 字：時事與報導、心情與態度、商務與交涉', to: '/l/ja/bank/ja.n1', cta: '去看看' },
+    { lang: 'ko', text: '中級 2 單字庫新增「漢字詞擴充」3 組 75 字，每個字都附上漢字，認得漢字就猜得出意思', to: '/l/ko/bank/ko.k4', cta: '去看看' },
+    { lang: 'en', text: '金色單字庫新增 3 組 75 字：商務慣用語、正式書信與公告用語、學術與報告字彙', to: '/l/en/bank/en.gold', cta: '去看看' },
+    { icon: '📱', text: 'iPhone、iPad：「今天」頁教你把網站加到主畫面（Chrome、Safari 各有步驟），設定頁會提示下載比較自然的語音' },
+    { icon: '🎯', text: '上一版：學習目標與每週計畫、結業證書、模擬考挑戰朋友' },
   ],
 };
 

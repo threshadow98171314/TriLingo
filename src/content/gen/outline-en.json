@@ -1,4 +1,4 @@
-{"lang":"en","total":4414,"stages":{
+{"lang":"en","total":4489,"stages":{
 "en.orange":[
 {"id":"en.orange.office","i":"🏢","t":"辦公室","k":"vocab","n":10,"l":2,"s":"Office Basics"},
 {"id":"en.orange.people","i":"👔","t":"職場人物","k":"vocab","n":10,"l":2,"s":"People at Work"},
@@ -177,7 +177,10 @@
 {"id":"en.gold.bank.adj5","i":"🎨","t":"高階形容詞 ⑤","k":"vocab","n":20,"l":4,"b":"高階形容詞","p":1},
 {"id":"en.gold.bank.adj6","i":"🎨","t":"高階形容詞 ⑥","k":"vocab","n":20,"l":4,"b":"高階形容詞","p":1},
 {"id":"en.gold.bank.noun3","i":"🧩","t":"高階名詞 ③","k":"vocab","n":20,"l":4,"b":"高階名詞","p":1},
-{"id":"en.gold.bank.noun4","i":"🧩","t":"高階名詞 ④","k":"vocab","n":20,"l":4,"b":"高階名詞","p":1}
+{"id":"en.gold.bank.noun4","i":"🧩","t":"高階名詞 ④","k":"vocab","n":20,"l":4,"b":"高階名詞","p":1},
+{"id":"en.gold.bank.idioms","i":"💬","t":"商務慣用語","k":"vocab","n":25,"l":5,"b":"慣用語與正式用語","p":1},
+{"id":"en.gold.bank.formal","i":"✉️","t":"正式書信與公告用語","k":"vocab","n":25,"l":5,"b":"慣用語與正式用語","p":1},
+{"id":"en.gold.bank.academic","i":"📑","t":"學術與報告字彙","k":"vocab","n":25,"l":5,"b":"學術與報告","p":1}
 ],
 "en.drill":[
 {"id":"en.drill.pos","i":"🔤","t":"Part 5：詞性判斷","k":"grammar","n":30,"l":["第 1 組","第 2 組","第 3 組","第 4 組","第 5 組"],"s":"30 題・看空格前後決定詞性"},

@@ -57,7 +57,7 @@ const EN: CourseMeta = {
     }),
     stage({
       id: 'en.gold',
-      fresh: '0.11',
+      fresh: '0.15',
       short: '金色',
       title: '金色證書',
       subtitle: '860 – 990 分',
@@ -196,7 +196,7 @@ const JA: CourseMeta = {
     }),
     stage({
       id: 'ja.n1',
-      fresh: '0.14',
+      fresh: '0.15',
       short: 'N1',
       title: 'JLPT N1',
       subtitle: '高級',
@@ -324,7 +324,7 @@ const KO: CourseMeta = {
     }),
     stage({
       id: 'ko.k4',
-      fresh: '0.14',
+      fresh: '0.15',
       short: '中級 2',
       title: '中級 2',
       subtitle: 'TOPIK 4 級',
@@ -332,7 +332,7 @@ const KO: CourseMeta = {
       color: '#a78bfa',
       group: 'main',
       style: 'level',
-      planned: ['漢字詞擴充', '閱讀：報導', '聽力：討論'],
+      planned: ['閱讀：報導', '聽力：討論'],
     }),
     stage({
       id: 'ko.k5',
