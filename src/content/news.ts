@@ -18,6 +18,7 @@ export interface NewsItem {
 export const NEWS: { version: string; items: NewsItem[] } = {
   version: '0.15',
   items: [
+    { icon: '📺', text: '動漫、韓劇路線新增 5 個單元：校園與社團用語、敬語與職場劇用語、韓劇職場用語，以及兩條路線的「常見台詞聽力」（聽一句台詞，選最自然的回應）' },
     { icon: '📝', text: '進階例句：日文 N1、英文金色、韓文中級 2 的動詞、副詞與形容詞共 239 個字，各多一句新例句，答對時會隨機換一句顯示' },
     { lang: 'ko', text: '高級 1、高級 2 單字庫新增 7 組 175 字：社會與福利、醫療、高級副詞，以及四字成語、經濟與金融、文學與修辭、公文用語', to: '/l/ko/bank/ko.k6', cta: '去看看' },
     { lang: 'ja', text: 'N1 單字庫新增 3 組 75 字：時事與報導、心情與態度、商務與交涉', to: '/l/ja/bank/ja.n1', cta: '去看看' },
