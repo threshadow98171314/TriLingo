@@ -60,7 +60,7 @@ const RAW: Record<string, PartLoader[]> = {
     pick(() => import('./ja-n3-bank10'), 'N3_BANK_10'),
   ],
   'ja.n2': [
-    pick(() => import('./ja-n2'), 'N2_UNITS'),
+    join(pick(() => import('./ja-n2'), 'N2_UNITS'), pick(() => import('./ja-n2-rl'), 'N2_RL')),
     pick(() => import('./ja-n2-bank1'), 'N2_BANK_1'),
     pick(() => import('./ja-n2-bank2'), 'N2_BANK_2'),
     pick(() => import('./ja-n2-bank3'), 'N2_BANK_3'),

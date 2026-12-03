@@ -182,10 +182,10 @@ const JA: CourseMeta = {
       color: '#60a5fa',
       group: 'main',
       style: 'level',
-      planned: ['讀解：中篇文章（請先用模擬考練習）'],
     }),
     stage({
       id: 'ja.n2',
+      fresh: '0.15',
       short: 'N2',
       title: 'JLPT N2',
       subtitle: '中高級',
@@ -193,7 +193,7 @@ const JA: CourseMeta = {
       color: '#a78bfa',
       group: 'main',
       style: 'level',
-      planned: ['讀解：論說文（請先用模擬考練習）', '聽解：綜合理解', '更多機能語'],
+      planned: ['更多機能語'],
     }),
     stage({
       id: 'ja.n1',
