@@ -45,9 +45,9 @@ const RAW: Record<string, PartLoader[]> = {
   // ───────── 日文：五十音 → N5 → … → N1 ─────────
   'ja.kana': [pick(() => import('./ja-kana'), 'KANA_UNITS')],
   'ja.n5': [pick(() => import('./ja-n5'), 'N5_UNITS'), pick(() => import('./ja-n5-bank'), 'N5_BANK')],
-  'ja.n4': [pick(() => import('./ja-n4'), 'N4_UNITS'), pick(() => import('./ja-n4-bank'), 'N4_BANK')],
+  'ja.n4': [join(pick(() => import('./ja-n4'), 'N4_UNITS'), pick(() => import('./ja-n4-rl'), 'N4_RL')), pick(() => import('./ja-n4-bank'), 'N4_BANK')],
   'ja.n3': [
-    pick(() => import('./ja-n3'), 'N3_UNITS'),
+    join(pick(() => import('./ja-n3'), 'N3_UNITS'), pick(() => import('./ja-n3-rl'), 'N3_RL')),
     pick(() => import('./ja-n3-bank1'), 'N3_BANK_1'),
     pick(() => import('./ja-n3-bank2'), 'N3_BANK_2'),
     pick(() => import('./ja-n3-bank3'), 'N3_BANK_3'),
@@ -86,7 +86,7 @@ const RAW: Record<string, PartLoader[]> = {
   'ko.k1': [pick(() => import('./ko-k1'), 'K1_UNITS'), pick(() => import('./ko-k1-bank'), 'K1_BANK')],
   'ko.k2': [pick(() => import('./ko-k2'), 'K2_UNITS'), pick(() => import('./ko-k2-bank'), 'K2_BANK')],
   'ko.k3': [pick(() => import('./ko-k3'), 'K3_UNITS'), pick(() => import('./ko-k3-bank'), 'K3_BANK')],
-  'ko.k4': [pick(() => import('./ko-k4'), 'K4_UNITS'), pick(() => import('./ko-k4-bank'), 'K4_BANK')],
+  'ko.k4': [join(pick(() => import('./ko-k4'), 'K4_UNITS'), pick(() => import('./ko-k4-rl'), 'K4_RL')), pick(() => import('./ko-k4-bank'), 'K4_BANK')],
   'ko.k5': [join(pick(() => import('./ko-k5'), 'K5_UNITS'), pick(() => import('./ko-k5-rl'), 'K5_RL')), pick(() => import('./ko-k5-bank'), 'K5_BANK')],
   'ko.k6': [pick(() => import('./ko-k6'), 'K6_UNITS'), pick(() => import('./ko-k6-bank'), 'K6_BANK')],
   'ko.town': [pick(() => import('./ko-town'), 'TOWN_UNITS')],

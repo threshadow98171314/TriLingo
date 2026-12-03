@@ -163,6 +163,7 @@ const JA: CourseMeta = {
     }),
     stage({
       id: 'ja.n4',
+      fresh: '0.15',
       short: 'N4',
       title: 'JLPT N4',
       subtitle: '初級',
@@ -170,10 +171,10 @@ const JA: CourseMeta = {
       color: '#22d3ee',
       group: 'main',
       style: 'level',
-      planned: ['讀解：短文（請先用模擬考練習）'],
     }),
     stage({
       id: 'ja.n3',
+      fresh: '0.15',
       short: 'N3',
       title: 'JLPT N3',
       subtitle: '中級',
@@ -181,7 +182,7 @@ const JA: CourseMeta = {
       color: '#60a5fa',
       group: 'main',
       style: 'level',
-      planned: ['讀解：中篇文章（請先用模擬考練習）', '聽解：重點理解'],
+      planned: ['讀解：中篇文章（請先用模擬考練習）'],
     }),
     stage({
       id: 'ja.n2',
@@ -331,7 +332,6 @@ const KO: CourseMeta = {
       color: '#a78bfa',
       group: 'main',
       style: 'level',
-      planned: ['閱讀：報導', '聽力：討論'],
     }),
     stage({
       id: 'ko.k5',
