@@ -193,7 +193,6 @@ const JA: CourseMeta = {
       color: '#a78bfa',
       group: 'main',
       style: 'level',
-      planned: ['更多機能語'],
     }),
     stage({
       id: 'ja.n1',
@@ -313,6 +312,7 @@ const KO: CourseMeta = {
     }),
     stage({
       id: 'ko.k3',
+      fresh: '0.15',
       short: '中級 1',
       title: '中級 1',
       subtitle: 'TOPIK 3 級',
@@ -320,7 +320,6 @@ const KO: CourseMeta = {
       color: '#60a5fa',
       group: 'main',
       style: 'level',
-      planned: ['寫作：短文與作文（TOPIK II 寫作題）'],
     }),
     stage({
       id: 'ko.k4',
