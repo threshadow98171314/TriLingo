@@ -50,5 +50,6 @@ export default defineConfig({
   // 設定頁顯示的版本號，跟著 package.json 走
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   server: { port: 5173, strictPort: false },
-  test: { environment: 'node', include: ['tests/**/*.test.ts'] },
+  // 很多測試要掃過全部題目，電腦忙（CPU 被其他程式佔用）時會慢好幾倍：預設上限放寬到 30 秒，避免誤判成失敗
+  test: { environment: 'node', include: ['tests/**/*.test.ts'], testTimeout: 30_000 },
 });
