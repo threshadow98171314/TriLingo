@@ -30,14 +30,15 @@ describe('課程結構', () => {
     expect(byLang('en').stages.filter((s) => s.group === 'main').map((s) => s.short)).toEqual(['橘色', '棕色', '綠色', '藍色', '金色']);
   });
 
-  it('日文有五十音、N5–N1 與主題路線；N4–N2 已開放，N1 已有文法與單字庫', () => {
+  it('日文有五十音、N5–N1 與主題路線；N4–N2 已開放，N1 的文法、單字庫與模擬考都上線了', () => {
     const ja = byLang('ja');
     expect(ja.stages.filter((s) => s.group === 'main').map((s) => s.short)).toEqual(['五十音', 'N5', 'N4', 'N3', 'N2', 'N1']);
     for (const short of ['N4', 'N3', 'N2']) expect(ja.stages.find((s) => s.short === short)!.units.length, short).toBeGreaterThanOrEqual(10);
     const n1 = ja.stages.find((s) => s.short === 'N1')!;
     expect(n1.units.filter((u) => !u.bank).length).toBeGreaterThanOrEqual(4);
     expect(n1.units.filter((u) => u.bank).length).toBeGreaterThanOrEqual(5);
-    expect(n1.planned.length).toBeGreaterThan(0);
+    expect(n1.planned).toEqual([]);
+    expect(ja.mocks.some((m) => m.after === 'ja.n1'), 'N1 模擬考').toBe(true);
   });
 
   it('還沒有內容的關卡一定列出預定單元', () => {

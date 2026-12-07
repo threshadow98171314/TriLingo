@@ -204,7 +204,6 @@ const JA: CourseMeta = {
       color: '#fb7185',
       group: 'main',
       style: 'level',
-      planned: ['模擬測驗'],
     }),
     stage({
       id: 'ja.town',
