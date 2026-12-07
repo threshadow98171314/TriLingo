@@ -3387,6 +3387,39 @@ button.dex-tile:hover {
 .mock-submit {
   margin-left: auto;
 }
+.mock-grid-scroll {
+  display: contents;
+}
+/* 手機：題號排成一列左右滑動，交卷按鈕留在右邊（題目一多，換行的格子會蓋住半個畫面） */
+@media (max-width: 600px) {
+  .mock-grid-wrap {
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding-top: 6px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  .mock-grid-scroll {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 10px;
+    padding: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .mock-grid-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .mock-grid-sec,
+  .mock-grid .cell,
+  .mock-submit {
+    flex: none;
+  }
+  .mock-grid {
+    flex-wrap: nowrap;
+  }
+}
 .mock-script {
   display: grid;
   gap: 6px;

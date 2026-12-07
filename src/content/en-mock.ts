@@ -1,5 +1,5 @@
 // 英文實戰模擬考：仿多益（TOEIC Listening & Reading）的題型，題目全部是原創。
-// 第一份對應橘色、棕色證書，第二份對應綠色、藍色證書。每次從題庫隨機抽題，所以每次考的都不太一樣。
+// 第一份對應橘色、棕色證書，第二份對應綠色、藍色證書，第三份是金色證書的全真模擬。每次從題庫隨機抽題，所以每次考的都不太一樣。
 import type { MockExam } from '../core/types';
 import { mockExam, mq, one, set } from './mockDsl';
 
@@ -422,4 +422,298 @@ const blue = mockExam({
   ],
 });
 
-export const EN_MOCKS: MockExam[] = [brown, blue];
+const gold = mockExam({
+  id: 'en.mock.gold',
+  title: '多益全真模擬測驗：金色',
+  subtitle: '聽力 Part 1–4＋閱讀 Part 5–7（含圖表題、三篇閱讀）',
+  about:
+    '正式的多益是聽力 100 題（45 分鐘）＋閱讀 100 題（75 分鐘），滿分 990 分。這份全真模擬涵蓋全部七個大題，每次抽約 50 題、45 分鐘，難度對應金色證書（860–990 分）：Part 2 多半是間接回答，Part 3／4 有說話者意圖題和看圖表作答的題目，Part 7 有句子插入題和三篇閱讀。Part 1 沒辦法放照片，改成看文字描述選句子。',
+  after: 'en.gold',
+  minutes: 45,
+  pass: 0.7,
+  levels: [
+    { min: 0.85, label: '金色證書程度', desc: '這份考卷幾乎難不倒你，正式考試很有機會拿到 860 分以上，可以挑戰 990 滿分。' },
+    { min: 0.7, label: '接近金色證書', desc: '已經跨過合格線。把答錯的題型整理起來，特別是多篇閱讀和說話者意圖題，就能衝上 860 分。' },
+    { min: 0.5, label: '藍色證書程度', desc: '大約落在藍色證書（730–855 分）的範圍。建議把金色證書的單元上完，特別是同義改寫、長篇閱讀與推論題。' },
+    { min: 0, label: '先打穩基礎', desc: '建議先完成藍色證書的單元，做做「綠色・藍色」模擬考，再回來挑戰。' },
+  ],
+  sections: [
+    {
+      id: 'p1',
+      title: 'Part 1 照片描述（文字版）',
+      intro: '正式考試會看一張照片、聽四個句子。這裡把照片寫成文字，選出最符合的描述。金色程度常考「正在被…」和「已經被…」的被動語態，以及換句話說的字。',
+      pick: 3,
+      groups: [
+        one('（照片：建築物外牆搭著鷹架，附近沒有看到工人）', ['Scaffolding has been set up against the side of a building.', 'Some workers are climbing a ladder.', 'A building is being demolished.', 'Some windows are being washed.'], '沒有人在場，用完成被動 has been set up（已經搭好）；being＋過去分詞表示「正在被…」，要有人正在做。', '建築物外牆已經搭起了鷹架。'),
+        one('（照片：超市貨架上整齊陳列著罐頭，走道上沒有人）', ['Canned goods are arranged on shelves.', 'A clerk is stocking the shelves.', 'Some shoppers are pushing carts.', 'Some boxes are being unloaded from a truck.'], 'be arranged＝（狀態）被排放著。照片裡沒有店員也沒有顧客，正在進行的動作都不對。', '罐頭整齊地陳列在貨架上。'),
+        one('（照片：一名男子正在用割草機修剪公園的草坪，旁邊的長椅空著）', ['The grass is being mowed.', 'A man is resting on a bench.', 'Some trees are being planted.', 'The park is crowded with visitors.'], '有人正在割草，用現在進行被動 is being mowed。長椅是空的，所以沒有人在休息。', '草坪正在被修剪。'),
+        one('（照片：兩名女子隔著桌子面對面，一起翻閱同一份文件）', ['The women are looking over a document.', 'The women are shaking hands.', 'One of the women is typing on a laptop.', 'Some papers are scattered on the floor.'], 'look over＝瀏覽、過目。她們在看文件，沒有握手。', '兩名女子正在一起看一份文件。'),
+        one('（照片：一名男子把行李箱放進計程車的後車廂）', ['A man is loading a suitcase into a vehicle.', 'A man is unpacking in a hotel room.', 'A taxi is parked in a garage.', 'A driver is changing a tire.'], 'load A into B＝把 A 裝進 B。vehicle（車輛）是 taxi 的換句話說，高階題很常這樣出。', '一名男子正把行李箱放進車裡。'),
+      ],
+    },
+    {
+      id: 'p2',
+      title: 'Part 2 應答問題',
+      intro: '聽一個問題或一句話，選出最適當的回應。金色程度的正解多半是間接回答：反問、說明情況、推給別人，很少直接回答 Yes 或 No。',
+      listening: true,
+      pick: 7,
+      groups: [
+        set({ script: ['M: Who approved the changes to the budget?'], zh: '是誰核准預算變更的？' }, mq(undefined, ["They're still under review.", 'By the end of the quarter.', 'I changed my mind.'], '間接回答：其實還在審查中，還沒有人核准。重複 change 的選項是陷阱。')),
+        set({ script: ["F: Shouldn't the shipment have arrived by now?"], zh: '那批貨現在不是早該到了嗎？' }, mq(undefined, ['The supplier said it was held up at customs.', 'Yes, I shipped it myself.', 'It arrives at gate twelve.'], '否定疑問句問「不是早該到了嗎」，回答延誤的原因：卡在海關。held up＝被耽擱。')),
+        set({ script: ['M: Would you mind reviewing my slides before the meeting?'], zh: '你介意在會議前幫我看一下投影片嗎？' }, mq(undefined, ["I'm afraid I'm tied up until noon.", 'No, the meeting was yesterday.', 'Yes, they were reviewed.'], '委婉拒絕：「恐怕我到中午都抽不開身」。tied up＝忙得走不開。')),
+        set({ script: ["F: Where should we hold this year's awards ceremony?"], zh: '今年的頒獎典禮要在哪裡辦？' }, mq(undefined, ["What did the guests think of last year's venue?", 'Every December.', 'She won the award.'], '用反問回答：先問問去年場地的評價，是高階常見的應答方式。')),
+        set({ script: ['M: The quarterly figures look better than expected.'], zh: '這季的數字比預期好。' }, mq(undefined, ['The new campaign must be paying off.', "I'll figure it out later.", 'Every three months.'], '直述句：附和並推測原因（新的行銷活動奏效了）。figure 是同字陷阱，Every three months 是由 quarterly 聯想的陷阱。')),
+        set({ script: ['F: Has anyone contacted the caterer about the dietary requirements?'], zh: '有人跟外燴業者聯絡過飲食需求的事了嗎？' }, mq(undefined, ["Rachel's handling all the event details.", 'Yes, the food was delicious.', 'I require a receipt.'], '間接回答：Rachel 負責活動的所有細節（去問她）。require 是同字陷阱。')),
+        set({ script: ["M: Why don't we postpone the launch until the reviews come in?"], zh: '我們何不把上市延到評價出來之後？' }, mq(undefined, ['That would give us time to make adjustments.', 'Because the reviews were positive.', 'It launched last spring.'], "Why don't we…? 是提議，不是問原因；回答贊成並說明好處。Because 開頭的選項是陷阱。")),
+        set({ script: ['F: Is the conference room on the fourth floor free this afternoon?'], zh: '四樓的會議室今天下午空著嗎？' }, mq(undefined, ['Maintenance is fixing the projector in there.', 'Yes, on the fourth of May.', 'The admission is free.'], '間接回答：維修人員正在裡面修投影機（＝不能用）。free 的另一個意思「免費」是陷阱。')),
+        set({ script: ['M: How soon can you send over the revised contract?'], zh: '修改過的合約你多快可以寄過來？' }, mq(undefined, ['As soon as the legal team signs off on it.', 'About two pages long.', 'It was revised twice.'], 'How soon 問多快：「等法務部核可就馬上寄」。sign off on＝簽字核准。')),
+        set({ script: ["F: You've worked with this vendor before, haven't you?"], zh: '你以前跟這家廠商合作過，對吧？' }, mq(undefined, ['Only on a small project a few years ago.', 'No, I work on the fifth floor.', 'The vendor is next door.'], '附加問句：照實補充「只有幾年前合作過一個小案子」。')),
+        set({ script: ['M: Should I print the handouts, or will you send them electronically?'], zh: '要我把講義印出來，還是你要用電子檔寄出？' }, mq(undefined, ['Most of the attendees prefer paper copies.', 'Yes, please.', 'I handed them in yesterday.'], '選擇問句不能用 Yes 回答；用「多數與會者喜歡紙本」間接選了印出來。handed 和 handouts 是發音陷阱。')),
+        set({ script: ["F: I can't seem to log in to the new expense system."], zh: '我好像登不進新的報帳系統。' }, mq(undefined, ['IT sent out instructions this morning.', 'The expenses were very high.', "Let's log the results."], '直述句（遇到問題）：回應提供解決線索，IT 今天早上寄了說明。')),
+      ],
+    },
+    {
+      id: 'p3',
+      title: 'Part 3 簡短對話',
+      intro: '聽一段兩人的對話，回答三個問題。有圖表的題目要把聽到的內容和圖表對照；引號裡的句子要想「說話者為什麼這樣說」。',
+      listening: true,
+      pick: 3,
+      groups: [
+        set(
+          {
+            passage: 'Training Room Schedule — Thursday\nRoom A　9:00–11:00　New Employee Orientation\nRoom B　10:00–12:00　Budget Review\nRoom C　1:00–3:00　Software Training\nRoom D　3:30–5:00　Client Presentation',
+            script: [
+              "F: Kevin, the projector in Room C stopped working this morning. Facilities says it won't be fixed until Friday.",
+              "M: That's a problem. Forty people signed up for this afternoon's session in that room.",
+              'F: Room D is the only other room big enough, but there is a client presentation there at three thirty.',
+              "M: Our session ends at three, so the timing works. Let's move it there, and I'll e-mail everyone the new location.",
+            ],
+            zh: '（表）週四訓練教室時程：A 室 9:00–11:00 新進員工說明會；B 室 10:00–12:00 預算檢討；C 室 13:00–15:00 軟體訓練；D 室 15:30–17:00 客戶簡報。／女：Kevin，C 室的投影機今天早上壞了，總務說要到星期五才修得好。／男：這下麻煩了，今天下午在那間教室的課有四十個人報名。／女：唯一夠大的另一間是 D 室，但三點半那裡有客戶簡報。／男：我們的課三點就結束，時間不衝突。就移到那裡吧，我來寄信通知大家新場地。',
+          },
+          mq('What problem does the woman mention?', ['A piece of equipment is not working.', 'A room has been double-booked.', 'A client has canceled a meeting.', 'Some software has not been installed.'], 'the projector in Room C stopped working＝設備故障。'),
+          mq('Look at the graphic. Which event will be moved?', ['Software Training', 'New Employee Orientation', 'Budget Review', 'Client Presentation'], '看時程表：下午在 C 室、三點結束的是 Software Training，要移到 D 室。'),
+          mq('What will the man most likely do next?', ['Notify participants of a change', 'Repair a projector', 'Reschedule a client meeting', 'Order new equipment'], "I'll e-mail everyone the new location＝通知參加者場地變更。"),
+        ),
+        set(
+          {
+            script: [
+              "M: Ms. Alvarez, thanks for meeting with me. I'd like to talk about renewing our contract for the cafeteria's coffee beans.",
+              'F: Of course. I should mention that our prices are going up eight percent next quarter because of poor harvests in South America.',
+              "M: I see. We've been loyal customers for five years, though. Is there any flexibility if we commit to a two-year agreement?",
+              'F: For a two-year term, I could keep the increase to four percent. Let me check with my manager and send you a revised quote by Wednesday.',
+            ],
+            zh: '男：Alvarez 小姐，謝謝您跟我見面。我想談談員工餐廳咖啡豆合約續約的事。／女：好的。我得先說，因為南美洲收成不好，下一季我們的價格會漲 8%。／男：了解。不過我們已經是五年的老客戶了，如果簽兩年約，價格有沒有彈性？／女：簽兩年的話，我可以把漲幅壓在 4%。我跟主管確認一下，星期三前寄修改後的報價給您。',
+          },
+          mq('What are the speakers mainly discussing?', ['A contract renewal', 'A new cafeteria menu', 'A trip to South America', 'A customer complaint'], '開頭就說 renewing our contract＝續約。'),
+          mq('According to the woman, why are prices increasing?', ['Harvests have been poor.', 'Shipping costs have risen.', 'Demand has grown.', 'A new tax has been introduced.'], 'because of poor harvests in South America＝收成不好。'),
+          mq('What does the woman say she will do by Wednesday?', ['Send an updated price estimate', 'Visit the cafeteria', 'Sign a two-year agreement', "Meet with the man's manager"], 'send you a revised quote＝寄修改後的報價（quote 換句話說成 price estimate）。'),
+        ),
+        set(
+          {
+            script: [
+              'F: Hi, Tom. Have you had a chance to look at the applications for the data analyst position?',
+              'M: I have. Two candidates stand out, but one of them lives overseas and would need to work remotely.',
+              'F: Half the analytics team works remotely already. What matters more is whether they can start before the audit in March.',
+              "M: Good point. I'll ask both of them about their availability when I set up the second interviews.",
+            ],
+            zh: '女：嗨，Tom，你看過資料分析師職缺的應徵資料了嗎？／男：看過了。有兩位特別突出，但其中一位住在國外，需要遠端工作。／女：分析團隊已經有一半的人在遠端工作了。更重要的是他們能不能在三月的稽核之前到職。／男：說得對。我安排第二次面試時，會問問他們兩位什麼時候能開始上班。',
+          },
+          mq('What position are the speakers trying to fill?', ['Data analyst', 'Auditor', 'Team manager', 'Recruiter'], 'the data analyst position＝資料分析師。'),
+          mq('Why does the woman say, "Half the analytics team works remotely already"?', ['To indicate that remote work is acceptable', 'To complain about a lack of office space', 'To suggest hiring more staff', 'To explain why a team is understaffed'], '說話者意圖題：男生擔心對方要遠端工作，她用「團隊已經有一半遠端」表示這不是問題。'),
+          mq('What will the man ask the candidates about?', ['When they can begin working', 'Their salary expectations', 'Their experience with audits', 'Where they want to live'], "ask … about their availability＝問他們什麼時候能上工（呼應 whether they can start before the audit）。"),
+        ),
+        set(
+          {
+            passage: 'Riverside Hall — Rental Rates\nGarden Lawn (outdoor, up to 60 guests)　$900\nLake Room (indoor, up to 80 guests)　$1,500\nTerrace (outdoor, up to 120 guests)　$2,100\nGrand Ballroom (indoor, up to 200 guests)　$3,200',
+            script: [
+              "M: Hello, I'm calling about renting a space at Riverside Hall for our company's anniversary party on June twelfth.",
+              'F: Certainly. How many guests are you expecting?',
+              "M: About a hundred. We'd also like to be outdoors if the weather allows.",
+              "F: Then I'd recommend the larger of our two outdoor spaces. If it rains, we can move you indoors at no extra charge. I'll e-mail you a contract today, and we'll need a deposit within a week to hold the date.",
+            ],
+            zh: '（表）河畔會館場地租金：花園草坪（戶外，最多 60 人）900 美元；湖景廳（室內，最多 80 人）1,500 美元；露台（戶外，最多 120 人）2,100 美元；大宴會廳（室內，最多 200 人）3,200 美元。／男：您好，我想為公司 6 月 12 日的週年派對租河畔會館的場地。／女：好的，預計有多少位賓客？／男：大約一百位。天氣許可的話，我們也想辦在戶外。／女：那我推薦我們兩個戶外場地中比較大的那個。如果下雨，可以免費改到室內。我今天會把合約寄給您，需要在一週內付訂金才能保留日期。',
+          },
+          mq('What event is the man planning?', ['A company anniversary party', 'A wedding reception', 'A product launch', 'A training seminar'], "our company's anniversary party＝公司週年派對。"),
+          mq('Look at the graphic. How much will the man most likely pay for the rental?', ['$2,100', '$1,500', '$3,200', '$900'], '她推薦「兩個戶外場地中比較大的」：表上的戶外場地是 Garden Lawn（60 人）和 Terrace（120 人），比較大、也容得下一百人的是 Terrace，2,100 美元。'),
+          mq('What does the woman say is required to reserve the date?', ['A deposit', 'A guest list', 'A menu selection', 'A weather report'], "we'll need a deposit within a week to hold the date＝要付訂金。"),
+        ),
+      ],
+    },
+    {
+      id: 'p4',
+      title: 'Part 4 簡短獨白',
+      intro: '聽一段會議發言、新聞或留言，回答三個問題。金色程度常考說話者的意圖，以及要對照圖表的題目。',
+      listening: true,
+      pick: 2,
+      groups: [
+        set(
+          {
+            script: [
+              'M: Before we wrap up, I want to share some numbers from our customer survey. Overall satisfaction rose to eighty-two percent this year, our highest ever.',
+              "M: The one area that didn't improve was delivery time. Customers in rural areas still wait up to ten days for their orders.",
+              "M: Now, I know what you're thinking. We've tried adding more trucks before. This time, we're partnering with local convenience stores so customers can pick up packages closer to home. The pilot program starts in two regions next month.",
+            ],
+            zh: '男：在結束之前，我想分享顧客調查的一些數字。今年整體滿意度升到 82%，是史上最高。唯一沒有改善的是配送時間，鄉下地區的顧客訂單還是要等到十天。我知道大家在想什麼：我們以前試過增加卡車。這一次，我們要和在地的便利商店合作，讓顧客可以在離家比較近的地方取貨。試辦計畫下個月在兩個地區開始。',
+          },
+          mq('What does the speaker say about customer satisfaction?', ['It reached a record high.', 'It fell slightly.', 'It is lower in urban areas.', 'It was not measured this year.'], 'our highest ever＝史上最高（record high）。'),
+          mq('Why does the speaker say, "I know what you\'re thinking"?', ['He expects the listeners to doubt the plan.', 'He wants the listeners to share their ideas.', 'He agrees with a previous decision.', 'He is apologizing for a mistake.'], '意圖題：他料到聽眾會想「以前加卡車也沒用」，所以先說出來，再介紹這次不同的做法。'),
+          mq('What will happen next month?', ['A pilot program will begin.', 'More trucks will be purchased.', 'A new survey will be conducted.', 'Some stores will close.'], 'The pilot program starts in two regions next month。'),
+        ),
+        set(
+          {
+            script: [
+              'F: In business news, Halvorsen Motors announced today that it will build a new battery plant outside Riverton. The facility is expected to create about twelve hundred jobs when it opens in two years.',
+              'F: City officials welcomed the decision, although some residents have raised concerns about heavier traffic on Highway 9. The company says it will fund a new access road to address the issue.',
+              "F: Halvorsen's chief executive will hold a press conference tomorrow morning. Stay tuned to this station for live coverage.",
+            ],
+            zh: '女：商業新聞，Halvorsen 汽車今天宣布將在 Riverton 郊區興建新的電池工廠，預計兩年後啟用，可創造約一千兩百個工作機會。市府官員表示歡迎，不過有些居民擔心 9 號公路的車流會變多。公司表示會出資興建一條新的聯外道路來解決這個問題。Halvorsen 的執行長明天早上將舉行記者會，請繼續鎖定本台的現場報導。',
+          },
+          mq('What did Halvorsen Motors announce?', ['The construction of a new plant', 'The sale of the company', 'The launch of a new car', 'A change of leadership'], 'it will build a new battery plant＝興建新工廠。'),
+          mq('What concern have some residents raised?', ['Traffic congestion', 'Air pollution', 'Rising housing prices', 'Noise at night'], 'heavier traffic on Highway 9＝車流變多（traffic congestion）。'),
+          mq('What will happen tomorrow morning?', ['A press conference will be held.', 'A new road will open.', 'Job interviews will begin.', 'The plant will be inspected.'], "chief executive will hold a press conference tomorrow morning。"),
+        ),
+        set(
+          {
+            passage: 'Belmont Office Tower — Directory\n2F　Kepler Accounting\n5F　Northwind Travel\n8F　Lumen Design Studio\n11F　Harlow & Price Law Firm',
+            script: [
+              "F: Hello, this is Grace Chen from Lumen Design Studio. I'm calling about the delivery of our new office furniture scheduled for Friday.",
+              'F: Please note that the freight elevator will be closed for inspection that morning, so your crew will need to arrive after one p.m.',
+              "F: When you get to the building, check in with security in the lobby, and they'll give you a visitor pass. Call me at extension three oh four if there are any problems.",
+            ],
+            zh: '（表）Belmont 辦公大樓樓層介紹：2 樓 Kepler 會計師事務所；5 樓 Northwind 旅行社；8 樓 Lumen 設計工作室；11 樓 Harlow & Price 律師事務所。／女：您好，我是 Lumen 設計工作室的 Grace Chen，打來是關於星期五要送來的新辦公家具。請注意，那天早上貨梯要檢查、停止使用，所以搬運人員要下午一點以後再來。到大樓時，請先到大廳警衛處報到，他們會給你們訪客證。有任何問題請打分機 304 給我。',
+          },
+          mq('Look at the graphic. To which floor will the furniture be delivered?', ['The 8th floor', 'The 2nd floor', 'The 5th floor', 'The 11th floor'], '說話者是 Lumen Design Studio 的人，對照樓層表在 8 樓。'),
+          mq('Why must the crew arrive after 1 p.m.?', ['An elevator will be unavailable.', 'The office will be closed in the morning.', 'A security guard will be on break.', 'The furniture is not ready yet.'], 'the freight elevator will be closed for inspection that morning＝貨梯不能用。'),
+          mq('What should the crew do when they arrive?', ['Get a pass from security', 'Call the building manager', 'Park in the underground garage', 'Sign a delivery contract'], "check in with security … they'll give you a visitor pass＝到警衛處拿訪客證。"),
+        ),
+      ],
+    },
+    {
+      id: 'p5',
+      title: 'Part 5 句子填空',
+      intro: '選出最適合填入空格的答案。金色程度常考倒裝、假設語氣、連接詞與介系詞的區分、高階字彙與搭配詞。',
+      pick: 11,
+      groups: [
+        one('The merger is expected to be finalized ___ regulatory approval is granted.', ['once', 'despite', 'whereas', 'in case of'], 'once＝一旦（連接詞，後面接子句）。despite、in case of 後面要接名詞。', '一旦取得主管機關核准，合併預計就會完成。'),
+        one('___ the success of the pilot program, the company plans to expand it nationwide.', ['Given', 'Provided', 'Even though', 'Owing'], 'Given＋名詞＝考量到、有鑑於。Owing 要寫成 owing to；Provided、Even though 後面要接子句。', '有鑑於試辦計畫的成功，公司打算推廣到全國。'),
+        one("Ms. Tanaka's proposal was ___ the most detailed of all the submissions.", ['by far', 'very', 'so', 'too'], '強調最高級用 by far（顯然是、遠遠）。very 不能修飾 the most。', '田中小姐的提案顯然是所有投件中最詳盡的。'),
+        one('Only after the audit was completed ___ the extent of the losses.', ['did the board realize', 'the board realized', 'the board did realize', 'realized the board'], 'Only after… 放句首要倒裝：did＋主詞＋原形動詞。', '直到稽核完成後，董事會才明白損失有多大。'),
+        one('The new policy applies to all employees, ___ of their position or length of service.', ['regardless', 'despite', 'although', 'nevertheless'], 'regardless of＝不論。despite 後面直接接名詞，不加 of。', '新政策適用於所有員工，不論職位或年資。'),
+        one('Had the shipment been inspected more carefully, the defect ___ before delivery.', ['would have been detected', 'would detect', 'had been detected', 'will be detected'], '倒裝的過去假設（Had＋主詞＋過去分詞），主要子句用 would have been＋過去分詞（瑕疵是「被」發現）。', '如果出貨時檢查得更仔細，瑕疵就會在交貨前被發現。'),
+        one('Under the new regulations, attendance at the safety briefing is ___ for all contractors working on site.', ['mandatory', 'optional', 'voluntary', 'tentative'], '「根據新規定」→ 必須參加：mandatory。optional、voluntary 是自由參加，tentative 是暫定的。', '根據新規定，所有在現場工作的承包商都必須參加安全說明會。'),
+        one("The CEO's speech was ___ received by investors, and the share price rose sharply.", ['favorably', 'favorable', 'favor', 'favorite'], '修飾過去分詞 received 用副詞 favorably（正面地）。', '執行長的演說受到投資人好評，股價大幅上漲。'),
+        one('The committee, ___ members include three former ministers, will publish its findings next month.', ['whose', 'who', 'which', 'whom'], '所有格關係代名詞：whose members＝委員會的成員。', '這個委員會的成員包括三位前部長，將在下個月公布調查結果。'),
+        one('Ms. Ruiz has been asked to ___ the new branch until a permanent manager is appointed.', ['oversee', 'overlook', 'overcome', 'overtake'], 'oversee＝監督、主管。overlook 是忽略，overcome 是克服，overtake 是超越。', '在正式經理到任之前，Ruiz 小姐被要求暫時主管新分店。'),
+        one('Profits this quarter were ___ higher than analysts had predicted.', ['substantially', 'substantial', 'substance', 'substantiate'], '修飾比較級 higher 用副詞 substantially（大幅地）。', '本季獲利比分析師預測的高出許多。'),
+        one('The warranty does not cover damage ___ from improper use.', ['resulting', 'resulted', 'results', 'to result'], '用現在分詞修飾 damage：damage resulting from…＝因…造成的損壞。result 是不及物動詞，沒有被動用法。', '保固不涵蓋使用不當造成的損壞。'),
+        one('Please ensure that all expense reports are submitted ___ the end of the month.', ['no later than', 'no sooner than', 'as long as', 'not until'], 'no later than＝最遲在…之前。', '請確保所有報帳單最晚在月底前交出。'),
+        one('Not only ___ the project on schedule, but it also came in under budget.', ['was', 'did', 'had', 'it was'], 'Not only 放句首要倒裝；這句的主要動詞是 be（on schedule），所以是 was＋主詞。', '這個專案不但如期完成，還低於預算。'),
+        one('The two firms have agreed to share research data, ___ reducing development costs for both.', ['thereby', 'whereby', 'hereby', 'thereof'], 'thereby＝藉此、因而（後面接 V-ing）。whereby 是關係副詞，後面要接子句。', '兩家公司同意分享研究資料，藉此降低雙方的開發成本。'),
+        one('Customers are advised to keep their receipts as ___ of purchase.', ['proof', 'prove', 'provable', 'proven'], 'as proof of purchase＝作為購買證明（這裡要名詞）。', '建議顧客保留收據作為購買證明。'),
+        one('The marketing director insisted that the campaign ___ delayed until the product tests were complete.', ['be', 'is', 'was', 'will be'], 'insist that（堅持應該…）後面的子句用原形動詞，是省略了 should 的假設語氣。', '行銷總監堅持活動要延到產品測試完成之後。'),
+        one('The board will announce its decision ___ the proposed acquisition next week.', ['regarding', 'regard', 'regarded', 'regards'], 'regarding＝關於（介系詞）。', '董事會將在下週公布對收購案的決定。'),
+      ],
+    },
+    {
+      id: 'p6',
+      title: 'Part 6 段落填空',
+      intro: '閱讀一篇短文，選出最適合填入每個空格的答案；其中一題要選出最適合放進空格的「句子」，要看前後文的邏輯。',
+      pick: 1,
+      groups: [
+        set(
+          {
+            passage:
+              'To: All Staff\nFrom: Facilities Department\nSubject: Office Relocation\n\nAs many of you know, our headquarters will move to the Harbor View building over the weekend of October 5. To ensure a smooth transition, please pack the contents of your desk into the boxes provided __(1)__ 5 p.m. on Friday, October 4. Label each box with your name and new desk number. __(2)__\n\nThe moving company will handle all furniture and computer equipment. __(3)__, personal items such as plants and artwork should be taken home in advance. We __(4)__ your cooperation during this busy period.',
+            zh: '致全體員工（總務部）：如同許多人已經知道的，總公司將在 10 月 5 日那個週末搬到港景大樓。為了順利搬遷，請在 10 月 4 日星期五下午五點前，把辦公桌裡的東西裝進發給大家的箱子，並在每個箱子寫上姓名和新座位號碼。新座位號碼請看本公告附件的平面圖。搬家公司會負責所有家具和電腦設備；不過，盆栽、藝術品等私人物品請事先帶回家。感謝大家在這段忙碌期間的配合。',
+          },
+          mq('空格 (1)', ['by', 'until', 'within', 'since'], 'by＋時間點＝最晚在…之前完成。until 表示動作一直持續到那個時間。'),
+          mq('空格 (2)：選出最適合放進這個位置的句子', ['Desk numbers can be found on the floor plan attached to this memo.', 'The Harbor View building was completed in 1998.', 'Our cafeteria will offer a new menu starting in November.', 'Sales improved significantly last quarter.'], '前一句要大家在箱子上寫新座位號碼，接著告訴大家座位號碼去哪裡查最自然。'),
+          mq('空格 (3)', ['However', 'Therefore', 'Similarly', 'Otherwise'], '前面說搬家公司負責家具與電腦，後面說私人物品要自己帶回家，轉折用 However。'),
+          mq('空格 (4)', ['appreciate', 'appreciation', 'appreciative', 'appreciating'], '主詞 We 後面需要動詞：We appreciate your cooperation 是固定說法。'),
+        ),
+        set(
+          {
+            passage:
+              'Dear Ms. Whitfield,\n\nThank you for being a loyal subscriber to Business Monthly. We are writing to inform you of an upcoming change to your subscription. __(1)__ rising printing and paper costs, the annual rate will increase from $59 to $69 beginning with the January issue. __(2)__\n\nAs a valued subscriber, however, you can lock in the current rate for two more years by renewing before December 1. Subscribers who renew early will also receive __(3)__ access to our digital archive, which contains every issue published since 1985.\n\nWe look forward to __(4)__ you with insightful business coverage for years to come.\n\nSincerely,\nAndrew Collins\nSubscriber Services',
+            zh: 'Whitfield 女士您好：感謝您長期訂閱《商業月刊》。我們寫信通知您訂閱方案即將調整。由於印刷和紙張成本上漲，從一月號開始，年費將從 59 美元調為 69 美元。這是五年多來第一次調漲。不過，身為我們重視的訂戶，只要在 12 月 1 日前續訂，就能以現在的價格再鎖定兩年。提早續訂的訂戶還能免費使用我們的電子資料庫，收錄 1985 年以來的每一期。期待在未來的日子繼續為您提供有深度的商業報導。訂戶服務部 Andrew Collins 敬上',
+          },
+          mq('空格 (1)', ['Due to', 'Even though', 'In spite of', 'As long as'], '後面是名詞片語（rising … costs），表示原因用 Due to。Even though、As long as 要接子句；In spite of 意思相反。'),
+          mq('空格 (2)：選出最適合放進這個位置的句子', ['This is the first price increase in over five years.', 'Our offices will be closed on national holidays.', 'Thank you for your recent job application.', 'Printing technology has changed dramatically.'], '前一句宣布漲價，接著說「這是五年多來第一次漲價」，緩和語氣最自然。'),
+          mq('空格 (3)', ['complimentary', 'compliment', 'complimenting', 'complimented'], 'complimentary＝免費贈送的（形容詞，修飾 access）。compliment 是讚美。'),
+          mq('空格 (4)', ['providing', 'provide', 'provided', 'provision'], 'look forward to 的 to 是介系詞，後面接 V-ing：providing you with…。'),
+        ),
+      ],
+    },
+    {
+      id: 'p7',
+      title: 'Part 7 閱讀理解（單篇）',
+      intro: '閱讀報導、訊息、公告，回答問題。注意換句話說、NOT 題，以及「這句話最適合放在 [1]–[4] 哪裡」的句子插入題。',
+      pick: 2,
+      groups: [
+        set(
+          {
+            passage:
+              'GREENFIELD (May 3) — Local bakery chain Morning Crust announced on Tuesday that it will open its first location outside the state next spring. [1] The company, founded twelve years ago by siblings Clara and Mateo Reyes, now operates fourteen shops across the region. [2]\n\nThe new store, in Portland, will be the chain\'s largest, with seating for sixty customers and a glass-walled kitchen where visitors can watch bread being made. [3] "We wanted customers to see the care that goes into every loaf," said Clara Reyes.\n\nMorning Crust plans to hire about forty employees for the Portland store. [4] Applications can be submitted through the company\'s Web site starting June 1.',
+            zh: '綠野市（5 月 3 日）在地連鎖麵包店 Morning Crust 星期二宣布，明年春天將在州外開第一家店。這家公司由 Clara 和 Mateo Reyes 兄妹在十二年前創立，現在在本地區經營十四家店。（這些店每天合計賣出五千多條麵包。）波特蘭的新店將是連鎖店中最大的一家，有六十個座位，還有玻璃牆的廚房，讓客人可以看到麵包製作的過程。Clara Reyes 說：「我們希望顧客看到每一條麵包背後的用心。」Morning Crust 計畫為波特蘭店招募約四十名員工，6 月 1 日起可以在公司網站應徵。',
+          },
+          mq('What is the article mainly about?', ['A business expanding into a new market', 'A bakery that is closing several shops', 'The history of bread making', 'A change in company ownership'], 'will open its first location outside the state＝第一次到州外展店。'),
+          mq('What is indicated about the Portland store?', ['Visitors will be able to watch the baking process.', 'It will open on June 1.', 'It will be managed by Mateo Reyes.', 'It will serve only take-out orders.'], 'a glass-walled kitchen where visitors can watch bread being made。6 月 1 日是開始收應徵的日期。'),
+          mq('In which of the positions marked [1], [2], [3], and [4] does the following sentence best belong?\n"Together, these shops sell more than 5,000 loaves of bread a day."', ['[2]', '[1]', '[3]', '[4]'], 'these shops 要有前面提過的「好幾家店」可以指：[2] 前一句剛說 now operates fourteen shops，放這裡最自然。[1] 前面只提到「第一家州外分店」，指不上。'),
+        ),
+        set(
+          {
+            passage:
+              "Sofia Marin (9:02 A.M.): Good morning, team. The printer delivered the conference brochures, but the cover says June 14 instead of June 16.\nKen Watanabe (9:04 A.M.): Oh no. The conference is in ten days. Can they reprint them in time?\nSofia Marin (9:05 A.M.): They said they can do it by Friday, but only if we approve the corrected file today.\nLaura Bell (9:07 A.M.): I'm on it. I'll send the revised version to Sofia by noon.\nKen Watanabe (9:08 A.M.): Great. Who's covering the extra cost?\nSofia Marin (9:10 A.M.): The printer is. The mistake was in their layout, not in our file.",
+            zh: 'Sofia（9:02）：大家早，印刷廠把研討會手冊送來了，但封面寫 6 月 14 日，不是 6 月 16 日。／Ken（9:04）：糟了，研討會只剩十天，他們來得及重印嗎？／Sofia（9:05）：他們說星期五前可以印好，但前提是我們今天就確認修正後的檔案。／Laura（9:07）：交給我。我中午前把修改版寄給 Sofia。／Ken（9:08）：太好了。多出來的費用誰付？／Sofia（9:10）：印刷廠付。錯誤出在他們的排版，不是我們的檔案。',
+          },
+          mq('What problem does Ms. Marin report?', ['Some brochures show an incorrect date.', 'A shipment has not arrived.', 'A conference has been canceled.', 'A printer has broken down.'], 'the cover says June 14 instead of June 16＝日期印錯。'),
+          mq('At 9:07 A.M., what does Ms. Bell most likely mean when she writes, "I\'m on it"?', ['She will take care of the corrected file.', 'She is attending the conference.', 'She is already at the printing company.', 'She will pay for the reprint.'], "I'm on it＝這件事交給我處理；接著她說中午前寄出修改版。"),
+          mq('Who will pay for the reprinting?', ['The printing company', 'Ms. Marin', 'The conference organizers', 'Mr. Watanabe'], 'The printer is (covering the extra cost)＝印刷廠付。'),
+        ),
+        set(
+          {
+            passage:
+              'Harborview Public Library — Digital Membership\nDigital members can:\n• Borrow up to ten e-books and audiobooks at a time\n• Stream films and documentaries from our online collection\n• Read over 3,000 newspapers and magazines from around the world\n• Join live online workshops on topics such as résumé writing and personal finance\n\nDigital membership is free for residents of Harborview County. Non-residents may join for an annual fee of $35. Please note that digital members cannot borrow physical books or reserve study rooms; these services require a full library card, which can be obtained at any branch with proof of address.',
+            zh: '港景公共圖書館數位會員：數位會員可以一次借閱最多十本電子書和有聲書、線上觀看館藏的電影和紀錄片、閱讀全球三千多種報紙雜誌、參加履歷撰寫和個人理財等主題的線上直播講座。港景郡居民可免費成為數位會員，非郡民年費 35 美元。請注意，數位會員不能借實體書，也不能預約自習室；這些服務需要正式的借書證，可以帶住址證明到任何分館辦理。',
+          },
+          mq('What is NOT a benefit of digital membership?', ['Reserving study rooms', 'Borrowing audiobooks', 'Reading international newspapers', 'Attending online workshops'], 'NOT 題：最後說數位會員不能借實體書，也不能預約自習室。'),
+          mq('What is suggested about people who live outside Harborview County?', ['They must pay to become digital members.', 'They cannot join online workshops.', 'They can borrow only five e-books.', 'They must visit a branch to register.'], 'Non-residents may join for an annual fee of $35＝住在郡外的人要付年費。'),
+        ),
+      ],
+    },
+    {
+      id: 'p7m',
+      title: 'Part 7 閱讀理解（雙篇・三篇）',
+      intro: '一組兩到三篇的文件（廣告、表單、電子郵件），回答五個問題。很多題要把不同篇的資訊合起來才答得出來。',
+      pick: 1,
+      groups: [
+        set(
+          {
+            passage:
+              'JOB POSTING\nLinden Hotels — Events Coordinator (Full-time)\nLocation: Linden Grand Hotel, Chicago\nResponsibilities: plan and manage conferences, weddings, and corporate events; work with the catering and audiovisual teams; prepare budgets and post-event reports.\nRequirements: at least three years of experience in event planning; strong communication skills. Fluency in Spanish is a plus.\nTo apply, send a cover letter and résumé to careers@lindenhotels.com by April 30. Interviews will take place during the week of May 12.\n\nE-MAIL\nTo: careers@lindenhotels.com\nFrom: Priya Nair\nDate: April 22\nSubject: Events Coordinator application\n\nDear Hiring Manager,\nI am writing to apply for the Events Coordinator position at the Linden Grand Hotel. For the past four years, I have planned conferences for up to 500 guests at the Bayside Convention Center, where I also managed the budget for each event. I grew up in Madrid, so I am comfortable working in both English and Spanish. Please note that I will be traveling for a client event from May 13 to 15. I would be grateful if my interview could be scheduled for another day that week.\n\nSincerely,\nPriya Nair',
+            zh: '（徵才）Linden 飯店　活動企劃（全職），地點：芝加哥 Linden Grand 飯店。職責：規劃與執行研討會、婚禮和企業活動；和餐飲、影音團隊合作；編列預算並撰寫活動結案報告。條件：至少三年活動企劃經驗、溝通能力佳，會說西班牙語尤佳。請在 4 月 30 日前把求職信與履歷寄到 careers@lindenhotels.com，面試在 5 月 12 日那一週。（電子郵件）Priya Nair，4 月 22 日：我想應徵 Linden Grand 飯店的活動企劃。過去四年我在海灣會展中心規劃最多 500 人的研討會，也負責每場活動的預算。我在馬德里長大，英語和西班牙語工作都沒問題。另外，我 5 月 13 日到 15 日要為客戶的活動出差，若面試能排在那週的其他日子，將不勝感激。',
+          },
+          mq('What is one responsibility of the events coordinator?', ['Writing reports after events', 'Hiring catering staff', 'Managing hotel reservations', 'Designing the hotel Web site'], 'prepare … post-event reports＝撰寫活動結案報告（換句話說成 writing reports after events）。'),
+          mq('What is suggested about Ms. Nair?', ['She meets the experience requirement.', 'She currently works for Linden Hotels.', 'She has never managed a budget.', 'She lives in Madrid now.'], '條件是至少三年經驗，她有四年，符合資格（要把兩篇合起來看）。'),
+          mq('Which qualification does Ms. Nair have that is preferred but not required?', ['Spanish language ability', 'A university degree', 'Three years of experience', 'Communication skills'], 'Fluency in Spanish is a plus＝加分條件，不是必要條件；她英語、西班牙語都能工作。'),
+          mq('On what date would Ms. Nair most likely prefer to be interviewed?', ['May 12', 'May 13', 'May 14', 'April 30'], '面試在 5 月 12 日那一週，她 13 到 15 日出差，選項中只有 12 日可行。'),
+          mq('In the e-mail, the word "comfortable" is closest in meaning to', ['at ease', 'wealthy', 'spacious', 'warm'], 'comfortable working in both languages＝用兩種語言工作都很自在（at ease）。wealthy 是 comfortable 的另一個意思（生活寬裕），這裡不適用。'),
+        ),
+        set(
+          {
+            passage:
+              'ADVERTISEMENT\nSwiftPrint Business Services\n• Business cards: $25 per 250 cards\n• Brochures: $120 per 500 copies\n• Banners: $80 each\nOrders over $200 qualify for free delivery. First-time customers receive 10% off their entire order with the code NEW10.\n\nORDER FORM\nCustomer: Okafor Consulting\nOrder date: March 3\nItems: 500 brochures; 2 banners\nDiscount code: NEW10\nDelivery: requested\n\nE-MAIL\nTo: orders@swiftprint.com\nFrom: Ada Okafor\nDate: March 6\nSubject: Order #4471\n\nHello,\nThe brochures and banners arrived this morning, and the quality is excellent. However, one of the banners shows our old phone number, even though the file we uploaded had the new one. We need the corrected banner before our trade show on March 12. Could you let me know whether a replacement can be delivered by March 10?\n\nBest regards,\nAda Okafor',
+            zh: '（廣告）SwiftPrint 商務印刷：名片 250 張 25 美元；小冊子 500 份 120 美元；布條每個 80 美元。訂單超過 200 美元免運費。第一次訂購的顧客使用優惠碼 NEW10，全部訂單打九折。（訂購單）顧客：Okafor 顧問公司；訂購日期：3 月 3 日；品項：小冊子 500 份、布條 2 個；優惠碼：NEW10；需要配送。（電子郵件）Ada Okafor，3 月 6 日，主旨：訂單 #4471：小冊子和布條今天早上送到了，品質很好。不過其中一個布條印的是我們的舊電話號碼，但我們上傳的檔案是新號碼。我們 3 月 12 日有商展，需要在那之前拿到改正的布條。可以告訴我 3 月 10 日前能不能送來替換品嗎？',
+          },
+          mq('What is indicated about SwiftPrint?', ['It offers a discount to new customers.', 'It delivers all orders for free.', 'It prints only business cards.', 'It is closed on weekends.'], 'First-time customers receive 10% off＝新客戶有折扣。只有超過 200 美元才免運。'),
+          mq("What was the total cost of Okafor Consulting's order?", ['$252', '$280', '$200', '$228'], '小冊子 120 美元＋布條 80×2＝280 美元，用 NEW10 打九折＝252 美元；超過 200 美元免運費。'),
+          mq('What is suggested about Okafor Consulting?', ['It had not ordered from SwiftPrint before.', 'It ordered business cards.', 'It picked up the order in person.', 'It paid for express delivery.'], '訂購單用了 NEW10，這是第一次訂購才能用的優惠碼。'),
+          mq('Why did Ms. Okafor write the e-mail?', ['To report an error in an item', 'To cancel an order', 'To request a refund', 'To change a delivery address'], 'one of the banners shows our old phone number＝回報印錯。'),
+          mq('What does Ms. Okafor need by March 10?', ['A replacement banner', 'Additional brochures', 'A new phone number', 'A booth at a trade show'], '她問 3 月 10 日前能不能送來替換的布條，因為 3 月 12 日有商展。'),
+        ),
+      ],
+    },
+  ],
+});
+
+export const EN_MOCKS: MockExam[] = [brown, blue, gold];

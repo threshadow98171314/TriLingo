@@ -18,6 +18,7 @@ export interface NewsItem {
 export const NEWS: { version: string; items: NewsItem[] } = {
   version: '0.15',
   items: [
+    { lang: 'en', text: '多益金色證書的全真模擬測驗上線：聽力 Part 1–4、閱讀 Part 5–7 全部題型，含看圖表作答、說話者意圖題、句子插入與三篇閱讀，每次抽約 50 題、45 分鐘，題目全部原創', to: '/l/en/mock', cta: '去考考看' },
     { lang: 'ja', text: '日檢 N1 模擬試験上線：文字・語彙、文法（含段落填空）、讀解（A／B 統合理解、資訊檢索）與聽解，每次抽約 39 題、50 分鐘，題目全部原創', to: '/l/ja/mock', cta: '去考考看' },
     { icon: '📝', text: '進階例句第二批：日文 N1 人物、政經與科學醫療，英文金色高階形容詞，韓文高級 1、2 的動詞、形容詞與副詞，共 239 個字各多一句新例句' },
     { lang: 'ja', text: 'N1 單字庫再加 4 組 100 字：書面語動詞 ②、書面語副詞 ②、文化與藝術、人際與禮俗（N1 單字庫共 407 字）', to: '/l/ja/bank/ja.n1', cta: '去看看' },

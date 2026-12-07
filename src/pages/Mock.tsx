@@ -344,6 +344,17 @@ function MockRunner({ lang, paper, onSubmit }: { lang: LangId; paper: Paper; onS
 
   useEffect(() => () => stopSpeaking(), []);
 
+  // 手機上題號排成一列左右滑動：換題時把目前的題號捲到中間（電腦版不會捲動，什麼都不做）
+  const gridRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = gridRef.current;
+    const cell = row?.querySelector<HTMLElement>('.cell.now');
+    if (!row || !cell || row.scrollWidth <= row.clientWidth) return;
+    const w = row.getBoundingClientRect();
+    const c = cell.getBoundingClientRect();
+    if (c.left < w.left || c.right > w.right) row.scrollLeft += c.left - w.left - (w.width - c.width) / 2;
+  }, [idx]);
+
   const groupQs = paper.qs.filter((x) => x.group === q.group);
   const inGroup = groupQs.length > 1 ? `（第 ${groupQs.indexOf(q) + 1} / ${groupQs.length} 題）` : '';
 
@@ -437,24 +448,26 @@ function MockRunner({ lang, paper, onSubmit }: { lang: LangId; paper: Paper; onS
       </main>
 
       <footer className="mock-grid-wrap">
-        {sections.map(({ section, from, to }) => (
-          <div key={section.id} className="mock-grid-sec">
-            <small>{section.listening ? '🎧' : '📖'}</small>
-            <div className="mock-grid">
-              {paper.qs.slice(from, to + 1).map((x) => (
-                <button
-                  key={x.no}
-                  type="button"
-                  className={cx('cell', picks[x.no] !== null && 'done', flags.has(x.no) && 'flag', x.no === idx && 'now')}
-                  onClick={() => go(x.no)}
-                  aria-label={`第 ${x.no + 1} 題${picks[x.no] !== null ? '（已作答）' : ''}`}
-                >
-                  {x.no + 1}
-                </button>
-              ))}
+        <div className="mock-grid-scroll" ref={gridRef}>
+          {sections.map(({ section, from, to }) => (
+            <div key={section.id} className="mock-grid-sec">
+              <small>{section.listening ? '🎧' : '📖'}</small>
+              <div className="mock-grid">
+                {paper.qs.slice(from, to + 1).map((x) => (
+                  <button
+                    key={x.no}
+                    type="button"
+                    className={cx('cell', picks[x.no] !== null && 'done', flags.has(x.no) && 'flag', x.no === idx && 'now')}
+                    onClick={() => go(x.no)}
+                    aria-label={`第 ${x.no + 1} 題${picks[x.no] !== null ? '（已作答）' : ''}`}
+                  >
+                    {x.no + 1}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
         <button type="button" className="btn small primary mock-submit" onClick={() => setAsking('submit')}>
           交卷
         </button>

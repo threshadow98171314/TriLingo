@@ -65,7 +65,6 @@ const EN: CourseMeta = {
       color: '#e6b422',
       group: 'main',
       style: 'cert',
-      planned: ['全真模擬測驗'],
     }),
     stage({
       id: 'en.drill',

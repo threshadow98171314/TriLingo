@@ -26,8 +26,11 @@ describe('課程結構', () => {
     for (const c of COURSE_LIST) expect(items(c).length).toBeGreaterThan(100);
   });
 
-  it('英文依多益證書顏色分級，金色最高', () => {
-    expect(byLang('en').stages.filter((s) => s.group === 'main').map((s) => s.short)).toEqual(['橘色', '棕色', '綠色', '藍色', '金色']);
+  it('英文依多益證書顏色分級，金色最高；金色證書的全真模擬測驗已上線', () => {
+    const en = byLang('en');
+    expect(en.stages.filter((s) => s.group === 'main').map((s) => s.short)).toEqual(['橘色', '棕色', '綠色', '藍色', '金色']);
+    expect(en.stages.find((s) => s.short === '金色')!.planned).toEqual([]);
+    expect(en.mocks.some((m) => m.after === 'en.gold'), '金色模擬考').toBe(true);
   });
 
   it('日文有五十音、N5–N1 與主題路線；N4–N2 已開放，N1 的文法、單字庫與模擬考都上線了', () => {
