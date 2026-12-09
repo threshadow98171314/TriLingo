@@ -10,6 +10,7 @@ import { cx } from '../core/util';
 import { clozeSentence, headOf, isVocab, sayOf, transcriptOf } from '../engine/exercises';
 import { furiPlain, furiSegs, isKanaStr, toHiragana, toKatakana } from '../engine/furigana';
 import { romajiOf } from '../engine/romaji';
+import { Photo } from './Photo';
 
 /** 連勝火焰的等級：越久越大、顏色越特別（7 天、30 天變藍、100 天變紫） */
 export function flameTier(streak: number): string {
@@ -201,6 +202,21 @@ export function ItemCard({ item, lang, big }: { item: Item; lang: LangId; big?: 
         <div className="ic-qa">
           <span>答</span>
           <Tx s={item.opts[item.a]} lang={lang} />
+        </div>
+        {item.t && <div className="ic-meaning">{item.t}</div>}
+      </div>
+    );
+  }
+
+  if (item.kind === 'qa' && item.photo) {
+    // 多益 Part 1：照片和正確的描述。作答後的回饋（不是 big）不再放一次照片，題目上方就有
+    return (
+      <div className="item-card">
+        {big && <Photo id={item.photo} small link />}
+        <div className="ic-qa">
+          <span>答</span>
+          <Tx s={item.opts[item.a]} lang={lang} />
+          <SpeakBtn text={item.opts[item.a]} lang={lang} size="sm" />
         </div>
         {item.t && <div className="ic-meaning">{item.t}</div>}
       </div>

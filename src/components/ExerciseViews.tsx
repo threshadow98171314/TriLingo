@@ -6,11 +6,12 @@ import { speak } from '../core/tts';
 import type { LangId } from '../core/types';
 import { cx } from '../core/util';
 import type { ChoiceEx, MatchEx, NoteEx, TeachEx, TilesEx, TypeEx, TypeWordEx } from '../engine/exercises';
-import { isVocab, sayOf } from '../engine/exercises';
+import { isVocab, optLetter, sayOf } from '../engine/exercises';
 import { normJa } from '../engine/jaInput';
 import { checkTyped, diagnose, firstHint, keyGuide, normKo } from '../engine/typing';
 import { PictureArt } from '../art/pictures';
 import { pictureOf } from '../engine/pictures';
+import { Photo } from './Photo';
 import { TypingRules } from './TypingRules';
 import { ClozeText, ItemCard, Modal, Ruby, SpeakBtn, Tx } from './ui';
 
@@ -63,25 +64,29 @@ export function ChoiceView({
   const showPrompt = !!ex.prompt && (!ex.hidePrompt || done);
   const talk = ex.reveal.item.kind === 'qa' && !!ex.reveal.item.ask;
   const pics = ex.options.some((o) => o.pic);
-  // 選項比較長、或只有三個選項時排成一欄，兩欄會參差不齊
-  const long = !pics && (ex.options.length === 3 || ex.options.some((o) => o.s.length > 14));
+  // 照片題：作答前只顯示 (A)～(D)，作答後連同句子一起顯示
+  const lettered = !!ex.photo;
+  const hideOpts = !!ex.sayOpts && !done;
+  // 選項比較長、或只有三個選項時排成一欄，兩欄會參差不齊；照片題作答前只有代號，排成一列（手機 2×2）
+  const long = !pics && !hideOpts && (lettered || ex.options.length === 3 || ex.options.some((o) => o.s.length > 14));
 
   return (
     <div className="ex ex-choice">
       <p className="ex-label">{ex.label}</p>
-      <div className="ex-prompt">
+      <div className={cx('ex-prompt', ex.photo && 'with-photo')}>
         {ex.pic && (
           <div className="pic-prompt">
             <PictureArt id={ex.pic} size={150} />
           </div>
         )}
+        {ex.photo && <Photo id={ex.photo} />}
         {ex.audio && (
           <div className="audio-prompt">
             <SpeakBtn text={ex.audio.text} lang={ex.audio.lang} size="lg" />
             <SpeakBtn text={ex.audio.text} lang={ex.audio.lang} slow />
           </div>
         )}
-        {ex.audio && (ex.hidePrompt || talk) && onMute && !done && (
+        {ex.audio && (ex.hidePrompt || talk || ex.sayOpts) && onMute && !done && (
           <button type="button" className="link-btn mute-btn" onClick={onMute}>
             🔇 現在不方便聽
           </button>
@@ -94,7 +99,7 @@ export function ChoiceView({
           showPrompt && ex.prompt && (talk ? <TalkPrompt s={ex.prompt.s} lang={ex.prompt.lang} /> : <Tx className={cx('prompt-text', ex.big && 'big')} s={ex.prompt.s} lang={ex.prompt.lang} />)
         )}
       </div>
-      <div className={cx('options', long && 'list', pics && 'pics')}>
+      <div className={cx('options', long && 'list', pics && 'pics', hideOpts && 'letters')}>
         {ex.options.map((o, i) => (
           <button
             key={i}
@@ -102,7 +107,7 @@ export function ChoiceView({
             className={cx('opt', o.pic && 'pic-opt', done && i === ex.answer && 'right', done && picked === i && i !== ex.answer && 'wrong')}
             disabled={done}
             onClick={() => onPick(i)}
-            aria-label={o.pic ? `第 ${i + 1} 張圖` : undefined}
+            aria-label={o.pic ? `第 ${i + 1} 張圖` : hideOpts ? `${optLetter(i)} 第 ${i + 1} 句` : undefined}
           >
             <kbd>{i + 1}</kbd>
             {o.pic ? (
@@ -110,8 +115,13 @@ export function ChoiceView({
                 <PictureArt id={o.pic} size={88} />
                 {done && <small>{o.s}</small>}
               </>
+            ) : hideOpts ? (
+              <span className="opt-letter">{optLetter(i)}</span>
             ) : (
-              <Tx s={o.s} lang={o.lang} />
+              <span className={cx(lettered && 'opt-lettered')}>
+                {lettered && <span className="opt-letter">{optLetter(i)}</span>}
+                <Tx s={o.s} lang={o.lang} />
+              </span>
             )}
           </button>
         ))}

@@ -214,6 +214,14 @@ export function qa(q: string, opts: string[], t?: string, explain?: string): QaI
 }
 
 /**
+ * 照片題（多益 Part 1）：看照片、聽四個描述句，**第一個選項是正確答案**。
+ * photo 是 content/photos.ts 裡的照片 id；t 是正確句子的翻譯。
+ */
+export function photoQ(photo: string, opts: string[], t?: string, explain?: string): QaItem {
+  return { id: '', kind: 'qa', q: opts[0], opts, a: 0, t, explain, photo };
+}
+
+/**
  * 聽一段對話或獨白，回答畫面上的問題（多益 Part 3／4）。
  * script 一行一句，用「M: 」「F: 」標出說話者（男女用不同的聲音唸）；**第一個選項是正確答案**。
  */

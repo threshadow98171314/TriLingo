@@ -7169,3 +7169,209 @@ p.small {
   color: var(--ok);
   overflow-wrap: anywhere;
 }
+
+/* ───────── 真實照片（多益 Part 1 照片題） ─────────
+   照片的寬高寫在 <img> 上，載入前就佔好位置；高度有上限，手機上直式照片不會把選項擠到畫面外 */
+.photo {
+  margin: 0;
+  max-width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.photo img {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: min(44vh, 380px);
+  border-radius: 14px;
+  background: var(--card-2);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+.photo.small img {
+  max-height: 190px;
+}
+.photo figcaption {
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.photo figcaption a {
+  color: inherit;
+  text-decoration: underline;
+}
+.ex-prompt.with-photo {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+.opt-letter {
+  flex: none;
+  font-weight: 800;
+}
+/* 作答後的照片題選項：代號在前，句子靠左排 */
+.opt-lettered {
+  display: flex;
+  gap: 0.45em;
+  align-items: baseline;
+  text-align: left;
+}
+.item-card .photo {
+  margin-bottom: 6px;
+}
+/* 作答前只有 (A)～(D)：寬螢幕排成一列、手機 2×2，照片和選項才能同時看到 */
+.options.letters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.options.letters .opt {
+  text-align: center;
+}
+@media (min-width: 521px) {
+  .options.letters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ───────── 真人聽寫 ───────── */
+.dict-ready h1 {
+  margin: 0;
+}
+.dict-ready ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.6;
+}
+.dict-levels {
+  justify-self: stretch;
+}
+.dict-source {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+.dict-source a {
+  color: inherit;
+  text-decoration: underline;
+}
+.dict-body {
+  justify-content: flex-start;
+  gap: 14px;
+}
+.dict-audio {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+.dict-status {
+  margin: -4px 0 0;
+  min-height: 1.5em;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.dict-status.warn {
+  color: var(--warn);
+  font-weight: 700;
+}
+.dict-input {
+  width: 100%;
+  min-height: 80px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  font-size: 1.15rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+.dict-input:focus {
+  outline: none;
+  border-color: var(--lang);
+}
+.dict-input:read-only {
+  opacity: 0.75;
+}
+.dict-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+/* 手機上兩個按鈕平分一列（320px 寬時原本的內距會擠成兩行） */
+@media (max-width: 420px) {
+  .dict-actions .btn {
+    flex: 1 1 auto;
+    padding-inline: 12px;
+  }
+}
+.dict-check {
+  display: grid;
+  gap: 8px;
+  border-left: 5px solid var(--ok);
+  animation: fade-in 0.2s both;
+}
+.dict-check.near {
+  border-left-color: var(--warn);
+}
+.dict-check.bad {
+  border-left-color: var(--bad);
+}
+.dict-check header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 1.05rem;
+}
+.dict-score {
+  flex: none;
+  font-weight: 900;
+  color: var(--lang);
+}
+.dict-label {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+.dict-pieces {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+.dict-pieces.got {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.dict-pieces .miss {
+  color: var(--bad);
+  text-decoration: underline wavy;
+  text-underline-offset: 4px;
+}
+.dict-pieces.got .miss {
+  text-decoration: line-through;
+}
+.dict-pieces.ref .hit {
+  color: var(--ok);
+}
+.dict-zh {
+  margin: 0;
+  line-height: 1.6;
+}
+.dict-credit {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.dict-credit a {
+  color: inherit;
+  text-decoration: underline;
+}

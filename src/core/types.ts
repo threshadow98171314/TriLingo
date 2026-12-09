@@ -74,6 +74,8 @@ export interface QaItem {
   ask?: string;
   /** 閱讀題（多益 Part 7）：q 是文章，直接印出來、不朗讀 */
   read?: boolean;
+  /** 照片題（多益 Part 1）：照片的 id（content/photos.ts）。要聽的是四個選項，q 放正確的那句 */
+  photo?: string;
 }
 
 export type Item = VocabItem | SentenceItem | ClozeItem | QaItem;
@@ -256,6 +258,8 @@ export interface MockGroup {
   passage?: string;
   /** 聽力稿，一行一句，用「M:」「F:」開頭標示男聲、女聲。作答時只播放，交卷後才顯示 */
   script?: string[];
+  /** 照片題（多益 Part 1）：照片的 id（content/photos.ts）。播放的是 (A)～(D) 四個選項，交卷前只顯示代號 */
+  photo?: string;
   /** 文章或聽力稿的翻譯（交卷後顯示） */
   zh?: string;
   qs: MockQ[];

@@ -11,6 +11,9 @@ export const mq = (q: string | undefined, opts: string[], explain?: string, t?: 
 /** 單獨一題的題組 */
 export const one = (q: string | undefined, opts: string[], explain?: string, t?: string): G => ({ qs: [mq(q, opts, explain, t)] });
 
+/** 照片題（多益 Part 1）：一張照片配四個描述句（第一個是正確答案），作答時用聽的 */
+export const photo = (id: string, opts: string[], explain?: string, t?: string): G => ({ photo: id, qs: [mq(undefined, opts, explain, t)] });
+
 /** 一篇文章（或一段聽力）配好幾題 */
 export const set = (o: Omit<G, 'qs'>, ...qs: Q[]): G => ({ ...o, qs });
 

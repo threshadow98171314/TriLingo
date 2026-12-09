@@ -5,6 +5,7 @@ import { mulberry32 } from '../src/core/rng';
 import type { MockExam } from '../src/core/types';
 import { furiKana, furiPlain } from '../src/engine/furigana';
 import { buildPaper, challengeQuery, kanjiReadingGroups, levelOf, newSeed, paperSections, parseChallenge, parseLine, scorePaper, skillOf, weakSkills } from '../src/engine/mock';
+import { PHOTOS } from '../src/content/photos';
 import { expectedCount } from '../src/pages/Mock';
 
 const exams = COURSE_LIST.flatMap((c) => c.mocks.map((m) => ({ lang: c.id, m })));
@@ -33,17 +34,37 @@ describe('模擬考題庫', () => {
             seen.add(q.id);
             expect(q.opts.length, q.id).toBeGreaterThanOrEqual(3);
             expect(new Set(q.opts).size, q.id).toBe(q.opts.length);
-            expect(!!q.q || !!g.script || !!g.passage, `${q.id} 要有題目、文章或聽力`).toBe(true);
+            expect(!!q.q || !!g.script || !!g.passage || !!g.photo, `${q.id} 要有題目、文章、聽力或照片`).toBe(true);
           }
         }
       }
     }
   });
 
-  it('聽力大題每組都有聽力稿；閱讀大題不會有聽力稿', () => {
+  it('聽力大題每組都有聽力稿或照片；閱讀大題不會有聽力稿和照片', () => {
     for (const { m } of exams) {
-      for (const s of m.sections) for (const g of s.groups) expect(!!g.script, `${m.id}/${s.id}/${g.id}`).toBe(!!s.listening);
+      for (const s of m.sections) for (const g of s.groups) expect(!!(g.script || g.photo), `${m.id}/${s.id}/${g.id}`).toBe(!!s.listening);
     }
+  });
+
+  it('照片題：照片存在、只有一題、四個選項，選項是要唸的英文句子', () => {
+    let n = 0;
+    for (const { m } of exams) {
+      for (const s of m.sections) {
+        for (const g of s.groups) {
+          if (!g.photo) continue;
+          n++;
+          expect(PHOTOS[g.photo], `${g.id} 的照片 ${g.photo}`).toBeDefined();
+          expect(g.script, g.id).toBeUndefined();
+          expect(g.qs.length, g.id).toBe(1);
+          expect(g.qs[0].q, g.id).toBeUndefined();
+          expect(g.qs[0].opts.length, g.id).toBe(4);
+          for (const o of g.qs[0].opts) expect(o, g.id).toMatch(/^[A-Z][^[\]{}]*[.?!]$/);
+          expect(g.qs[0].explain && g.qs[0].t, `${g.id} 要有解說和翻譯`).toBeTruthy();
+        }
+      }
+    }
+    expect(n).toBeGreaterThanOrEqual(10);
   });
 
   it('聽力稿是給語音朗讀的：不能有讀音標註，說話者只能是 M／F', () => {

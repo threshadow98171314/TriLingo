@@ -463,7 +463,8 @@ export function finishLesson(a: { lang: LangId; unit: Unit; lesson: Lesson; stat
   return out;
 }
 
-export type GameId = 'review' | 'crossword' | 'match' | 'blitz' | 'listen' | 'typing' | 'truefalse' | 'memory' | 'pics' | 'sort' | 'duel' | 'wordle' | 'chain' | 'sevens' | 'bigtwo' | DrillId;
+/** dictation（真人聽寫）和 listen（聽力特訓）一樣算一次聽力練習 */
+export type GameId = 'review' | 'crossword' | 'match' | 'blitz' | 'listen' | 'dictation' | 'typing' | 'truefalse' | 'memory' | 'pics' | 'sort' | 'duel' | 'wordle' | 'chain' | 'sevens' | 'bigtwo' | DrillId;
 
 export function finishGame(a: {
   lang: LangId;

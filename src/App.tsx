@@ -34,6 +34,7 @@ const P = {
   Concept: page(() => import('./pages/Concepts'), 'ConceptPage'),
   ConceptQuiz: page(() => import('./pages/Concepts'), 'ConceptQuizPage'),
   Crossword: page(() => import('./pages/Crossword'), 'CrosswordPage'),
+  Dictation: page(() => import('./pages/Dictation'), 'DictationPage'),
   Drill: page(() => import('./pages/Drill'), 'DrillPage'),
   Help: page(() => import('./pages/Help'), 'HelpPage'),
   Lesson: page(() => import('./pages/Practice'), 'LessonPage'),
@@ -154,6 +155,8 @@ function resolve(route: Route): { page: ReactNode; focus: boolean } {
         if (p[3] === 'wordle') return gated(<P.Wordle lang={lang} daily={route.query.get('daily') === '1'} />, ['active', 'wordle']);
         if (p[3] === 'blitz') return gated(<P.Blitz lang={lang} />);
         if (p[3] === 'listen') return gated(<P.Listen lang={lang} />);
+        // 真人聽寫用的是錄音和自己的句子，不需要下載題目
+        if (p[3] === 'dictation') return gated(<P.Dictation lang={lang} />, []);
         if (p[3] === 'typing' && lang !== 'en') return gated(<P.Typing lang={lang} />);
         if (p[3] === 'truefalse') return gated(<P.TrueFalse lang={lang} />);
         if (p[3] === 'pics') return gated(<P.Pictures lang={lang} />);

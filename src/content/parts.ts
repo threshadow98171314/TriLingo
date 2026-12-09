@@ -36,6 +36,7 @@ const RAW: Record<string, PartLoader[]> = {
     pick(() => import('./en-drill-p5b'), 'DRILL_P5B'),
     pick(() => import('./en-drill-p5c'), 'DRILL_P5C'),
     pick(() => import('./en-drill-lr'), 'DRILL_LR'),
+    pick(() => import('./en-drill-p1'), 'DRILL_P1'),
   ],
   'en.town': [pick(() => import('./en-town'), 'TOWN_UNITS')],
   'en.travel': [pick(() => import('./en-travel'), 'EN_TRAVEL_UNITS')],

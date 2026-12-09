@@ -189,6 +189,16 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       have: vocab,
       blocked: canSpeak(lang) ? undefined : `這個瀏覽器沒有${LANG_NAME[lang]}語音，請改用 Chrome 或 Edge。`,
     },
+    {
+      icon: '✍️',
+      cat: 'skills',
+      title: '真人聽寫',
+      desc: `聽${LANG_NAME[lang]}母語者的真人錄音，把聽到的句子打出來，對照原文找出聽漏的地方。`,
+      to: `/l/${lang}/play/dictation`,
+      need: 0,
+      have: 0,
+      badge: '真人錄音',
+    },
   ];
   games.push(
     {

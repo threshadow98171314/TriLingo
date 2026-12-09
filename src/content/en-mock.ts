@@ -1,7 +1,7 @@
 // 英文實戰模擬考：仿多益（TOEIC Listening & Reading）的題型，題目全部是原創。
 // 第一份對應橘色、棕色證書，第二份對應綠色、藍色證書，第三份是金色證書的全真模擬。每次從題庫隨機抽題，所以每次考的都不太一樣。
 import type { MockExam } from '../core/types';
-import { mockExam, mq, one, set } from './mockDsl';
+import { mockExam, mq, one, photo, set } from './mockDsl';
 
 const brown = mockExam({
   id: 'en.mock.brown',
@@ -190,7 +190,7 @@ const blue = mockExam({
   title: '多益模擬考：綠色・藍色',
   subtitle: '聽力 Part 1–4＋閱讀 Part 5–7（含多篇閱讀）',
   about:
-    '正式的多益是聽力 100 題（45 分鐘）＋閱讀 100 題（75 分鐘），滿分 990 分。這份模擬考涵蓋全部七個大題，約 37 題、30 分鐘，難度對應綠色到藍色證書（約 470–855 分）。Part 1 沒辦法放照片，改成看文字描述選句子。',
+    '正式的多益是聽力 100 題（45 分鐘）＋閱讀 100 題（75 分鐘），滿分 990 分。這份模擬考涵蓋全部七個大題，約 37 題、30 分鐘，難度對應綠色到藍色證書（約 470–855 分）。Part 1 用真實照片，和正式考試一樣聽四個句子作答。',
   after: 'en.green',
   minutes: 30,
   pass: 0.6,
@@ -203,15 +203,16 @@ const blue = mockExam({
   sections: [
     {
       id: 'p1',
-      title: 'Part 1 照片描述（文字版）',
-      intro: '正式考試會看一張照片、聽四個句子。這裡把照片寫成文字，選出最符合的描述。注意動作和狀態的差別。',
+      title: 'Part 1 照片描述',
+      intro: '看一張照片，聽 (A)～(D) 四個句子，選出最符合照片的描述。句子不會印出來，交卷後才看得到。注意動作和狀態的差別，照片裡出現的東西常被拿來當陷阱。',
+      listening: true,
       pick: 3,
       groups: [
-        one('（照片：一名女子站在影印機前影印文件）', ['A woman is making copies.', 'A woman is repairing a machine.', 'A woman is carrying some boxes.', 'A woman is writing on a whiteboard.'], 'making copies＝影印。照片裡有影印機，但她不是在修理。', '一名女子正在影印。'),
-        one('（照片：餐廳裡的桌子都已經擺好餐具，沒有客人）', ['The tables have been set.', 'The tables are being cleaned.', 'Some customers are eating.', 'A waiter is pouring water.'], '沒有人在場，用完成被動 have been set（已經擺好）。', '桌子都已經擺好餐具了。'),
-        one('（照片：幾艘船停靠在碼頭邊）', ['Some boats are docked at a pier.', 'Some boats are sailing in the ocean.', 'People are swimming near the boats.', 'A boat is being painted.'], 'docked at a pier＝停靠在碼頭。照片裡的船沒有在航行。', '幾艘船停靠在碼頭邊。'),
-        one('（照片：一名男子蹲著綁鞋帶）', ['A man is tying his shoes.', 'A man is putting on a jacket.', 'A man is buying some shoes.', 'A man is running on a track.'], 'tie one’s shoes＝綁鞋帶。', '一名男子正在綁鞋帶。'),
-        one('（照片：一名工人站在梯子上換燈泡）', ['A worker is standing on a ladder.', 'A worker is carrying a ladder.', 'A ladder is lying on the floor.', 'A worker is painting the ceiling.'], '他「站在」梯子上；梯子沒有被搬，也沒有倒在地上。', '一名工人站在梯子上。'),
+        photo('whiteboard', ['A woman is writing on a whiteboard.', 'A woman is erasing a whiteboard.', 'A woman is hanging a picture on the wall.', 'A woman is facing an audience.'], 'write on a whiteboard＝在白板上寫字。她手上拿的是白板筆，不是在擦（erase）；她背對鏡頭、面向白板，前面也沒有觀眾。', '一名女子正在白板上寫字。'),
+        photo('handshake', ['The women are shaking hands.', 'The women are exchanging business cards.', 'One of the women is pouring coffee.', 'A plant is being watered.'], 'shake hands＝握手。桌上有杯子和盆栽，但沒有人在倒咖啡或澆水；being watered（正在被澆水）要有人正在做這個動作。', '兩名女子正在握手。'),
+        photo('newspaper', ['A person is holding up a newspaper.', 'A person is folding up a newspaper.', 'A person is lying on a bench.', 'A person is painting a wall.'], 'hold up＝舉起來。報紙攤開舉在臉前，不是在摺（fold up）；這個人是坐著，不是躺著（lie）。後面牆上的塗鴉也不是他正在畫的。', '一個人把報紙舉在面前。'),
+        photo('phone-desk', ['A man is talking on the phone.', 'A man is typing on a laptop.', 'A man is tying his shoes.', 'A man is watering a plant.'], 'talk on the phone＝講電話。桌上有筆電和小盆栽，但他沒有在打字或澆水；腳翹在桌上，不是在綁鞋帶。', '一名男子正在講電話。'),
+        photo('crosswalk', ['Two women are walking across the street.', 'Two women are waiting for a bus.', 'Two women are getting into a car.', 'Lines are being painted on the road.'], 'walk across the street＝走過馬路。斑馬線是已經畫好的，沒有人正在畫（being painted）；遠處有車，但她們沒有要上車。', '兩名女子正走過馬路。'),
       ],
     },
     {
@@ -427,7 +428,7 @@ const gold = mockExam({
   title: '多益全真模擬測驗：金色',
   subtitle: '聽力 Part 1–4＋閱讀 Part 5–7（含圖表題、三篇閱讀）',
   about:
-    '正式的多益是聽力 100 題（45 分鐘）＋閱讀 100 題（75 分鐘），滿分 990 分。這份全真模擬涵蓋全部七個大題，每次抽約 50 題、45 分鐘，難度對應金色證書（860–990 分）：Part 2 多半是間接回答，Part 3／4 有說話者意圖題和看圖表作答的題目，Part 7 有句子插入題和三篇閱讀。Part 1 沒辦法放照片，改成看文字描述選句子。',
+    '正式的多益是聽力 100 題（45 分鐘）＋閱讀 100 題（75 分鐘），滿分 990 分。這份全真模擬涵蓋全部七個大題，每次抽約 50 題、45 分鐘，難度對應金色證書（860–990 分）：Part 2 多半是間接回答，Part 3／4 有說話者意圖題和看圖表作答的題目，Part 7 有句子插入題和三篇閱讀。Part 1 用真實照片，和正式考試一樣聽四個句子作答。',
   after: 'en.gold',
   minutes: 45,
   pass: 0.7,
@@ -440,15 +441,16 @@ const gold = mockExam({
   sections: [
     {
       id: 'p1',
-      title: 'Part 1 照片描述（文字版）',
-      intro: '正式考試會看一張照片、聽四個句子。這裡把照片寫成文字，選出最符合的描述。金色程度常考「正在被…」和「已經被…」的被動語態，以及換句話說的字。',
+      title: 'Part 1 照片描述',
+      intro: '看一張照片，聽 (A)～(D) 四個句子，選出最符合照片的描述。句子不會印出來，交卷後才看得到。金色程度常考「正在被…」和「已經被…」的被動語態，以及換句話說的字（vessel、vehicle、travelers）。',
+      listening: true,
       pick: 3,
       groups: [
-        one('（照片：建築物外牆搭著鷹架，附近沒有看到工人）', ['Scaffolding has been set up against the side of a building.', 'Some workers are climbing a ladder.', 'A building is being demolished.', 'Some windows are being washed.'], '沒有人在場，用完成被動 has been set up（已經搭好）；being＋過去分詞表示「正在被…」，要有人正在做。', '建築物外牆已經搭起了鷹架。'),
-        one('（照片：超市貨架上整齊陳列著罐頭，走道上沒有人）', ['Canned goods are arranged on shelves.', 'A clerk is stocking the shelves.', 'Some shoppers are pushing carts.', 'Some boxes are being unloaded from a truck.'], 'be arranged＝（狀態）被排放著。照片裡沒有店員也沒有顧客，正在進行的動作都不對。', '罐頭整齊地陳列在貨架上。'),
-        one('（照片：一名男子正在用割草機修剪公園的草坪，旁邊的長椅空著）', ['The grass is being mowed.', 'A man is resting on a bench.', 'Some trees are being planted.', 'The park is crowded with visitors.'], '有人正在割草，用現在進行被動 is being mowed。長椅是空的，所以沒有人在休息。', '草坪正在被修剪。'),
-        one('（照片：兩名女子隔著桌子面對面，一起翻閱同一份文件）', ['The women are looking over a document.', 'The women are shaking hands.', 'One of the women is typing on a laptop.', 'Some papers are scattered on the floor.'], 'look over＝瀏覽、過目。她們在看文件，沒有握手。', '兩名女子正在一起看一份文件。'),
-        one('（照片：一名男子把行李箱放進計程車的後車廂）', ['A man is loading a suitcase into a vehicle.', 'A man is unpacking in a hotel room.', 'A taxi is parked in a garage.', 'A driver is changing a tire.'], 'load A into B＝把 A 裝進 B。vehicle（車輛）是 taxi 的換句話說，高階題很常這樣出。', '一名男子正把行李箱放進車裡。'),
+        photo('classroom-chairs', ['Chairs have been placed upside down on the desks.', 'Students are seated at their desks.', 'Some desks are being moved into a hallway.', 'A mural is being painted on a wall.'], '沒有人在場，用完成被動 have been placed（已經被放好）。椅子倒放（upside down）在桌上；牆上的畫是已經畫好的，being painted 要有人正在畫。', '椅子都已經倒放在桌子上了。'),
+        photo('marina', ['Several vessels are moored along a pier.', 'Some sailboats are racing on the open sea.', 'Sails are being raised on the boats.', 'Passengers are getting off a ferry.'], 'vessel（船隻）是 boat 的換句話說，moored＝停泊。船都停在碼頭邊，沒有在海上比賽；照片裡沒有人，所以「正在升帆」「乘客下船」都不對。', '好幾艘船停泊在碼頭邊。'),
+        photo('fruit-stand', ['Price signs have been placed among the fruit.', 'A vendor is weighing some fruit on a scale.', 'Some fruit is being loaded onto a truck.', 'Shoppers are filling baskets with apples.'], '水果之間插著手寫的價格牌，用完成被動 have been placed 描述「已經放好」的狀態。照片裡沒有店員也沒有顧客，正在進行的動作（秤重、裝車、挑水果）都不對。', '水果之間已經放好了價格牌。'),
+        photo('platform', ['Some travelers are walking along a platform.', 'Some passengers are boarding a bus.', 'A cone is being placed near the tracks.', 'Some barriers are being taken down.'], 'travelers 是 people 的換句話說，walk along＝沿著…走。月台邊的三角錐是已經放好的，being placed 要有人正在放；綠色的圍欄也沒有人在拆。', '幾名旅客正沿著月台走。'),
+        photo('truck-ladder', ['A worker is standing beside a vehicle.', 'A traffic cone is being placed on the road.', 'A ladder is leaning against a building.', 'A worker is climbing into a truck.'], 'vehicle（車輛）是 truck 的換句話說，beside＝在旁邊。三角錐已經放在路上，沒有人正在放；梯子掛在卡車側邊，不是靠在建築物上。', '一名工人站在車子旁邊。'),
       ],
     },
     {

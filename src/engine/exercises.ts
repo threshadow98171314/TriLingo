@@ -39,6 +39,10 @@ export interface ChoiceEx {
   audio?: Speak;
   /** 聽力題：作答前不顯示文字 */
   hidePrompt?: boolean;
+  /** 照片題（多益 Part 1）：真實照片的 id */
+  photo?: string;
+  /** 選項本身是聽力內容：播放 (A)～(D) 四句，作答前選項只顯示代號 */
+  sayOpts?: boolean;
   options: Txt[];
   answer: number;
   reveal: Reveal;
@@ -107,6 +111,12 @@ export interface Ctx {
 }
 
 export const LANG_NAME: Record<LangId, string> = { en: '英文', ja: '日文', ko: '韓文' };
+
+/** 選項代號 (A)、(B)…（多益 Part 1 照片題用聽的選項） */
+export const optLetter = (i: number) => `(${String.fromCharCode(65 + i)})`;
+
+/** 照片題要唸的稿：一行一個選項，前面加上代號，用同一個聲音依序唸（格式和模擬考的聽力稿一樣） */
+export const optionLines = (opts: string[]): string[] => opts.map((o, i) => `F: ${optLetter(i)} ${o}`);
 
 const zh = (s: string): Txt => ({ s, lang: 'zh' });
 
@@ -215,6 +225,13 @@ function others(
 function choice(base: Omit<ChoiceEx, 't' | 'options' | 'answer'>, correct: Txt, wrong: Txt[], rng: Rng): ChoiceEx {
   const options = shuffle([correct, ...wrong], rng);
   return { t: 'choice', ...base, options, answer: options.indexOf(correct) };
+}
+
+/** 選項本身是聽力內容（照片題）：照目前的選項順序產生要唸的稿 */
+function withOptionAudio(ex: ChoiceEx): ChoiceEx {
+  const lang = ex.options[0].lang;
+  if (lang === 'zh') return ex;
+  return { ...ex, audio: { text: optionLines(ex.options.map((o) => o.s)).join('\n'), lang } };
 }
 
 const rm = (i: VocabItem): Txt => ({ s: i.rm ?? i.m, lang: 'en' });
@@ -372,6 +389,23 @@ export function clozeEx(i: ClozeItem, ctx: Ctx): ChoiceEx {
 /** 聽問題選回應（沒有語音時改成閱讀題） */
 export function qaEx(i: QaItem, ctx: Ctx): ChoiceEx {
   const { lang, canListen } = ctx;
+  if (i.photo) {
+    // 多益 Part 1：看照片、聽 (A)～(D) 四句描述，選出最符合的
+    const ex = choice(
+      {
+        itemId: i.id,
+        mode: 'qa',
+        label: canListen ? '看照片、聽四個句子，選出最符合的描述' : '看照片，選出最符合的描述',
+        photo: i.photo,
+        sayOpts: canListen,
+        reveal: reveal(i, lang, i.explain),
+      },
+      { s: i.opts[i.a], lang },
+      i.opts.filter((_, k) => k !== i.a).map((s) => ({ s, lang })),
+      ctx.rng,
+    );
+    return canListen ? withOptionAudio(ex) : ex;
+  }
   if (i.ask) {
     // 多益 Part 3／4：聽一段對話或獨白，問題一直顯示在畫面上；Part 7 閱讀題直接印出文章
     const listen = canListen && !i.read;
@@ -745,6 +779,8 @@ export function buildListening(items: VocabItem[], poolOf: (i: VocabItem) => Voc
 
 /** 現在不方便聽：把聽力題改成看文字作答（只改得了本來就有文字可以顯示的題目） */
 export function unlisten(ex: Exercise): Exercise {
+  // 照片題 → 直接看四個句子
+  if (ex.t === 'choice' && ex.sayOpts) return { ...ex, audio: undefined, sayOpts: false, label: '看照片，選出最符合的描述' };
   // 聽對話回答問題 → 把對話稿印在問題上面
   if (ex.t === 'choice' && ex.audio && ex.reveal.item.kind === 'qa' && ex.reveal.item.ask) {
     const { q, ask } = ex.reveal.item;
@@ -768,7 +804,9 @@ export function reshuffle(ex: Exercise, rng: Rng): Exercise {
   if (ex.t === 'choice') {
     const correct = ex.options[ex.answer];
     const options = shuffle(ex.options, rng);
-    return { ...ex, options, answer: options.indexOf(correct) };
+    const next = { ...ex, options, answer: options.indexOf(correct) };
+    // 照片題唸的是 (A)～(D)，順序換了稿也要跟著換
+    return ex.sayOpts ? withOptionAudio(next) : next;
   }
   if (ex.t === 'tiles') return { ...ex, bank: shuffle(ex.bank, rng) };
   return ex;

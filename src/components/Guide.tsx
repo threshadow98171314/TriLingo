@@ -191,6 +191,10 @@ export function exHintOf(ex: Exercise): { id: string; text: string } | null {
     case 'choice':
       if (ex.mode === 'w2r') return { id: 'ex:w2r', text: '漢字讀音題：選出正確的假名讀音。小心長音、促音（っ）、濁音的差別。' };
       if (ex.mode === 'cloze') return { id: 'ex:cloze', text: '選出最適合填進空格的答案，作答後會顯示解析。' };
+      if (ex.photo)
+        return ex.sayOpts
+          ? { id: 'ex:photo', text: '多益 Part 1：先看照片，再聽 (A)～(D) 四個句子，選出最符合照片的描述。照片裡出現的東西常被拿來當陷阱，注意動作和狀態。' }
+          : { id: 'ex:photo-read', text: '多益 Part 1：看照片，選出最符合的描述。照片裡出現的東西常被拿來當陷阱，注意動作和狀態。' };
       if (ex.mode === 'qa' && ex.reveal.item.kind === 'qa' && ex.reveal.item.ask)
         return ex.audio
           ? { id: 'ex:talk', text: '先看畫面上的問題，再聽對話或獨白找答案。男女用不同的聲音唸；🔊 重聽、🐢 慢速播放。' }

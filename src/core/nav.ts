@@ -54,8 +54,10 @@ export function switchLangPath(parts: string[], to: LangId): string | null {
   if (parts[0] !== 'l' || !parts[1]) return null;
   const base = `/l/${to}`;
   switch (parts[2]) {
-    case 'arcade':
     case 'play':
+      // 真人聽寫三種語言都有：換成另一個語言的聽寫
+      return parts[3] === 'dictation' ? `${base}/play/dictation` : `${base}/arcade`;
+    case 'arcade':
     case 'review':
       return `${base}/arcade`;
     case 'mistakes':

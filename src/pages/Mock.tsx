@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Bar, Coin, Empty, Modal, Tx } from '../components/ui';
 import { CourseGate } from '../components/CourseGate';
+import { Photo } from '../components/Photo';
 import { loadedCourse, META, OUTLINE, requireExtra, stageOutline } from '../content';
 import { fx } from '../core/fx';
 import { mistakesOf } from '../core/mistakes';
@@ -14,7 +15,7 @@ import { canSpeak, speakScript, stopSpeaking, useVoices } from '../core/tts';
 import type { LangId, MockExam, MockSection } from '../core/types';
 import { mulberry32 } from '../core/rng';
 import { cx, fmtTime } from '../core/util';
-import { LANG_NAME } from '../engine/exercises';
+import { LANG_NAME, optionLines, optLetter } from '../engine/exercises';
 import {
   buildPaper,
   challengeQuery,
@@ -73,6 +74,12 @@ export function MockText({ s, lang }: { s: string; lang: LangId }) {
       ))}
     </>
   );
+}
+
+/** 這一題要播放的內容：照片題唸 (A)～(D) 四個選項（照這份考卷洗牌後的順序），其他聽力題唸聽力稿 */
+function audioLines(x: PaperQ): string[] {
+  if (x.group.photo) return optionLines(x.options);
+  return x.group.script ?? [];
 }
 
 /** 聽力稿（交卷後或沒有語音時顯示） */
@@ -296,17 +303,16 @@ function MockRunner({ lang, paper, onSubmit }: { lang: LangId; paper: Paper; onS
     return () => clearInterval(t);
   }, [deadline]);
 
-  const play = (g: PaperQ['group']) => {
-    if (!g.script) return;
-    speakScript(g.script.map(parseLine), lang);
+  const play = (x: PaperQ) => {
+    const lines = audioLines(x);
+    if (lines.length) speakScript(lines.map(parseLine), lang);
   };
 
   // 聽力：第一次看到這個題組時自動播放
   useEffect(() => {
-    const g = q.group;
-    if (!g.script || !voice || played.current.has(g.id)) return;
-    played.current.add(g.id);
-    const t = setTimeout(() => play(g), 350);
+    if (!audioLines(q).length || !voice || played.current.has(q.group.id)) return;
+    played.current.add(q.group.id);
+    const t = setTimeout(() => play(q), 350);
     return () => clearTimeout(t);
     // play 每次畫面更新都是新的函式，但只用到作答中不會變的語言，所以只看題組和語音
   }, [q.group, voice]);
@@ -331,9 +337,9 @@ function MockRunner({ lang, paper, onSubmit }: { lang: LangId; paper: Paper; onS
       if (n >= 1 && n <= k.q.options.length) k.choose(n - 1);
       else if (e.key === 'ArrowRight') k.go(k.idx + 1);
       else if (e.key === 'ArrowLeft') k.go(k.idx - 1);
-      else if (e.key === ' ' && k.q.group.script) {
+      else if (e.key === ' ' && audioLines(k.q).length) {
         e.preventDefault();
-        play(k.q.group);
+        play(k.q);
       } else return;
       e.preventDefault();
     };
@@ -357,6 +363,9 @@ function MockRunner({ lang, paper, onSubmit }: { lang: LangId; paper: Paper; onS
 
   const groupQs = paper.qs.filter((x) => x.group === q.group);
   const inGroup = groupQs.length > 1 ? `（第 ${groupQs.indexOf(q) + 1} / ${groupQs.length} 題）` : '';
+  const photo = q.group.photo;
+  // 照片題：有語音時選項用聽的，交卷前只顯示 (A)～(D)；沒有語音就直接印出句子
+  const hideOpts = !!photo && voice;
 
   return (
     <div className="mock-run" style={{ '--lang': META[lang].color } as CSSProperties}>
@@ -378,21 +387,25 @@ function MockRunner({ lang, paper, onSubmit }: { lang: LangId; paper: Paper; onS
       <main className="mock-body" key={idx}>
         <p className="mock-sec-intro">{sec.intro}</p>
 
-        {q.group.script &&
+        {photo && <Photo id={photo} />}
+
+        {(q.group.script || photo) &&
           (voice ? (
             <div className="mock-audio">
-              <button type="button" className="btn small" onClick={() => play(q.group)}>
+              <button type="button" className="btn small" onClick={() => play(q)}>
                 🔊 播放
               </button>
               <small className="muted">
-                {sec.listening && groupQs.length > 1 ? '同一段對話回答好幾題' : '聽完再作答'}
+                {photo ? '聽 (A)～(D) 四個句子' : sec.listening && groupQs.length > 1 ? '同一段對話回答好幾題' : '聽完再作答'}
                 {inGroup}
               </small>
             </div>
+          ) : photo ? (
+            <p className="warn-text">沒有{LANG_NAME[lang]}語音，四個句子直接印在選項上。</p>
           ) : (
             <>
               <p className="warn-text">沒有{LANG_NAME[lang]}語音，改成閱讀聽力稿：</p>
-              <Transcript lines={q.group.script} lang={lang} />
+              <Transcript lines={q.group.script!} lang={lang} />
             </>
           ))}
 
@@ -404,14 +417,30 @@ function MockRunner({ lang, paper, onSubmit }: { lang: LangId; paper: Paper; onS
 
         <div className="mock-q">
           <b className="mock-no">{q.no + 1}.</b>
-          {q.q.q ? <MockText s={q.q.q} lang={lang} /> : <span className="muted">選出正確的答案{inGroup}</span>}
+          {q.q.q ? <MockText s={q.q.q} lang={lang} /> : <span className="muted">{photo ? '選出最符合照片的描述' : `選出正確的答案${inGroup}`}</span>}
         </div>
 
-        <div className="options list mock-options">
+        <div className={cx('options mock-options', hideOpts ? 'letters' : 'list')}>
           {q.options.map((o, i) => (
-            <button key={i} type="button" className={cx('opt', picks[idx] === i && 'picked')} onClick={() => choose(i)} aria-pressed={picks[idx] === i}>
+            <button
+              key={i}
+              type="button"
+              className={cx('opt', picks[idx] === i && 'picked')}
+              onClick={() => choose(i)}
+              aria-pressed={picks[idx] === i}
+              aria-label={hideOpts ? `${optLetter(i)} 第 ${i + 1} 句` : undefined}
+            >
               <kbd>{i + 1}</kbd>
-              <Tx s={o} lang={lang} />
+              {hideOpts ? (
+                <span className="opt-letter">{optLetter(i)}</span>
+              ) : photo ? (
+                <span className="opt-lettered">
+                  <span className="opt-letter">{optLetter(i)}</span>
+                  <Tx s={o} lang={lang} />
+                </span>
+              ) : (
+                <Tx s={o} lang={lang} />
+              )}
             </button>
           ))}
         </div>
@@ -732,10 +761,12 @@ function NextSteps({ lang, exam, score }: { lang: LangId; exam: MockExam; score:
 
 function ReviewItem({ lang, q, pick, header, showGroup }: { lang: LangId; q: PaperQ; pick: number | null; header?: string; showGroup: boolean }) {
   const ok = pick === q.answer;
+  const photo = q.group.photo;
   let groupInfo: ReactNode = null;
-  if (showGroup && (q.group.passage || q.group.script)) {
+  if (showGroup && (q.group.passage || q.group.script || photo)) {
     groupInfo = (
       <div className="mock-review-group">
+        {photo && <Photo id={photo} small link />}
         {q.group.passage && (
           <div className="mock-passage small" lang={lang}>
             <MockText s={q.group.passage} lang={lang} />
@@ -753,12 +784,13 @@ function ReviewItem({ lang, q, pick, header, showGroup }: { lang: LangId; q: Pap
       <article className={cx('mock-review-q', ok ? 'ok' : 'bad')}>
         <div className="mock-q">
           <b className="mock-no">{q.no + 1}.</b>
-          {q.q.q ? <MockText s={q.q.q} lang={lang} /> : <span className="muted">（聽力題）</span>}
+          {q.q.q ? <MockText s={q.q.q} lang={lang} /> : <span className="muted">{photo ? '（照片描述）' : '（聽力題）'}</span>}
         </div>
         <ul className="mock-review-opts">
           {q.options.map((o, i) => (
             <li key={i} className={cx(i === q.answer && 'right', i === pick && i !== q.answer && 'wrong')}>
               <span className="mark">{i === q.answer ? '✔' : i === pick ? '✘' : ''}</span>
+              {photo && <span className="opt-letter">{optLetter(i)}</span>}
               <Tx s={o} lang={lang} />
             </li>
           ))}
