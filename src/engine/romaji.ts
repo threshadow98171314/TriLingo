@@ -52,7 +52,7 @@ export function kanaToRomaji(kana: string): string {
         continue;
       }
       r = MONO[c] ?? c;
-      if (c === 'ん' && i < s.length && 'あいうえおやゆよ'.includes(s[i])) r = "n'";
+      if (c === 'ん' && i < s.length && 'あいうえおやゆよを'.includes(s[i])) r = "n'";
     }
     if (geminate && /^[a-z]/.test(r)) r = (r.startsWith('ch') ? 't' : r[0]) + r;
     geminate = false;

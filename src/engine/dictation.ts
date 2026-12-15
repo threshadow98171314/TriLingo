@@ -2,10 +2,12 @@
 // - 英文以「字」為單位：不分大小寫、忽略標點；縮寫展開後再比（don't＝do not、I'd＝I would），數字寫成阿拉伯數字也算對。
 // - 韓文以「音節」為單位：忽略空格（띄어쓰기）和標點。
 // - 日文以「假名」為單位：漢字可以打漢字或讀音，片假名打成平假名也可以；全部打平假名一定比得對。
+// - 沒有輸入法時：日文可以打羅馬拼音、韓文可以照韓文鍵盤的位置打英文字母，先轉成假名、韓文再比（latinInput.ts）。
 // 分數是 F1：打對的部分要同時涵蓋原文（沒聽漏）又不能多打（沒亂猜）。只處理資料，不碰畫面。
 import type { LangId } from '../core/types';
 import { furiPlain, furiSegs, toHiragana } from './furigana';
 import { normJa } from './jaInput';
+import { hasLatin, qwertyToHangul, romajiToKana } from './latinInput';
 
 /** 畫面上的一小段：英文是一個字，韓文、日文是一個字元（日文漢字是一整段，附讀音） */
 export interface DictPiece {
@@ -161,6 +163,14 @@ function checkKo(ref: string, input: string): DictResult {
 
 const fold = (s: string) => toHiragana(normJa(s));
 
+/**
+ * 打羅馬拼音時分不出來的假名，也算對：助詞「は・へ・を」照發音寫成 wa・e・o，
+ * 「ぢ・づ」和「じ・ず」同音，長音「ー」寫成母音（コーヒー＝koohii）。
+ */
+const LOOSE: Record<string, string> = { は: 'わ', へ: 'え', を: 'お', ぢ: 'じ', づ: 'ず', ー: 'あいうえお' };
+const matchAt = (inp: string, j: number, label: string, loose: boolean): boolean =>
+  inp.startsWith(label, j) || (loose && label.length === 1 && j < inp.length && (LOOSE[label] ?? '').includes(inp[j]));
+
 interface JaEdge {
   from: number;
   to: number;
@@ -221,7 +231,7 @@ function jaGraph(furi: string): { edges: JaEdge[]; nodes: number; end: number; p
   return { edges, nodes: next, end: cur, pieces, total, reading };
 }
 
-function checkJa(furi: string, input: string): DictResult {
+function checkJa(furi: string, input: string, loose = false): DictResult {
   const g = jaGraph(furi);
   const shown = normJa(input);
   const inp = toHiragana(shown);
@@ -251,7 +261,7 @@ function checkJa(furi: string, input: string): DictResult {
       for (const e of out[node]) {
         // 聽漏（跳過這條邊）
         relax(e.to, j, v, { node, j, edge: e, hit: false });
-        if (inp.startsWith(e.label, j)) relax(e.to, j + e.label.length, v + e.w, { node, j, edge: e, hit: true });
+        if (matchAt(inp, j, e.label, loose)) relax(e.to, j + e.label.length, v + e.w, { node, j, edge: e, hit: true });
       }
     }
   }
@@ -287,12 +297,46 @@ function checkJa(furi: string, input: string): DictResult {
 }
 
 /**
+ * 日文打了羅馬拼音：轉成平假名再比。「nn＋母音」有兩種解讀（一般拼音的 konnichiwa＝こんにちわ、輸入法的 kinnenn＝きんえん），
+ * 兩種都比比看，取分數高的；一樣高時用一般拼音的解讀（沒有輸入法的人多半這樣打）。沒有英文字母時回傳 null。
+ */
+function checkJaLatin(furi: string, input: string): { text: string; result: DictResult } | null {
+  const s = input.normalize('NFKC');
+  if (!hasLatin(s)) return null;
+  let best: { text: string; result: DictResult } | null = null;
+  for (const text of new Set([romajiToKana(s, 'plain'), romajiToKana(s, 'ime')])) {
+    const result = checkJa(furi, text, true);
+    if (!best || result.score > best.result.score + 1e-9) best = { text, result };
+  }
+  return best;
+}
+
+/**
+ * 沒有輸入法時打的英文字母轉換後的樣子（日文 → 平假名、韓文 → 韓文），就是實際拿去批改的字串。
+ * 沒有要轉換的字（或是英文）時回傳 null。
+ */
+export function convertInput(lang: LangId, ref: string, input: string): string | null {
+  if (lang === 'ko') return hasLatin(input) ? qwertyToHangul(input) : null;
+  if (lang === 'ja') return checkJaLatin(ref, input)?.text ?? null;
+  return null;
+}
+
+/**
  * 批改一句聽寫。ref：原文（日文用「漢字[よみ]」標註讀音）；input：使用者打的字。
  */
 export function checkDictation(lang: LangId, ref: string, input: string): DictResult {
   if (lang === 'en') return checkEn(ref, input);
-  if (lang === 'ko') return checkKo(ref, input);
-  return checkJa(ref, input);
+  if (lang === 'ko') return checkKo(ref, hasLatin(input) ? qwertyToHangul(input) : input);
+  return checkJaLatin(ref, input)?.result ?? checkJa(ref, input);
+}
+
+/** 💡 提示：英文、日文給中文意思（英文再加字數）；韓文沒有翻譯（授權不允許改作），改給詞數和音節數 */
+export function dictHint(lang: LangId, text: string, zh?: string): string {
+  const words = text.split(/\s+/).filter(Boolean).length;
+  if (lang === 'ko') return `這句有 ${words} 個詞、${(text.match(/[가-힣]/g) ?? []).length} 個音節`;
+  const count = lang === 'en' ? `${words} 個字` : `${normJa(furiPlain(text)).length} 個字`;
+  if (!zh) return `這句有 ${count}`;
+  return lang === 'en' ? `中文意思：${zh}（${count}）` : `中文意思：${zh}`;
 }
 
 /** 句子的長短：1 短句、2 中等、3 長句（英文看字數，韓文看音節數，日文看字數） */

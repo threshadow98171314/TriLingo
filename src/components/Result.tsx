@@ -1,5 +1,5 @@
 // 結算畫面：課程與所有小遊戲共用。
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { META } from '../content';
 import { randomTip, TIPS } from '../content/tips';
 import { fx } from '../core/fx';
@@ -24,6 +24,8 @@ export interface ResultData {
   backLabel?: string;
   next?: { label: string; to: string };
   again?: { label: string; run: () => void };
+  /** 統計數字下面的額外內容，例如真人聽寫的逐句檢討 */
+  extra?: ReactNode;
 }
 
 export function ResultScreen({ data, lang }: { data: ResultData; lang: LangId }) {
@@ -86,6 +88,8 @@ export function ResultScreen({ data, lang }: { data: ResultData; lang: LangId })
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
+      // 焦點在按鈕、連結、展開鈕上時，Enter 交給它自己（例如逐句檢討的 🔊）
+      if ((e.target as HTMLElement | null)?.closest?.('button, a, summary, input, textarea, select')) return;
       if (e.key === 'Enter' && !e.repeat) nav(data.next?.to ?? data.back);
     };
     // 稍微延後，避免上一題的 Enter 直接把結算畫面按掉
@@ -131,6 +135,8 @@ export function ResultScreen({ data, lang }: { data: ResultData; lang: LangId })
             ))}
           </div>
         )}
+
+        {data.extra}
 
         <div className="result-rank">
           <RankEmblem step={after.step} size={60} />
