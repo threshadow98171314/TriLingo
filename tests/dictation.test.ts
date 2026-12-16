@@ -89,3 +89,83 @@ describe('日文聽寫', () => {
     expect(ok('ja', ref2, '明日は晴れです').perfect).toBe(true);
   });
 });
+
+describe('錯在哪裡（只說明，不影響分數）', () => {
+  /** 第一則說明的開頭（冒號前） */
+  const heads = (r: ReturnType<typeof checkDictation>) => r.notes.map((n) => n.split('：')[0]);
+  const near = (ps: ReturnType<typeof checkDictation>['ref']) => ps.filter((p) => p.near).map((p) => p.s);
+
+  it('英文：字尾、縮寫、同音字、拼字、弱讀', () => {
+    const a = ok('en', 'I worked there for three years.', 'I work there for three year');
+    expect(heads(a)).toEqual(['注意字尾']);
+    expect(a.notes[0]).toContain('原文是 worked，你打成 work');
+    expect(near(a.ref)).toEqual(['worked', 'years.']);
+    expect(near(a.got)).toEqual(['work', 'year']);
+    expect(heads(ok('en', 'We stopped at the shop.', 'We stop at the shop'))).toEqual(['注意字尾']);
+    expect(heads(ok('en', "I don't think it's going to rain.", 'I dont think its going rain'))).toEqual(['縮寫要打撇號', '漏掉了「to」']);
+    expect(heads(ok('en', 'It was its own idea.', "It was it's own idea"))).toEqual(['這裡不是縮寫，不用撇號']);
+    expect(ok('en', "I'll call you when I get home.", 'I call you when I get home').notes[0]).toContain('漏掉了縮寫：原文是 I\'ll，你打成 I');
+    expect(heads(ok('en', "They're my friends.", 'Their my friends'))).toEqual(['同音字']);
+    expect(heads(ok('en', 'Did you receive my email?', 'did you recieve my email'))).toEqual(['拼字差一點']);
+  });
+
+  it('英文：差很多、大半沒聽懂、全對時不亂說', () => {
+    expect(ok('en', 'I missed the deadline.', 'I mist the deadline').notes).toEqual([]);
+    expect(ok('en', 'Where is the station?', 'what time is it').notes).toEqual([]);
+    expect(ok('en', 'Where is the station?', '').notes).toEqual([]);
+    expect(ok('en', 'Where is the station?', 'where is the station').notes).toEqual([]);
+  });
+
+  it('日文：促音、撥音、長音、濁音、拗音、助詞', () => {
+    const a = ok('ja', '切符[きっぷ]買[か]ってくるから、ちょっと荷物[にもつ]見[み]てて。', 'きぷかってくるから、ちょとにもつみてて');
+    expect(heads(a)).toEqual(['少了促音「っ」']);
+    expect(a.notes[0]).toContain('原文是 きっぷ（切符），你打成 きぷ');
+    expect(near(a.ref)).toEqual(['切符', 'っ']);
+    expect(heads(ok('ja', '今日[きょう]はいろいろとありがとうございました。', 'きょうわいろいろとありがとございました'))).toEqual(['助詞「は」唸起來像「わ」，但要寫成「は」。', '少了長音']);
+    expect(ok('ja', 'コーヒーのおかわりを下[くだ]さい。', 'こうひいのおかわりをください').notes[0]).toContain('原文是 コーヒー，你打成 こうひい');
+    expect(heads(ok('ja', '病院[びょういん]に行[い]きました。', 'びよういんにいきました'))).toEqual(['大字、小字']);
+    expect(heads(ok('ja', '準備[じゅんび]できたら電話[でんわ]して。', 'しゅんびできたらでんわして'))).toEqual(['清音、濁音']);
+    expect(heads(ok('ja', 'こんにちは。', 'こにちは'))).toEqual(['少了「ん」']);
+    expect(heads(ok('ja', '先生[せんせい]に聞[き]きました。', 'せんせにききました'))).toEqual(['少了長音']);
+    // 句首的「は」不是助詞
+    expect(ok('ja', 'はい、そうです。', 'わい、そうです').notes).toEqual([]);
+  });
+
+  it('日文：打羅馬拼音一樣會說明', () => {
+    expect(heads(ok('ja', '学校[がっこう]に行[い]きます。', 'gakou ni ikimasu'))).toEqual(['少了促音「っ」']);
+  });
+
+  it('韓文：照發音寫（連音、ㅎ、口蓋音化、激音化、流音化、鼻音化、硬音化）', () => {
+    const cases: [string, string, string[]][] = [
+      ['밥을 먹어요', '바블 머거요', ['連音']],
+      ['있었어요', '이써써요', ['連音']],
+      ['제 이름은 구삼옥입니다', '제 이름은 구사목입니다', ['連音']],
+      ['좋아요', '조아요', ['ㅎ 不發音']],
+      ['같이 가요', '가치 가요', ['口蓋音化']],
+      ['생일 축하해요', '생일 추카해요', ['激音化']],
+      ['연락 주세요', '열락 주세요', ['流音化']],
+      ['감사합니다', '감사함니다', ['鼻音化']],
+      ['학교에 가요', '학꾜에 가요', ['硬音化']],
+      ['내일 갈게요', '내일 갈께요', ['硬音化']],
+      ['좋습니다', '조씀니다', ['ㅎ 不發音', '鼻音化']],
+    ];
+    for (const [ref, input, want] of cases) expect(heads(ok('ko', ref, input)), input).toEqual(want);
+    const r = ok('ko', '밥을 먹어요', '바블 머거요');
+    expect(r.notes[0]).toContain('原文是 밥을，你打成 바블');
+    expect(near(r.ref)).toEqual(['밥', '을', '먹', '어']);
+  });
+
+  it('韓文：收尾音、母音、子音', () => {
+    expect(ok('ko', '꽃을 샀어요', '꼳을 샀어요').notes[0]).toContain('收尾的 ㅊ 和 ㄷ 都唸成 [ㄷ]');
+    expect(heads(ok('ko', '어디 가요', '오디 가요'))).toEqual(['母音']);
+    expect(ok('ko', '정말 고마워요', '정말 꼬마워요').notes[0]).toContain('平音、激音（送氣）、硬音');
+    expect(ok('ko', '안녕하세요', '감사합니다').notes).toEqual([]);
+  });
+
+  it('說明最多三則，同一種只說一次', () => {
+    const r = ok('en', 'She worked and played and studied.', 'she work and play and study');
+    expect(r.notes).toHaveLength(1);
+    const many = ok('ko', '밥을 먹고 학교에 갔어요 정말 좋아요', '바블 먹고 학꾜에 가써요 정말 조아요');
+    expect(many.notes.length).toBeLessThanOrEqual(3);
+  });
+});

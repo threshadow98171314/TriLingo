@@ -5,6 +5,7 @@ import { ResultScreen, type ResultData } from '../components/Result';
 import { Bar, Ruby } from '../components/ui';
 import { META } from '../content';
 import { audioLicense, audioSrc, DICTATION, speakerUrl, type DictItem } from '../content/dictation';
+import { loadList, saveList, SEEN_KEY, WEAK_KEY } from '../core/dictMemory';
 import { shuffle } from '../core/rng';
 import { sfx } from '../core/sfx';
 import { finishGame } from '../core/store';
@@ -46,25 +47,8 @@ function playFromStart(lang: LangId, it: DictItem, rate = 1): Promise<void> {
 }
 
 // ───────── 出題 ─────────
-// 聽過的句子、沒聽好的句子都記在這台裝置（不進存檔）：
+// 聽過的句子、沒聽好的句子都記在這台裝置（不進存檔，見 core/dictMemory.ts）：
 // 下一輪先出還沒聽過的，都聽過了再從最早聽的開始；沒聽好的（低於 90 分）可以另外複習，之後聽對了就拿掉。
-const SEEN_KEY = 'trilingo.dictSeen';
-const WEAK_KEY = 'trilingo.dictWeak';
-function loadList(key: string): string[] {
-  try {
-    const v: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-function saveList(key: string, list: string[], max: number) {
-  try {
-    localStorage.setItem(key, JSON.stringify(list.slice(-max)));
-  } catch {
-    // 存不了（例如無痕模式）就算了，只是出題順序不同、沒有複習清單
-  }
-}
 function remember(lang: LangId, it: DictItem, score: number) {
   const key = `${lang}:${it.file}`;
   saveList(SEEN_KEY, [...loadList(SEEN_KEY).filter((x) => x !== key), key], 600);
@@ -396,6 +380,13 @@ function Round({ lang, items, review, back, onAgain }: { lang: LangId; items: Di
                 <Pieces lang={lang} pieces={checked.got} kind="got" />
               </>
             )}
+            {!checked.perfect && checked.notes.length > 0 && (
+              <ul className="dict-notes" aria-label="錯在哪裡">
+                {checked.notes.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            )}
             {it.zh && <p className="dict-zh">{it.zh}</p>}
             <p className="dict-credit muted">
               🎙️{' '}
@@ -436,7 +427,7 @@ function Round({ lang, items, review, back, onAgain }: { lang: LangId; items: Di
   );
 }
 
-/** 原文（聽漏的地方標紅）或自己打的（打錯、多打的地方劃掉） */
+/** 原文（聽漏的地方標紅）或自己打的（打錯、多打的地方劃掉）；只差一點的地方用橘色 */
 function Pieces({ lang, pieces, kind }: { lang: LangId; pieces: DictPiece[]; kind: 'ref' | 'got' }) {
   // 英文一個字一段，字和字之間補回空格（空格不畫底線）
   const gap = lang === 'en' ? ' ' : '';
@@ -445,7 +436,7 @@ function Pieces({ lang, pieces, kind }: { lang: LangId; pieces: DictPiece[]; kin
       {pieces.map((p, i) => (
         <Fragment key={i}>
           {i > 0 && gap}
-          <span className={cx(!p.skip && (p.ok ? 'hit' : 'miss'))}>{p.r ? <Ruby s={`${p.s}[${p.r}]`} /> : p.s}</span>
+          <span className={cx(!p.skip && (p.ok ? 'hit' : p.near ? 'miss near' : 'miss'))}>{p.r ? <Ruby s={`${p.s}[${p.r}]`} /> : p.s}</span>
         </Fragment>
       ))}
     </p>

@@ -26,6 +26,17 @@ const KO_RULES: [rule: string, word: string, keys: string][] = [
   ['收尾音遇到母音會自動移到下一個字', '아니', 'ㅇ ㅏ ㄴ ㅣ（d k s l）'],
 ];
 
+/** 「ㅎ ㅏ ㄴ（g k s）」：括號裡的英文鍵連在一起，窄螢幕換行時不會斷在括號中間 */
+function koKeys(keys: string) {
+  const i = keys.indexOf('（');
+  return i < 0 ? keys : (
+    <>
+      {keys.slice(0, i)}
+      <span className="rt-keys">{keys.slice(i)}</span>
+    </>
+  );
+}
+
 const KO_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const KEY_TO_JAMO: Record<string, string> = Object.fromEntries(Object.entries(KO_KEYS).map(([j, k]) => [k, j]));
 const VOWELS = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅛㅜㅠㅡㅣ';
@@ -111,7 +122,7 @@ export function TypingRules({ lang, compact }: { lang: 'ja' | 'ko'; compact?: bo
                 {word}
               </td>
               <td>
-                <kbd>{keys}</kbd>
+                <kbd>{koKeys(keys)}</kbd>
               </td>
             </tr>
           ))}

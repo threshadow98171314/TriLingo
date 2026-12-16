@@ -4,6 +4,7 @@ import { Bar } from '../../components/ui';
 import { pictureOf } from '../../engine/pictures';
 import { drillsFor } from '../../engine/drills';
 import { today } from '../../core/date';
+import { weakCount } from '../../core/dictMemory';
 import { mistakesOf } from '../../core/mistakes';
 import { crosswordPool, dueItems, learnedItems, learnedVocab, UNLOCK } from '../../core/progress';
 import type { Save } from '../../core/save';
@@ -49,6 +50,7 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
   const learned = learnedItems(s, lang).length;
   const due = dueItems(s, lang).length;
   const weak = mistakesOf(s, lang).ids.length;
+  const dictWeak = weakCount(lang);
   const dailyDone = !!s.days[today()]?.dailyCw?.[lang];
   const bestMatch = s.best.match[lang];
   const bestBlitz = s.best.blitz[lang];
@@ -197,7 +199,7 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       to: `/l/${lang}/play/dictation`,
       need: 0,
       have: 0,
-      badge: '真人錄音',
+      badge: dictWeak > 0 ? `待複習 ${dictWeak} 句` : '真人錄音',
     },
   ];
   games.push(

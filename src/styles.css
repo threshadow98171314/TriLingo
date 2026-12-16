@@ -3001,6 +3001,8 @@ button.dex-tile:hover {
 .cloud-form {
   display: flex;
   gap: 10px;
+  /* 卡片是 grid：不設的話，輸入框原本的寬度（約 230px）加上按鈕會把整張卡片撐寬，320px 的手機會超出畫面 */
+  min-width: 0;
 }
 .cloud-form input {
   flex: 1;
@@ -4352,6 +4354,9 @@ kbd,
   font-size: 1.05rem;
   white-space: nowrap;
 }
+.rules-table .rt-keys {
+  white-space: nowrap;
+}
 .rules-list {
   margin: 0;
   padding-left: 18px;
@@ -4368,21 +4373,24 @@ kbd,
   display: grid;
   gap: 5px;
   justify-items: center;
+  /* 鍵的大小跟著卡片寬度縮放（最大 34px）：320px 的手機上一排十個鍵也放得下，不會超出畫面 */
+  container-type: inline-size;
+  --kw: min(34px, calc((100cqi - 27px) / 10));
 }
 .ko-kb-row {
   display: flex;
-  gap: 4px;
+  gap: 3px;
 }
 .ko-kb-row:nth-child(2) {
-  margin-left: 18px;
+  margin-left: calc(var(--kw) * 0.53);
 }
 .ko-kb-row:nth-child(3) {
-  margin-left: 40px;
+  margin-left: calc(var(--kw) * 1.18);
 }
 .ko-key {
   position: relative;
-  width: 34px;
-  height: 42px;
+  width: var(--kw);
+  height: calc(var(--kw) * 1.24);
   border-radius: 8px;
   display: grid;
   place-items: center;
@@ -4397,7 +4405,7 @@ kbd,
   background: color-mix(in srgb, #f472b6 14%, var(--card));
 }
 .ko-key b {
-  font-size: 1.05rem;
+  font-size: min(1.05rem, calc(var(--kw) * 0.6));
   line-height: 1;
 }
 .ko-key i {
@@ -4405,30 +4413,18 @@ kbd,
   right: 3px;
   bottom: 1px;
   font-style: normal;
-  font-size: 0.6rem;
+  font-size: min(0.6rem, calc(var(--kw) * 0.3));
   color: var(--muted);
 }
 .ko-key small {
   position: absolute;
   left: 3px;
   top: 1px;
-  font-size: 0.6rem;
+  font-size: min(0.6rem, calc(var(--kw) * 0.3));
   color: var(--gold);
 }
 .ko-kb .small {
   font-size: 0.8rem;
-}
-@media (max-width: 420px) {
-  .ko-key {
-    width: 29px;
-    height: 38px;
-  }
-  .ko-kb-row:nth-child(2) {
-    margin-left: 12px;
-  }
-  .ko-kb-row:nth-child(3) {
-    margin-left: 26px;
-  }
 }
 .typing-guide .card {
   margin-bottom: 16px;
@@ -7527,6 +7523,31 @@ p.small {
 }
 .dict-pieces.ref .hit {
   color: var(--ok);
+}
+.dict-pieces .miss.near {
+  color: var(--warn);
+}
+.dict-notes {
+  display: grid;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dict-notes li {
+  position: relative;
+  padding: 8px 10px 8px 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.dict-notes li::before {
+  content: '💡';
+  position: absolute;
+  left: 10px;
+  top: 8px;
 }
 .dict-zh {
   margin: 0;
