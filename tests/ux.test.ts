@@ -284,3 +284,34 @@ describe('iPhone', () => {
     expect(iosBrowser(line)).toBe('inapp');
   });
 });
+
+describe('版面', () => {
+  it('同一個 class 不會在最外層單獨定義兩次、display 卻不一樣（後面的會蓋掉前面的：練習題的字卡曾被單字庫的 .bank 排成一直排）', () => {
+    const seen = new Map<string, string>();
+    for (const f of ['styles', 'games', 'shop', 'fx']) {
+      const css = readFileSync(`src/${f}.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      let depth = 0;
+      let start = 0;
+      let sel = '';
+      for (let i = 0; i < css.length; i++) {
+        if (css[i] === '{') {
+          if (depth === 0) sel = css.slice(start, i).trim();
+          depth++;
+          start = i + 1;
+        } else if (css[i] === '}') {
+          depth--;
+          // 只看最外層、選擇器只有一個 class 的規則；@media 裡面的、和別的 class 寫在一起的不算（那是刻意覆蓋）
+          const m = depth === 0 && /^\.[\w-]+$/.test(sel) ? /(?:^|[;\s])display\s*:\s*([^;]+)/.exec(css.slice(start, i)) : null;
+          if (m) {
+            const v = m[1].trim();
+            const prev = seen.get(sel);
+            expect(prev ?? v, `${sel}（${f}.css）`).toBe(v);
+            seen.set(sel, v);
+          }
+          start = i + 1;
+        }
+      }
+    }
+    expect(seen.size).toBeGreaterThan(100);
+  });
+});

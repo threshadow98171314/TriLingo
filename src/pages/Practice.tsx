@@ -1,16 +1,19 @@
-// 用 Session 流程跑的練習：課程（含單元測驗）、今天的學習、複習、弱點特訓、聽力特訓、打字特訓
+// 用 Session 流程跑的練習：課程（含單元測驗）、今天的學習、複習、弱點特訓、聽力特訓、打字特訓、段位晉級賽
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { RankEmblem } from '../components/RankEmblem';
 import type { ResultData } from '../components/Result';
 import { Session } from '../components/Session';
 import { Empty } from '../components/ui';
 import { courseIndex, META, stageOutline } from '../content';
 import { mistakesOf, WEAK_BATCH } from '../core/mistakes';
 import { dueItems, learnedItems, learnedVocab, nextBankLesson, stageState, UNLOCK, weakestItems } from '../core/progress';
+import { pickPromo, PROMO_RETRY_XP, promoNeed, promoSize, promoState } from '../core/promo';
+import { rankIn, TIERS, TOP_TIER } from '../core/ranks';
 import { sample, shuffle } from '../core/rng';
-import { BOSS_PASS, finishGame, finishLesson, getSave, markCert, type SessionStats } from '../core/store';
+import { BOSS_PASS, finishGame, finishLesson, finishPromo, getSave, markCert, useSave, type SessionStats } from '../core/store';
 import { TODAY_REVIEW, todayLesson } from '../core/today';
 import { canSpeak, listenMuted, unmuteListening, useVoices } from '../core/tts';
-import type { LangId, VocabItem } from '../core/types';
+import type { Item, LangId, VocabItem } from '../core/types';
 import { fmtTime } from '../core/util';
 import { buildLesson, buildListening, buildReview, isVocab, LANG_NAME, typeWordEx, type Ctx, type Exercise } from '../engine/exercises';
 import { href, lessonPath, nav, stagePath } from '../router';
@@ -431,4 +434,168 @@ export function TypingPage({ lang }: { lang: LangId }) {
   });
 
   return <Session key={run} lang={lang} title="打字特訓" exercises={exercises} mode="game" exitTo={back} onFinish={onFinish} />;
+}
+
+// ───────── 段位晉級賽 ─────────
+
+/** 晉級賽的題目：學過的項目依單元分組、每個單元輪流抽（見 core/promo.ts） */
+function buildPromo(lang: LangId, tier: number): Exercise[] {
+  const s = getSave();
+  const idx = courseIndex(lang).items;
+  const groups = new Map<string, Item[]>();
+  for (const item of learnedItems(s, lang)) {
+    const unit = idx.get(item.id)?.unit.id;
+    if (!unit) continue;
+    const g = groups.get(unit);
+    if (g) g.push(item);
+    else groups.set(unit, [item]);
+  }
+  const n = promoSize(tier);
+  // 多抽幾個備用：少數項目出不了題（例如找不到足夠的干擾選項）
+  const entries = pickPromo([...groups.values()], n + 6).map((item) => ({ item, strength: s.items[item.id].s, pool: idx.get(item.id)!.unit.items }));
+  return shuffle(buildReview(entries, ctxOf(lang)).slice(0, n));
+}
+
+/** 晉級賽最少要有幾題才開始（學過的字太少時先去上課） */
+const PROMO_MIN = 6;
+
+/**
+ * XP 夠升上新段位時的綜合測驗：先看規則再開始；答對 80% 以上就晉級。
+ * 沒過的話段位不會掉，再拿一點 XP（上課或複習）才能再挑戰。
+ */
+export function PromoPage({ lang }: { lang: LangId }) {
+  useVoices();
+  const s = useSave();
+  const [game, setGame] = useState<{ run: number; tier: number; exercises: Exercise[] } | null>(null);
+  const meta = META[lang];
+  const home = `/l/${lang}`;
+
+  if (game) {
+    const { tier } = game;
+    const t = TIERS[tier];
+    const onFinish = (stats: SessionStats): ResultData => {
+      const outcome = finishPromo({ lang, tier, stats });
+      const lines = statLines(stats);
+      if (outcome.passed) {
+        return {
+          emoji: '🏅',
+          headline: `晉級成功！升上「${t.name}」`,
+          sub: outcome.first ? `${meta.name}段位升上「${t.name}」了。答對 ${stats.correct} / ${stats.graded} 題，學過的東西都還記得。` : `這一場晉級賽已經在別的地方通過了，這次照一般練習計分。`,
+          outcome,
+          lines,
+          back: home,
+          backLabel: '回到學習路線',
+        };
+      }
+      return {
+        emoji: '💪',
+        headline: '差一點點！',
+        sub: `答對 ${stats.correct} 題，要 ${promoNeed(stats.graded)} 題才能晉級。答錯的字已經排進複習，先複習一下，再拿 ${PROMO_RETRY_XP} XP 就能再挑戰；段位不會掉，XP 也照樣累積。`,
+        outcome,
+        lines,
+        back: home,
+        backLabel: '回到學習路線',
+        next: { label: '🧠 去複習答錯的字', to: `/l/${lang}/review` },
+      };
+    };
+    return (
+      <Session
+        key={game.run}
+        lang={lang}
+        title={`晉級賽：升上「${t.name}」`}
+        exercises={game.exercises}
+        // 和加強練習一樣：答對不拉長複習間隔，答錯會排進今天的複習
+        mode="game"
+        exitTo={home}
+        // 測驗不重考：答錯就是答錯，才測得出真實程度
+        retry={false}
+        onFinish={onFinish}
+      />
+    );
+  }
+
+  const r = rankIn(s, lang);
+  const st = promoState(s, lang);
+  if (st.tier === null) {
+    const top = r.tier >= TOP_TIER;
+    const next = top ? null : TIERS[r.tier + 1];
+    return (
+      <Blocked lang={lang} icon="⚔️" title={top ? '已經是最高段位了' : '還不能挑戰晉級賽'} back={home}>
+        {next
+          ? `${meta.name} XP 累積到 ${next.min.toLocaleString()} 就能挑戰「${next.name}」晉級賽（目前 ${s.xp[lang].toLocaleString()} XP，還差 ${(next.min - s.xp[lang]).toLocaleString()}）。`
+          : `${meta.name}已經站上「${TIERS[TOP_TIER].name}」，沒有更高的段位了。`}
+      </Blocked>
+    );
+  }
+
+  const tier = st.tier;
+  const t = TIERS[tier];
+  const learned = learnedItems(s, lang).length;
+  const n = Math.min(promoSize(tier), learned);
+  if (n < PROMO_MIN) {
+    return (
+      <Blocked lang={lang} icon="⚔️" title="先多學幾個字" back={home}>
+        晉級賽從學過的字詞和句子出題，至少要學會 {PROMO_MIN} 個才能開始。先上幾堂課吧。
+      </Blocked>
+    );
+  }
+
+  const start = () => {
+    const exercises = buildPromo(lang, tier);
+    if (exercises.length) setGame((g) => ({ run: (g?.run ?? 0) + 1, tier, exercises }));
+  };
+
+  return (
+    <div className="page narrow promo-page" style={{ '--lang': meta.color, '--promo': t.c[0] } as CSSProperties}>
+      <section className="card promo-intro">
+        <p className="eyebrow">{meta.name}段位</p>
+        <h1>⚔️ 晉級賽</h1>
+        <div className="promo-vs" aria-hidden>
+          <RankEmblem step={r.step} size={64} />
+          <span className="promo-arrow">→</span>
+          <RankEmblem step={tier * 3} size={84} />
+        </div>
+        <p className="promo-names">
+          {r.name} → <b>{t.name}</b>
+        </p>
+        {st.wait > 0 ? (
+          <>
+            <p className="promo-wait">
+              上次差一點。再拿 <b>{st.wait} XP</b> 就能再挑戰：先複習答錯的字，或上一堂新課。
+            </p>
+            <div className="promo-actions">
+              <a className="btn" href={href(home)}>
+                返回
+              </a>
+              <a className="btn primary" href={href(`/l/${lang}/review`)}>
+                🧠 去複習
+              </a>
+            </div>
+          </>
+        ) : (
+          <>
+            <ul className="promo-rules">
+              <li>
+                <span aria-hidden>📝</span> 共 {n} 題，從你學過的字詞和句子出題，學過的單元輪流抽。
+              </li>
+              <li>
+                <span aria-hidden>🎯</span> 答對 {promoNeed(n)} 題（80%）就晉級；答錯不會重考，看了提示答對也算對。
+              </li>
+              <li>
+                <span aria-hidden>🛡️</span> 沒過也不會掉段，XP 照樣累積；答錯的字會排進複習，再拿 {PROMO_RETRY_XP} XP 就能再挑戰。
+              </li>
+            </ul>
+            <div className="promo-actions">
+              <a className="btn" href={href(home)}>
+                等一下
+              </a>
+              <button type="button" className="btn primary" onClick={start}>
+                ⚔️ 開始挑戰
+              </button>
+            </div>
+          </>
+        )}
+      </section>
+    </div>
+  );
 }

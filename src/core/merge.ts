@@ -5,7 +5,7 @@
 // 限制：兩台裝置在「都沒連網」的情況下各自學習，XP 取的是較大值而不是相加，
 // 其中一台離線期間多拿的 XP 會少算。平常開 App 就會同步，實際上很少發生。
 import type { ItemProg, StreakState } from './logic';
-import type { DayLog, Goal, LessonRec, MockRec, MysteryState, Save } from './save';
+import type { DayLog, Goal, LessonRec, MockRec, MysteryState, PromoFail, Save } from './save';
 import type { CustomSong, SongLyrics } from './songs';
 import { LANGS } from './types';
 
@@ -54,6 +54,9 @@ function mergeDay(a: DayLog, b: DayLog): DayLog {
 
 /** 學習目標：每個語言取最後設定（或取消）的那一份 */
 const pickGoal = (x: Goal, y: Goal): Goal => (y.at > x.at ? y : x);
+
+/** 晉級賽沒過的紀錄：取比較晚的那次（要晉級的段位比較高，或同一場但當時的 XP 比較多） */
+const laterFail = (x: PromoFail, y: PromoFail): PromoFail => (y.tier > x.tier || (y.tier === x.tier && y.xp > x.xp) ? y : x);
 
 /** 證書日期：取比較早的那天 */
 const earlier = (x: string, y: string) => (y < x ? y : x);
@@ -122,6 +125,9 @@ export function mergeSaves(a: Save, b: Save): Save {
     stage: prefs.stage,
     prefsAt: prefs.prefsAt,
     xp: maxKeys(a.xp, b.xp),
+    // 晉級賽：哪一台通過了就算通過
+    promo: maxKeys(a.promo, b.promo),
+    promoFail: mergeRecord(a.promoFail as Record<string, PromoFail>, b.promoFail as Record<string, PromoFail>, laterFail),
     coins: coins.coins,
     coinsAt: coins.coinsAt,
     coinsEarned: Math.max(a.coinsEarned, b.coinsEarned),

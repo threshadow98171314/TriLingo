@@ -14,7 +14,7 @@ import { META_LIST } from '../content';
 import { ACHIEVEMENTS } from '../core/achievements';
 import { lastDays, today } from '../core/date';
 import { fx } from '../core/fx';
-import { rankOf, TIERS } from '../core/ranks';
+import { rankIn, TIERS } from '../core/ranks';
 import type { Save } from '../core/save';
 import { BURSTS, COSMETICS, cosmeticKey, KIND_NAME, TITLE_TIER_NAME, TITLES, type Cosmetic, type CosmeticKind } from '../core/shop';
 import { sfx } from '../core/sfx';
@@ -340,7 +340,7 @@ function Heatmap({ s }: { s: Save }) {
 }
 
 function Ladder({ s }: { s: Save }) {
-  const at = META_LIST.map((c) => ({ c, tier: rankOf(s.xp[c.id]).tier }));
+  const at = META_LIST.map((c) => ({ c, tier: rankIn(s, c.id).tier }));
   return (
     <section className="card panel">
       <header className="panel-head">
@@ -394,7 +394,7 @@ function StatsTab() {
               <LangBadge course={c} size="sm" />
               <b>{c.name}</b>
             </header>
-            <RankLine xp={s.xp[c.id]} size={56} />
+            <RankLine s={s} lang={c.id} size={56} />
           </div>
         ))}
       </section>

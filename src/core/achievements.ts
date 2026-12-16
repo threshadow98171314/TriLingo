@@ -1,7 +1,7 @@
 // 成就：value(存檔) 達到 goal 就解鎖，同時可以拿來畫進度條。
 import { STICKER_LIST } from '../art/stickerData';
 import { EGGS } from './eggData';
-import { rankOf, TIERS } from './ranks';
+import { rankIn, TIERS } from './ranks';
 import type { Save } from './save';
 import { LANGS } from './types';
 
@@ -20,7 +20,7 @@ export interface Achievement {
 }
 
 const words = (s: Save) => Object.keys(s.items).length;
-const tiers = (s: Save) => LANGS.map((l) => rankOf(s.xp[l]).tier);
+const tiers = (s: Save) => LANGS.map((l) => rankIn(s, l).tier);
 const maxTier = (s: Save) => Math.max(...tiers(s));
 const minTier = (s: Save) => Math.min(...tiers(s));
 const bestBlitz = (s: Save) => Math.max(...LANGS.map((l) => s.best.blitz[l] ?? 0));
@@ -117,6 +117,9 @@ export const ACHIEVEMENTS: Achievement[] = [
   ),
   a('段位', 'all_bronze', '🎖️', '三線發展', '三種語言都達到「銅」', 1, minTier, 60),
   a('段位', 'all_gold', '🏆', '三冠王', '三種語言都達到「金」', 3, minTier, 300),
+  a('段位', 'promo_1', '⚔️', '晉級成功', '通過第一場晉級賽', 1, (s) => s.stats.promos, 30),
+  a('段位', 'promo_5', '🗡️', '身經百戰', '通過 5 場晉級賽', 5, (s) => s.stats.promos, 100),
+  a('段位', 'promo_perfect', '🌠', '完美晉級', '晉級賽一題都沒錯', 1, (s) => s.stats.promoPerfect, 60),
 
   a('彩蛋', 'egg_3', '🥚', '彩蛋新手', '發現 3 個彩蛋', 3, eggs, 30),
   a('彩蛋', 'egg_10', '🐣', '彩蛋獵人', '發現 10 個彩蛋', 10, eggs, 100),

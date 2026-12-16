@@ -1,9 +1,11 @@
-// 慶祝事件佇列：升段、連勝里程碑用全螢幕彈窗；成就、獎勵用右上角的提示。
+// 慶祝事件佇列：升段、晉級賽開放、連勝里程碑用全螢幕彈窗；成就、獎勵用右上角的提示。
 import { useSyncExternalStore } from 'react';
 import type { LangId } from './types';
 
 export type ModalEvent =
   | { type: 'rank'; lang: LangId; from: number; to: number; coins: number }
+  /** XP 夠升上新段位了，晉級賽開放（tier：要晉級到的段位） */
+  | { type: 'promo'; lang: LangId; tier: number }
   | { type: 'streak'; count: number; coins: number };
 
 export interface ToastEvent {

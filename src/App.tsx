@@ -45,6 +45,7 @@ const P = {
   Mock: page(() => import('./pages/Mock'), 'MockPage'),
   Pictures: page(() => import('./pages/FunGames'), 'PicturesPage'),
   Profile: page(() => import('./pages/Profile'), 'ProfilePage'),
+  Promo: page(() => import('./pages/Practice'), 'PromoPage'),
   Review: page(() => import('./pages/Practice'), 'ReviewPage'),
   Settings: page(() => import('./pages/Settings'), 'SettingsPage'),
   Sevens: page(() => import('./pages/Sevens'), 'SevensPage'),
@@ -144,6 +145,9 @@ function resolve(route: Route): { page: ReactNode; focus: boolean } {
         return langView(<P.TypingGuide lang={lang} />);
       case 'review':
         return gated(<P.Review lang={lang} />);
+      // 段位晉級賽：題目從學過的字出
+      case 'promo':
+        return gated(<P.Promo lang={lang} />);
       case 'play':
         if (DRILL_LANG[p[3] as DrillId] === lang) return gated(<P.Drill lang={lang} id={p[3]} />);
         if (p[3] === 'crossword') return gated(<P.Crossword lang={lang} daily={route.query.get('daily') === '1'} />);

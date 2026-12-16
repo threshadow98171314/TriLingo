@@ -1,8 +1,9 @@
 // 存檔的資料結構。整份存檔放在 localStorage，可以從設定頁匯出／匯入。
 import type { ItemProg, StreakState } from './logic';
+import { rankOf } from './ranks';
 import type { CosmeticKind, MysteryOffer } from './shop';
 import type { CustomSong, SongLyrics } from './songs';
-import type { LangId } from './types';
+import { LANGS, type LangId } from './types';
 
 export interface Settings {
   /** 每日目標（三種語言合計的 XP） */
@@ -52,6 +53,12 @@ export interface DayLog {
   chest?: boolean;
   /** 各語言這天第一次完成的課數（重上不算；學習目標的每週計畫用） */
   lessonsBy?: Partial<Record<LangId, number>>;
+}
+
+/** 晉級賽沒過的紀錄：要晉級到哪個段位、當時的 XP（再拿一點 XP 才能再挑戰，見 promo.ts） */
+export interface PromoFail {
+  tier: number;
+  xp: number;
 }
 
 /** 學習目標：在某天之前完成某個關卡 */
@@ -132,6 +139,9 @@ export interface Stats {
   bigtwoWins: number;
   /** 遊樂場的語言專屬特訓（活用道場、數字大考驗、不規則動詞…）完成的場數 */
   drills: number;
+  /** 通過的晉級賽場數、其中全對的場數 */
+  promos: number;
+  promoPerfect: number;
 }
 
 /** 道具庫存（連勝保護在 streak.freezes、雙倍 XP 在 boostUntil） */
@@ -227,6 +237,10 @@ export interface Save {
   settings: Settings;
   /** 各語言累積的段位 XP */
   xp: Record<LangId, number>;
+  /** 各語言通過晉級賽升上的段位（TIERS 的 index）：XP 夠了但還沒通過晉級賽，段位停在這個段位的 I 階 */
+  promo: Record<LangId, number>;
+  /** 各語言最近一次沒通過的晉級賽 */
+  promoFail: Partial<Record<LangId, PromoFail>>;
   coins: number;
   coinsEarned: number;
   streak: StreakState;
@@ -308,6 +322,8 @@ export function defaultSave(now: number): Save {
     avatars: [...FREE_AVATARS],
     settings: { dailyGoal: 50, sfx: true, autoSpeak: true, ttsRate: 1, romaji: true, furigana: true, theme: 'dark', voices: {}, fx: true, jaTyping: true, koTyping: true },
     xp: { en: 0, ja: 0, ko: 0 },
+    promo: { en: 0, ja: 0, ko: 0 },
+    promoFail: {},
     coins: 0,
     coinsEarned: 0,
     streak: { count: 0, best: 0, last: '', freezes: 0 },
@@ -360,6 +376,8 @@ export function defaultSave(now: number): Save {
       bigtwo: 0,
       bigtwoWins: 0,
       drills: 0,
+      promos: 0,
+      promoPerfect: 0,
     },
     best: { blitz: { en: 0, ja: 0, ko: 0 }, match: {}, memory: {}, tf: { en: 0, ja: 0, ko: 0 }, duel: { en: 0, ja: 0, ko: 0 }, chain: { en: 0, ja: 0, ko: 0 }, drill: {} },
     stage: {},
@@ -378,6 +396,20 @@ export function defaultSave(now: number): Save {
   };
 }
 
+/**
+ * 晉級賽是後來才加的：還沒有晉級紀錄的語言，用目前的 XP 換算段位當作已經晉級到的段位，
+ * 原本的段位不會因為改版掉下來，之後升上新段位才要打晉級賽。
+ */
+function migratePromo(raw: unknown, xp: Record<LangId, number>): Record<LangId, number> {
+  const p = (raw && typeof raw === 'object' ? raw : {}) as Partial<Record<LangId, unknown>>;
+  const out = {} as Record<LangId, number>;
+  for (const l of LANGS) {
+    const v = p[l];
+    out[l] = typeof v === 'number' && Number.isFinite(v) ? v : rankOf(xp[l]).tier;
+  }
+  return out;
+}
+
 /** 讀取舊存檔時補上後來新增的欄位 */
 export function migrate(raw: unknown, now: number): Save {
   const d = defaultSave(now);
@@ -386,12 +418,15 @@ export function migrate(raw: unknown, now: number): Save {
   // 舊版的「季節特效」開關已改成商店的「四季更迭」（預設不飄），舊欄位拿掉
   const settings: Settings & { seasonal?: boolean } = { ...d.settings, ...x.settings };
   delete settings.seasonal;
+  const xp = { ...d.xp, ...x.xp };
   return {
     ...d,
     ...x,
     v: 1,
     settings,
-    xp: { ...d.xp, ...x.xp },
+    xp,
+    promo: migratePromo(x.promo, xp),
+    promoFail: x.promoFail ?? {},
     streak: { ...d.streak, ...x.streak },
     stats: { ...d.stats, ...x.stats },
     best: {

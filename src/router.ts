@@ -61,3 +61,5 @@ export const href = (to: string) => `#${to}`;
 
 export const lessonPath = (lang: string, lessonId: string) => `/l/${lang}/lesson/${encodeURIComponent(lessonId)}`;
 export const stagePath = (lang: string, stageId: string) => `/l/${lang}/s/${stageId}`;
+/** 晉級賽：網址帶著要晉級到的段位，剛打完一場、下一場接著開放時，點進去才會是新的一場（同一個網址不會重新開始） */
+export const promoPath = (lang: string, tier: number) => `/l/${lang}/promo?t=${tier}`;

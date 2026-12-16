@@ -1,10 +1,12 @@
-// 慶祝畫面：升段、連勝里程碑（全螢幕）與成就提示（右上角）。
+// 慶祝畫面：升段、晉級賽開放、連勝里程碑（全螢幕）與成就提示（右上角）。
 import { useEffect } from 'react';
 import { META } from '../content';
 import { dismissModal, dismissToast, useCelebrations, type ModalEvent } from '../core/celebrate';
 import { fx } from '../core/fx';
-import { stepName, tierOfStep, TIERS } from '../core/ranks';
+import { promoNeed, promoSize } from '../core/promo';
+import { capStep, stepName, tierOfStep, TIERS } from '../core/ranks';
 import { sfx } from '../core/sfx';
+import { nav, promoPath } from '../router';
 import { RankEmblem } from './RankEmblem';
 import { Coin, Modal } from './ui';
 
@@ -27,6 +29,34 @@ function RankUp({ e }: { e: Extract<ModalEvent, { type: 'rank' }> }) {
       </div>
       <p className="rankup-reward">
         升段獎勵 <Coin n={`+${e.coins}`} />
+      </p>
+    </>
+  );
+}
+
+/** XP 夠升上新段位了：晉級賽開放，可以現在挑戰或之後再打 */
+function PromoReady({ e }: { e: Extract<ModalEvent, { type: 'promo' }> }) {
+  const course = META[e.lang];
+  const t = TIERS[e.tier];
+  const n = promoSize(e.tier);
+  return (
+    <>
+      <p className="eyebrow">{course.name}段位</p>
+      <h1 className="rankup-title">晉級賽開放！</h1>
+      <div className="rankup-stage promo-stage" style={{ color: t.c[0] }}>
+        <div className="rankup-glow" />
+        <RankEmblem step={e.tier * 3} size={150} className="rankup-emblem" />
+        <span className="promo-swords" aria-hidden>
+          ⚔️
+        </span>
+      </div>
+      <div className="rankup-names">
+        <span>{stepName(capStep(e.tier - 1))}</span>
+        <i>→</i>
+        <b style={{ color: t.c[0] }}>{t.name}</b>
+      </div>
+      <p className="muted promo-rule">
+        {course.name} XP 夠升上「{t.name}」了。通過晉級賽（{n} 題，答對 {promoNeed(n)} 題）就能晉級；沒過也不會掉段，XP 照樣累積。
       </p>
     </>
   );
@@ -60,6 +90,9 @@ export function CelebrationHost() {
       fx.flash('rgba(255,255,255,0.4)');
     } else if (modal.type === 'streak') {
       fx.rain('emoji', { glyphs: ['🔥'], count: 30 });
+    } else if (modal.type === 'promo') {
+      // 晉級賽開放：還沒升段，只閃一下段位的顏色
+      fx.flash(`${TIERS[modal.tier].c[0]}55`);
     } else {
       fx.confetti(140);
     }
@@ -83,10 +116,29 @@ export function CelebrationHost() {
       </div>
       {modal && (
         <Modal className="rankup" onClose={dismissModal}>
-          {modal.type === 'rank' ? <RankUp e={modal} /> : <StreakUp e={modal} />}
-          <button type="button" className="btn primary wide" autoFocus onClick={dismissModal}>
-            太棒了
-          </button>
+          {modal.type === 'rank' ? <RankUp e={modal} /> : modal.type === 'promo' ? <PromoReady e={modal} /> : <StreakUp e={modal} />}
+          {modal.type === 'promo' ? (
+            <div className="promo-actions">
+              <button type="button" className="btn wide" onClick={dismissModal}>
+                等一下
+              </button>
+              <button
+                type="button"
+                className="btn primary wide"
+                autoFocus
+                onClick={() => {
+                  dismissModal();
+                  nav(promoPath(modal.lang, modal.tier));
+                }}
+              >
+                ⚔️ 現在挑戰
+              </button>
+            </div>
+          ) : (
+            <button type="button" className="btn primary wide" autoFocus onClick={dismissModal}>
+              太棒了
+            </button>
+          )}
         </Modal>
       )}
     </>

@@ -4,12 +4,13 @@ import { META } from '../content';
 import { randomTip, TIPS } from '../content/tips';
 import { fx } from '../core/fx';
 import { getSave } from '../core/store';
+import { promoState } from '../core/promo';
 import { rankOf, TIERS } from '../core/ranks';
 import { sfx } from '../core/sfx';
 import type { Outcome } from '../core/store';
 import type { LangId } from '../core/types';
 import { nav } from '../router';
-import { RankEmblem } from './RankEmblem';
+import { PromoLink, RankEmblem } from './RankEmblem';
 import { Bar, Coin, Ruby, Stars, useCountUp } from './ui';
 
 export interface ResultData {
@@ -32,8 +33,10 @@ export function ResultScreen({ data, lang }: { data: ResultData; lang: LangId })
   const o = data.outcome;
   const r = o.reward;
   const course = META[lang];
-  const before = rankOf(r.before);
-  const after = rankOf(r.after);
+  const before = rankOf(r.before, r.cap0);
+  const after = rankOf(r.after, r.cap1);
+  // XP 夠升上新段位了：進度條下方換成晉級賽的入口
+  const promo = after.promo !== null ? promoState(getSave(), lang) : null;
   // 進度條從作答前的位置長到作答後；升段時從 0 開始長
   const [shown, setShown] = useState(before.step === after.step ? before.progress : 0);
   const xp = useCountUp(r.xp);
@@ -148,7 +151,11 @@ export function ResultScreen({ data, lang }: { data: ResultData; lang: LangId })
               <span>{r.after.toLocaleString()} XP</span>
             </div>
             <Bar v={shown} color={color} className="slow" />
-            <small>{after.next !== null ? `再 ${after.toNext.toLocaleString()} XP 升上「${after.nextName}」` : '已達最高段位'}</small>
+            {promo?.tier != null ? (
+              <PromoLink lang={lang} tier={promo.tier} wait={promo.wait} />
+            ) : (
+              <small>{after.next !== null ? `再 ${after.toNext.toLocaleString()} XP 升上「${after.nextName}」` : '已達最高段位'}</small>
+            )}
           </div>
         </div>
 

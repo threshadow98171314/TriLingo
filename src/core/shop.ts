@@ -2,7 +2,7 @@
 // 價格以「每天把任務做完大約能拿 70–100 金幣」為基準。
 import { STICKER_LIST, type Rarity } from '../art/stickerData';
 import { EGGS } from './eggData';
-import { rankOf, TIERS, TOP_TIER } from './ranks';
+import { rankIn, TIERS, TOP_TIER } from './ranks';
 import { hashStr, mulberry32, pick, type Rng } from './rng';
 import type { Save } from './save';
 import type { LangId } from './types';
@@ -179,7 +179,7 @@ export const BURSTS: Burst[] = [
 /** 稱號的等級：銅、銀用金幣買；金、白金、傳說要達成條件才拿得到，等級越高特效越華麗 */
 export const TITLE_TIER_NAME = ['', '銅', '銀', '金', '白金', '傳說'] as const;
 
-const tierAt = (s: Save, l: LangId) => rankOf(s.xp[l]).tier;
+const tierAt = (s: Save, l: LangId) => rankIn(s, l).tier;
 const learned = (s: Save, prefix = '') => Object.keys(s.items).filter((k) => k.startsWith(prefix)).length;
 const MASTER = TIERS.findIndex((t) => t.id === 'master');
 const PLATINUM = TIERS.findIndex((t) => t.id === 'platinum');

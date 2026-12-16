@@ -5,7 +5,7 @@ import { META, META_LIST } from '../content';
 import { setCurrentLang, useCurrentLang } from '../core/currentLang';
 import { today } from '../core/date';
 import { switchLangPath } from '../core/nav';
-import { rankOf } from '../core/ranks';
+import { rankIn } from '../core/ranks';
 import { useSave } from '../core/store';
 import type { LangId } from '../core/types';
 import { cx } from '../core/util';
@@ -84,7 +84,7 @@ export function LangPicker({ route }: { route: Route }) {
                     {m.name} <small lang={m.id}>{m.native}</small>
                   </b>
                   <small>
-                    {rankOf(s.xp[m.id]).name}
+                    {rankIn(s, m.id).name}
                     {xp > 0 ? `・今日 +${xp} XP` : ''}
                   </small>
                 </span>

@@ -15,13 +15,14 @@ import { iosBrowser, isIOS, isStandalone } from '../core/device';
 import { goalPlan, type GoalPlan } from '../core/goals';
 import { quickStats, stageState } from '../core/progress';
 import { questsFor } from '../core/quests';
-import { rankOf, TIERS } from '../core/ranks';
+import { promoNeed, promoSize, promoState } from '../core/promo';
+import { rankIn, TIERS } from '../core/ranks';
 import { emptyDay, type Save } from '../core/save';
 import { sfx } from '../core/sfx';
 import { claimChest, claimQuest, useSave } from '../core/store';
 import { todayPlan } from '../core/today';
 import { cx, sum, zhJoin } from '../core/util';
-import { href, lessonPath } from '../router';
+import { href, lessonPath, promoPath } from '../router';
 
 // 設定學習目標的視窗：點開才下載
 const GoalModal = lazy(() => import('../components/GoalModal').then((m) => ({ default: m.GoalModal })));
@@ -169,6 +170,34 @@ function TodayCard({ s }: { s: Save }) {
   );
 }
 
+/** XP 夠升上新段位、還沒通過的晉級賽：一語言一行，點一下去挑戰 */
+function PromoCard({ s }: { s: Save }) {
+  const list = META_LIST.map((c) => ({ c, p: promoState(s, c.id) })).filter((x) => x.p.tier !== null);
+  if (!list.length) return null;
+  return (
+    <section className="card promo-card" aria-label="晉級賽">
+      {list.map(({ c, p }) => {
+        const tier = p.tier!;
+        const n = promoSize(tier);
+        return (
+          <a key={c.id} className="promo-row" href={href(promoPath(c.id, tier))} style={{ '--lang': c.color, '--promo': TIERS[tier].c[0] } as CSSProperties}>
+            <RankEmblem step={tier * 3} size={44} />
+            <span className="grow">
+              <b>
+                {c.name}晉級賽：升上「{TIERS[tier].name}」
+              </b>
+              <small>{p.wait > 0 ? `上次差一點，再拿 ${p.wait} XP 就能再挑戰` : `${n} 題，答對 ${promoNeed(n)} 題就晉級`}</small>
+            </span>
+            <span className={cx('promo-go', p.wait > 0 && 'wait')} aria-hidden>
+              {p.wait > 0 ? '›' : '⚔️ 挑戰'}
+            </span>
+          </a>
+        );
+      })}
+    </section>
+  );
+}
+
 /** 三種語言的段位與今天的進度，點一下到那個語言的學習路線 */
 function LangRows({ s }: { s: Save }) {
   const t = today();
@@ -176,7 +205,7 @@ function LangRows({ s }: { s: Save }) {
     <section className="card lang-rows">
       {META_LIST.map((c) => {
         const xp = s.xp[c.id];
-        const r = rankOf(xp);
+        const r = rankIn(s, c.id);
         const q = quickStats(s, c.id);
         const todayXp = s.days[t]?.xp[c.id] ?? 0;
         return (
@@ -194,6 +223,7 @@ function LangRows({ s }: { s: Save }) {
               <Bar v={r.progress} color={TIERS[r.tier].c[0]} />
             </span>
             <span className="lang-row-side">
+              {r.promo !== null && <span className="chip gold">⚔️ 晉級賽</span>}
               {todayXp > 0 && <span className="chip ok">今日 +{todayXp}</span>}
               {q.due > 0 ? <span className="chip warn">🧠 {q.due}</span> : q.learned === 0 && <span className="chip">還沒開始</span>}
             </span>
@@ -445,6 +475,8 @@ export function Home() {
       </section>
 
       <TodayCard s={s} />
+
+      <PromoCard s={s} />
 
       <IosTips />
 

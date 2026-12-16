@@ -279,7 +279,7 @@ function BankSection({ lang, stage, s, focus }: { lang: LangId; stage: StageOutl
   const bs = bankState(s, stage);
   const next = nextBankLesson(s, stage);
   return (
-    <section className="bank" id="bank">
+    <section className="word-bank" id="bank">
       <header className="bank-head card">
         <div className="grow">
           <h3>
@@ -557,7 +557,7 @@ export function LangPage({ lang, tab, stageId, focus, cert }: { lang: LangId; ta
           </h1>
           <small className="muted">{AREA_DESC[area]}</small>
         </div>
-        <RankLine xp={s.xp[lang]} size={40} compact />
+        <RankLine s={s} lang={lang} size={40} compact />
       </section>
 
       {/* 換到另一個要打開的單元時整個重來，展開的單元才會跟著換 */}

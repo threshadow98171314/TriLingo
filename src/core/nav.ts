@@ -14,7 +14,7 @@ export const SECTIONS: { id: Section; icon: string; label: string; desc: string 
 
 const ME = new Set(['me', 'profile', 'shop', 'settings', 'help', 'art']);
 const LEARN = new Set(['s', 'lesson', 'bank']);
-const PRACTICE = new Set(['arcade', 'mistakes', 'weak', 'mock', 'play', 'review']);
+const PRACTICE = new Set(['arcade', 'mistakes', 'weak', 'mock', 'play', 'review', 'promo']);
 const LOOKUP = new Set(['search', 'dex', 'concepts', 'concept', 'chart', 'songs', 'song', 'typing-guide']);
 
 /** 網址屬於哪個區域（找不到的頁面回傳 null） */
@@ -59,6 +59,7 @@ export function switchLangPath(parts: string[], to: LangId): string | null {
       return parts[3] === 'dictation' ? `${base}/play/dictation` : `${base}/arcade`;
     case 'arcade':
     case 'review':
+    case 'promo':
       return `${base}/arcade`;
     case 'mistakes':
     case 'weak':

@@ -12,6 +12,8 @@ export interface MascotContext {
   goal: number;
   /** 最接近升段的語言 */
   nearest: { lang: string; name: string; toNext: number } | null;
+  /** XP 夠了、晉級賽在等著打的語言 */
+  promo?: { lang: string; name: string } | null;
 }
 
 const FACTS = [
@@ -74,6 +76,7 @@ export function mascotLines(c: MascotContext): string[] {
   else if (!c.lit && c.streak > 0) lines.push(`今天還沒學習喔，${c.streak} 天的連勝在等你喵！`);
   else if (c.streak === 0) lines.push('今天學一堂課，明天就能開始累積連勝喵。');
   if (c.due > 0) lines.push(`有 ${c.due} 個字在等你複習。快忘記的時候複習，記得最牢喵。`);
+  if (c.promo) lines.push(`${c.promo.lang}的晉級賽在等你！通過就升上「${c.promo.name}」，喵師父幫你加油喵！`);
   if (c.nearest && c.nearest.toNext <= 300) lines.push(`${c.nearest.lang}再 ${c.nearest.toNext} XP 就升上「${c.nearest.name}」了，衝喵！`);
   if (c.todayXp >= c.goal) lines.push('今天的目標達成了！多學的每一點都是額外的修行喵。');
   const s = seasonal(c);

@@ -1,6 +1,8 @@
 // 段位系統：三種語言各自累積 XP、各自升段。
 // 鐵 → 銅 → 銀 → 金 → 白金 → 鑽石 → 大師 → 宗師 → 菁英 → 聖哲
 // 聖哲以外的每個段位再分 III → II → I 三階，讓升段的回饋更頻繁。
+// 升上新的段位（例如銅 → 銀）要先通過晉級賽：XP 夠了但還沒通過時，段位停在上一個段位的 I 階（見 promo.ts）。
+import type { LangId } from './types';
 
 export interface Tier {
   id: string;
@@ -63,11 +65,22 @@ export interface RankInfo {
   /** 本階進度 0..1 */
   progress: number;
   toNext: number;
+  /** XP 已經夠升上新段位、要先通過晉級賽：要晉級到的段位（TIERS 的 index）；沒有為 null */
+  promo: number | null;
 }
 
-export function rankOf(xp: number): RankInfo {
+/** 晉級到某個段位之後，最高可以到哪一階（那個段位的 I 階；聖哲只有一階） */
+export const capStep = (cap: number): number => (cap >= TOP_TIER ? MAX_STEP : Math.max(0, cap) * 3 + 2);
+
+/**
+ * xp 對應的段位。cap 是已經通過晉級賽的段位（預設不限制）：XP 夠升上更高的段位、
+ * 但還沒通過那一場晉級賽時，段位停在 cap 段位的 I 階，進度條是滿的，promo 是要晉級到的段位。
+ */
+export function rankOf(xp: number, cap: number = TOP_TIER): RankInfo {
   let step = 0;
   while (step < MAX_STEP && xp >= stepFloor(step + 1)) step++;
+  const blocked = step > capStep(cap);
+  if (blocked) step = capStep(cap);
   const tier = tierOfStep(step);
   const floor = stepFloor(step);
   const top = step >= MAX_STEP;
@@ -80,7 +93,11 @@ export function rankOf(xp: number): RankInfo {
     floor,
     next,
     nextName: top ? null : stepName(step + 1),
-    progress: next === null ? 1 : Math.max(0, Math.min(1, (xp - floor) / (next - floor))),
-    toNext: next === null ? 0 : next - xp,
+    progress: next === null || blocked ? 1 : Math.max(0, Math.min(1, (xp - floor) / (next - floor))),
+    toNext: next === null || blocked ? 0 : next - xp,
+    promo: blocked ? tier + 1 : null,
   };
 }
+
+/** 存檔裡某個語言目前的段位（算進晉級賽） */
+export const rankIn = (s: { xp: Record<LangId, number>; promo: Record<LangId, number> }, lang: LangId): RankInfo => rankOf(s.xp[lang], s.promo[lang]);

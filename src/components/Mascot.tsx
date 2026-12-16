@@ -7,7 +7,7 @@ import { nowMs, today } from '../core/date';
 import { tapCount, triggerEgg, whisper } from '../core/eggs';
 import { fx } from '../core/fx';
 import { quickStats } from '../core/progress';
-import { rankOf } from '../core/ranks';
+import { rankIn, TIERS } from '../core/ranks';
 import { sfx } from '../core/sfx';
 import { useSave } from '../core/store';
 import { cx, sum } from '../core/util';
@@ -18,9 +18,11 @@ export function Mascot() {
   const s = useSave();
   const t = today();
   const now = new Date(nowMs());
+  const ranks = META_LIST.map((c) => ({ lang: c.name, r: rankIn(s, c.id) }));
+  const waiting = ranks.find((x) => x.r.promo !== null);
   const nearest =
-    META_LIST.map((c) => ({ lang: c.name, r: rankOf(s.xp[c.id]) }))
-      .filter((x) => x.r.next !== null)
+    ranks
+      .filter((x) => x.r.next !== null && x.r.promo === null)
       .sort((a, b) => a.r.toNext - b.r.toNext)
       .map((x) => ({ lang: x.lang, name: x.r.nextName!, toNext: x.r.toNext }))[0] ?? null;
   const lines = mascotLines({
@@ -33,6 +35,7 @@ export function Mascot() {
     todayXp: s.days[t] ? sum(s.days[t].xp) : 0,
     goal: s.settings.dailyGoal,
     nearest,
+    promo: waiting ? { lang: waiting.lang, name: TIERS[waiting.r.promo!].name } : null,
   });
 
   const [line, setLine] = useState(lines[0]);

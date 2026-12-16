@@ -11,8 +11,10 @@ import {
   isVocab,
   listenEx,
   readingEx,
+  recall,
   recog,
   reshuffle,
+  sharesSense,
   type Ctx,
   type Exercise,
 } from '../src/engine/exercises';
@@ -369,6 +371,41 @@ describe('出題引擎', () => {
       const ex = recog(ji, pool, ctxOf('ja', seed));
       expect(ex.options.filter((o) => o.s === 'ji')).toHaveLength(1);
     }
+  });
+
+  it('意思重疊的字不會同時當選項（すみません「不好意思；對不起」／ごめんなさい「對不起」）', () => {
+    const pool = vocabOf('ja').filter((i) => i.id.startsWith('ja.n5.greet:'));
+    const gomen = pool.find((i) => i.w === 'ごめんなさい')!;
+    const sumi = pool.find((i) => i.w === 'すみません')!;
+    expect(gomen && sumi).toBeTruthy();
+    for (let seed = 1; seed <= 40; seed++) {
+      // 看「對不起」選日文
+      expect(recall(gomen, pool, ctxOf('ja', seed)).options.map((o) => o.s)).not.toContain('すみません');
+      // 看（聽）すみません選意思
+      expect(recog(sumi, pool, ctxOf('ja', seed)).options.map((o) => o.s)).not.toContain('對不起');
+      expect(listenEx(sumi, pool, ctxOf('ja', seed)).options.map((o) => o.s)).not.toContain('對不起');
+    }
+    expect(sharesSense('不好意思；對不起', '對不起')).toBe(true);
+    expect(sharesSense('你好；午安', '晚安（睡前）')).toBe(false);
+  });
+
+  it('選意思的題目：每個選項的意思都不一樣（全部課程）', () => {
+    let n = 0;
+    for (const lang of ['en', 'ja', 'ko'] as const) {
+      for (const st of COURSES[lang].stages) {
+        for (const u of st.units) {
+          const pool = u.items.filter(isVocab).filter((i) => i.kind !== 'char');
+          for (const item of pool) {
+            const ms = recog(item, pool, ctxOf(lang, 3)).options.map((o) => o.s);
+            for (let a = 0; a < ms.length; a++) {
+              for (let b = a + 1; b < ms.length; b++) expect(sharesSense(ms[a], ms[b]), `${item.id}：${ms[a]}／${ms[b]}`).toBe(false);
+            }
+            n++;
+          }
+        }
+      }
+    }
+    expect(n).toBeGreaterThan(5000);
   });
 
   it('重新洗牌後正確答案不變', () => {

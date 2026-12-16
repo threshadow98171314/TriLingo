@@ -953,11 +953,13 @@ rt {
   display: grid;
   gap: 5px;
 }
+/* 放不下時 XP 整個換到下一行，不會斷成「2,531／XP」 */
 .rank-name {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: 2px 8px;
 }
 .rank-name b {
   font-size: 1.15rem;
@@ -966,6 +968,7 @@ rt {
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--muted);
+  white-space: nowrap;
 }
 .rank-info small {
   color: var(--muted);
@@ -2207,6 +2210,16 @@ button.dex-tile:hover {
   padding: 10px 12px;
   border-radius: var(--radius-sm);
   background: var(--card-2);
+}
+/* 很窄的手機：結算卡片的內距收小，段位那一行（徽章＋名稱＋XP＋晉級賽）才放得下 */
+@media (max-width: 360px) {
+  .result-card {
+    padding: 22px 14px;
+  }
+  .result-rank {
+    gap: 10px;
+    padding: 10px;
+  }
 }
 .result-extras {
   display: flex;
@@ -4116,8 +4129,9 @@ button.dex-tile:hover {
   font-size: 0.88rem;
 }
 
-/* ───────── 單字庫 ───────── */
-.bank {
+/* ───────── 單字庫 ─────────
+   外框叫 word-bank：練習題的字卡區叫 .bank，同名的話這裡的 grid 會把字卡排成一直排 */
+.word-bank {
   display: grid;
   gap: 10px;
   margin-top: 6px;
@@ -7562,4 +7576,177 @@ p.small {
 .dict-credit a {
   color: inherit;
   text-decoration: underline;
+}
+
+/* ───────── 段位晉級賽 ───────── */
+/* 段位條、結算畫面：XP 夠升段、還沒通過晉級賽時，進度條換成晉級賽的入口（--promo 是要晉級到的段位的顏色） */
+.promo-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  max-width: 100%;
+  padding: 0.3em 0.85em;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--promo) 60%, transparent);
+  background: color-mix(in srgb, var(--promo) 18%, var(--card));
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.35;
+  animation: promo-pulse 2.4s infinite ease-in-out;
+}
+.promo-link:hover {
+  filter: brightness(1.1);
+}
+.promo-tail {
+  display: inline-block;
+  /* 真的要斷行時平均分成兩行，不會剩一個字掉到下一行 */
+  text-wrap: balance;
+}
+.promo-link.wait {
+  border-color: var(--line);
+  background: var(--card-2);
+  color: var(--muted);
+  animation: none;
+}
+@keyframes promo-pulse {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--promo) 22%, transparent);
+  }
+}
+
+/* 「今天」頁：還沒打的晉級賽，一語言一行 */
+.promo-card {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--line));
+}
+.promo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+}
+.promo-row:hover {
+  background: color-mix(in srgb, var(--promo) 12%, transparent);
+}
+.promo-row .grow {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.promo-row small {
+  color: var(--muted);
+}
+.promo-go {
+  flex: none;
+  padding: 0.4em 0.85em;
+  border-radius: 11px;
+  background: var(--lang);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--lang) 55%, #000);
+}
+.promo-go.wait {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+/* 晉級賽開放的彈窗 */
+.promo-stage {
+  margin: -4px 0;
+}
+.promo-swords {
+  position: absolute;
+  right: -6px;
+  bottom: 6px;
+  font-size: 2.2rem;
+  line-height: 1;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.4));
+}
+.promo-rule {
+  margin: 0;
+  line-height: 1.6;
+}
+.promo-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.promo-actions .btn {
+  min-width: 0;
+}
+/* 很窄的手機：兩個按鈕並排時字會擠成兩行，改成上下排 */
+@media (max-width: 360px) {
+  .promo-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 晉級賽的說明頁 */
+.promo-intro {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 24px 20px;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--promo) 20%, var(--card)), var(--card) 70%);
+}
+.promo-intro h1 {
+  font-size: 1.7rem;
+}
+.promo-intro .eyebrow {
+  margin: 0;
+}
+.promo-vs {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.promo-arrow {
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--muted);
+}
+.promo-names {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+.promo-names b {
+  font-size: 1.35rem;
+  color: var(--promo);
+}
+.promo-rules {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.promo-rules li {
+  display: flex;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--card-2);
+  line-height: 1.6;
+}
+.promo-wait {
+  margin: 0;
+  line-height: 1.7;
 }

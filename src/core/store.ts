@@ -8,6 +8,7 @@ import { DATE_EGGS, EGG_BY_ID, EGGS } from './eggData';
 import { setFxEnabled } from './fx';
 import { newProg, rolloverStreak, srsReview, srsTouch, touchStreak } from './logic';
 import { CHEST_COINS, questsFor } from './quests';
+import { PROMO_PASS } from './promo';
 import { rankOf } from './ranks';
 import { randInt } from './rng';
 import { STICKER_INFO, type Rarity } from '../art/stickerData';
@@ -240,6 +241,9 @@ export interface Reward {
   boosted: boolean;
   before: number;
   after: number;
+  /** 作答前、後已經晉級到的段位（通過晉級賽時兩個不一樣）：結算畫面用來算段位 */
+  cap0: number;
+  cap1: number;
   streak: number;
   streakExtended: boolean;
   coins: number;
@@ -270,7 +274,8 @@ export interface Outcome {
 
 const STREAK_MILESTONES = [3, 7, 14, 30, 50, 100, 200, 365];
 
-function grantXp(d: Save, lang: LangId, base: number): Reward {
+/** cap0：作答前已經晉級到的段位（通過晉級賽時是晉級前的段位，升段動畫才會從原本的段位開始） */
+function grantXp(d: Save, lang: LangId, base: number, cap0 = d.promo[lang]): Reward {
   const now = nowMs();
   const boosted = d.boostUntil > now && base > 0;
   const xp = boosted ? base * 2 : base;
@@ -315,17 +320,20 @@ function grantXp(d: Save, lang: LangId, base: number): Reward {
     else if (hour < 7) d.stats.early++;
   }
 
-  const r0 = rankOf(before);
-  const r1 = rankOf(d.xp[lang]);
+  const cap1 = d.promo[lang];
+  const r0 = rankOf(before, cap0);
+  const r1 = rankOf(d.xp[lang], cap1);
   const rankUp = r1.step > r0.step;
   if (rankUp) {
     const bonus = r1.tier > r0.tier ? 50 : 15;
     coins += bonus;
     pending.push({ type: 'rank', lang, from: r0.step, to: r1.step, coins: bonus });
   }
+  // XP 夠升上新段位了：開放晉級賽（已經開放、還沒打的不重複提醒）
+  if (r1.promo !== null && r1.promo !== r0.promo) pending.push({ type: 'promo', lang, tier: r1.promo });
 
   addCoins(d, coins);
-  return { lang, xp, boosted, before, after: d.xp[lang], streak: d.streak.count, streakExtended, coins, goalHit, rankUp };
+  return { lang, xp, boosted, before, after: d.xp[lang], cap0, cap1, streak: d.streak.count, streakExtended, coins, goalHit, rankUp };
 }
 
 const total = (parts: Part[]) => parts.reduce((a, [, x]) => a + x, 0);
@@ -459,6 +467,42 @@ export function finishLesson(a: { lang: LangId; unit: Unit; lesson: Lesson; stat
       addCoins(d, chest);
     }
     out = { reward, parts, stars, passed, first, chest, record: false, perfect, lucky, golden };
+  });
+  return out;
+}
+
+/**
+ * 晉級賽交卷：答對率達到 PROMO_PASS 就升上 tier 段位（升段動畫從原本的段位開始播）；
+ * 沒過就記下這次的 XP，再拿 PROMO_RETRY_XP 才能再挑戰。答錯的字在作答時已經排進複習。
+ */
+export function finishPromo(a: { lang: LangId; tier: number; stats: SessionStats }): Outcome {
+  let out!: Outcome;
+  mutate((d) => {
+    const { graded, correct } = a.stats;
+    const cap0 = d.promo[a.lang];
+    // 已經在別的分頁或裝置通過了：照一般練習算，不重複晉級
+    const live = a.tier === cap0 + 1;
+    const passed = graded > 0 && correct / graded >= PROMO_PASS;
+    const perfect = graded > 0 && correct === graded;
+    const parts: Part[] = passed
+      ? [
+          ['通過晉級賽', 30],
+          ['答對題數', correct],
+        ]
+      : [['參加獎', Math.max(2, Math.floor(correct / 2))]];
+    if (passed && perfect) parts.push(['全對獎勵', 10]);
+    if (passed && live) {
+      d.promo[a.lang] = a.tier;
+      delete d.promoFail[a.lang];
+      d.stats.promos++;
+      if (perfect) d.stats.promoPerfect++;
+    }
+    const log = dayLog(d);
+    log.combo = Math.max(log.combo, a.stats.maxCombo);
+    d.stats.maxCombo = Math.max(d.stats.maxCombo, a.stats.maxCombo);
+    const reward = grantXp(d, a.lang, total(parts), cap0);
+    if (!passed && live) d.promoFail[a.lang] = { tier: a.tier, xp: d.xp[a.lang] };
+    out = { reward, parts, stars: 0, passed, first: passed && live, chest: 0, record: false, perfect, lucky: false, golden: false };
   });
   return out;
 }

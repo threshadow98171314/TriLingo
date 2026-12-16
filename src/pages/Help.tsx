@@ -1,6 +1,7 @@
 // 使用說明：所有功能的簡單說明，用可以展開的問答呈現。
 import type { ReactNode } from 'react';
 import { markGuide, resetGuides, useSave } from '../core/store';
+import { PROMO_RETRY_XP, promoSize } from '../core/promo';
 import { TIERS } from '../core/ranks';
 import { href, nav } from '../router';
 
@@ -139,6 +140,16 @@ export function HelpPage() {
           <p>
             每種語言各自累積 XP、各自升段：
             {TIERS.map((t) => t.name).join(' → ')}。聖哲以外的每個段位再分 III → II → I 三階。
+          </p>
+        </Q>
+        <Q q="晉級賽是什麼？">
+          <p>
+            同一個段位裡的 III → II → I 累積 XP 就會升階；要升上新的段位（例如銅 → 銀）時，XP 夠了還要通過一場晉級賽。還沒通過之前段位停在 I 階、進度條是滿的，XP
+            照樣累積。晉級賽開放時會跳出提示，「今天」頁、語言頁上方的段位條也會出現「⚔️ 晉級賽」，點一下就能挑戰。
+          </p>
+          <p>
+            題目從你學過的字詞和句子出，學過的單元輪流抽，段位越高題目越多（銅 {promoSize(1)} 題，鑽石以上 {promoSize(5)} 題）；答對 80% 就晉級，答錯不會重考。沒過也不會掉段，答錯的字會排進複習，再拿{' '}
+            {PROMO_RETRY_XP} XP（上一堂課或做一次複習）就能再挑戰。改版前已經升上的段位不用補打晉級賽。
           </p>
         </Q>
         <Q q="結業證書">

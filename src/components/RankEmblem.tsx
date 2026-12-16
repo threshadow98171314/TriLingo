@@ -3,8 +3,12 @@ import { useId, type CSSProperties, type MouseEvent } from 'react';
 import { tapCount, triggerEgg } from '../core/eggs';
 import { fx } from '../core/fx';
 import { sfx } from '../core/sfx';
-import { rankOf, stepName, tierOfStep, TIERS, TOP_TIER } from '../core/ranks';
+import { promoState } from '../core/promo';
+import { rankIn, stepName, tierOfStep, TIERS, TOP_TIER } from '../core/ranks';
+import type { Save } from '../core/save';
+import type { LangId } from '../core/types';
 import { cx } from '../core/util';
+import { href, promoPath } from '../router';
 import { Bar } from './ui';
 
 const SHIELD = 'M50 20 L76 29 V55 C76 72 64 84 50 91 C36 84 24 72 24 55 V29 Z';
@@ -130,10 +134,38 @@ export function RankEmblem({ step, size = 64, className, pokeable }: { step: num
   );
 }
 
-/** 徽章＋段位名稱＋本階進度條 */
-export function RankLine({ xp, size = 56, compact }: { xp: number; size?: number; compact?: boolean }) {
-  const r = rankOf(xp);
+/** 晉級賽的入口：XP 夠升上新段位、還沒通過晉級賽時，取代進度條（上次沒過、還要再拿一點 XP 時只是提示，不是連結） */
+export function PromoLink({ lang, tier, wait, compact }: { lang: LangId; tier: number; wait: number; compact?: boolean }) {
+  const name = TIERS[tier].name;
+  const style = { '--promo': TIERS[tier].c[0] } as CSSProperties;
+  // 後半句整段換行（窄螢幕不會斷在「就／能再挑戰」中間）
+  const [head, tail] = wait > 0 ? ['晉級賽：', `再拿 ${wait} XP 就能再挑戰`] : [compact ? '晉級賽：' : '挑戰晉級賽，', `升上「${name}」`];
+  const body = (
+    <>
+      <span aria-hidden>⚔️</span>
+      <span>
+        {head}
+        <span className="promo-tail">{tail}</span>
+      </span>
+    </>
+  );
+  return wait > 0 ? (
+    <span className="promo-link wait" style={style}>
+      {body}
+    </span>
+  ) : (
+    <a className="promo-link" href={href(promoPath(lang, tier))} style={style}>
+      {body}
+    </a>
+  );
+}
+
+/** 徽章＋段位名稱＋本階進度條（XP 夠升段、還沒通過晉級賽時換成晉級賽的入口） */
+export function RankLine({ s, lang, size = 56, compact }: { s: Save; lang: LangId; size?: number; compact?: boolean }) {
+  const r = rankIn(s, lang);
+  const xp = s.xp[lang];
   const color = TIERS[r.tier].c[0];
+  const promo = r.promo !== null ? promoState(s, lang) : null;
   return (
     <div className={cx('rank-line', compact && 'compact')} style={{ '--rank': color } as CSSProperties}>
       <RankEmblem step={r.step} size={size} pokeable />
@@ -142,8 +174,14 @@ export function RankLine({ xp, size = 56, compact }: { xp: number; size?: number
           <b>{r.name}</b>
           <span>{xp.toLocaleString()} XP</span>
         </div>
-        <Bar v={r.progress} color={color} />
-        {!compact && <small>{r.next !== null ? `再 ${r.toNext.toLocaleString()} XP 升上「${r.nextName}」` : '已達最高段位'}</small>}
+        {promo?.tier != null ? (
+          <PromoLink lang={lang} tier={promo.tier} wait={promo.wait} compact={compact} />
+        ) : (
+          <>
+            <Bar v={r.progress} color={color} />
+            {!compact && <small>{r.next !== null ? `再 ${r.toNext.toLocaleString()} XP 升上「${r.nextName}」` : '已達最高段位'}</small>}
+          </>
+        )}
       </div>
     </div>
   );

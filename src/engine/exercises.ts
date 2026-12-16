@@ -191,9 +191,22 @@ const reveal = (i: Item, lang: LangId, explain?: string): Reveal => ({ item: i, 
 
 // ───────── 選擇題 ─────────
 
+/** 「不好意思；對不起」這種用「；」分開的幾個意思 */
+const senses = (s: string): string[] =>
+  s
+    .split(/[；;]/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+/** 兩段文字有沒有共同的意思（完全相同也算） */
+export const sharesSense = (a: string, b: string): boolean => {
+  const sa = senses(a);
+  return a === b || senses(b).some((x) => sa.includes(x));
+};
+
 /**
- * 挑干擾選項。label 是選項上顯示的文字（不可重複）；
+ * 挑干擾選項。label 是選項上顯示的文字；
  * key 是「題目那一面」的值：和正解 key 相同的項目會讓題目有兩個正確答案，必須排除。
+ * 只要有一個意思相同就算相同：すみません「不好意思；對不起」和ごめんなさい「對不起」不會同時出現在「對不起」的選項裡。
  */
 function others(
   pool: VocabItem[],
@@ -203,7 +216,7 @@ function others(
   label: (i: VocabItem) => string,
   key: (i: VocabItem) => string,
 ): VocabItem[] {
-  const used = new Set([label(ans)]);
+  const used = [label(ans)];
   const k = key(ans);
   const cands = shuffle(
     pool.filter((c) => c.id !== ans.id),
@@ -214,8 +227,8 @@ function others(
   const out: VocabItem[] = [];
   for (const c of cands) {
     const l = label(c);
-    if (used.has(l) || key(c) === k) continue;
-    used.add(l);
+    if (used.some((u) => sharesSense(u, l)) || sharesSense(key(c), k)) continue;
+    used.push(l);
     out.push(c);
     if (out.length >= n) break;
   }
