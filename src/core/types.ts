@@ -37,6 +37,16 @@ export interface VocabItem {
   more?: Example[];
   /** 短句的分詞結果，用於句子重組題 */
   tokens?: string[];
+  /** 意思相同的其他說法：看中文打字時打這些也算對（npm run outline 從整個課程找出來，下載題目時接上） */
+  syn?: Syn[];
+}
+
+/** 意思相同的其他說法 */
+export interface Syn {
+  /** 打字題的答案寫法（日文含振假名標註，韓文是原文） */
+  w: string;
+  /** 它的中文意思 */
+  m: string;
 }
 
 export interface SentenceItem {

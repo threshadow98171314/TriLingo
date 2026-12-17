@@ -1,12 +1,13 @@
 // 由全部題目產生 src/content/gen/ 裡的檔案：
 // - outline-*.json：大綱（每關有哪些單元、幾課、幾個字，以及觀念文章的標題），隨主程式載入
 // - more/<關卡>.<第幾包>.json：補充例句表（*-more.ts）依「包」拆開，載入那一包題目時才下載
+// - syn/<關卡>.<第幾包>.json：打字題也算對的「意思相同的其他說法」（從整個課程找），一樣依「包」拆開
 // - wordle-*.json：猜詞的每日候選字
 // - search-*.json：查詢的搜尋索引（原文、讀音、意思、在第幾課），打開搜尋才下載
 // 只給工具（scripts/outline.mjs）和測試用，App 不會引用。
 import type { SearchEntry } from '../core/search';
 import { LANGS, type LangId } from '../core/types';
-import { isVocab } from '../engine/exercises';
+import { isVocab, synonymFinder } from '../engine/exercises';
 import { wordlePool } from '../engine/wordle';
 import { COURSES, PART_UNITS } from './all';
 import { moreTable } from './dsl';
@@ -43,6 +44,29 @@ export function moreByPart(lang: LangId): Record<string, Record<string, string[]
           const key = lang === 'ja' ? (it.furi ?? it.w) : it.w;
           const ex = table.get(key);
           if (ex) hit[key] = ex;
+        }
+      if (Object.keys(hit).length) out[`${st.id}.${part}`] = hit;
+    });
+  }
+  return out;
+}
+
+/**
+ * 打字題的「意思相同的其他說法」依「包」拆開：每一包放那一包的單字、短句在整個課程裡找得到的其他說法。
+ * 回傳「關卡 id.第幾包」→（項目 id → [寫法, 意思][]）。
+ */
+export function synByPart(lang: LangId): Record<string, Record<string, [string, string][]>> {
+  if (lang !== 'ja' && lang !== 'ko') return {};
+  const find = synonymFinder(COURSES[lang].stages.flatMap((st) => st.units.flatMap((u) => u.items)).filter(isVocab), lang);
+  const out: Record<string, Record<string, [string, string][]>> = {};
+  for (const st of COURSES[lang].stages) {
+    (PART_UNITS[st.id] ?? []).forEach((units, part) => {
+      const hit: Record<string, [string, string][]> = {};
+      for (const u of units)
+        for (const it of u.items) {
+          if (!isVocab(it) || hit[it.id]) continue;
+          const syn = find(it);
+          if (syn.length) hit[it.id] = syn.map((x) => [x.w, x.m]);
         }
       if (Object.keys(hit).length) out[`${st.id}.${part}`] = hit;
     });
@@ -87,6 +111,13 @@ export function outlineFiles(): Record<string, string> {
     );
     for (const [key, table] of Object.entries(moreByPart(lang))) {
       files[`more/${key}.json`] = jsonLines(
+        Object.entries(table).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`),
+        '{',
+        '}',
+      );
+    }
+    for (const [key, table] of Object.entries(synByPart(lang))) {
+      files[`syn/${key}.json`] = jsonLines(
         Object.entries(table).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`),
         '{',
         '}',

@@ -183,6 +183,19 @@ export function attachMore(units: Iterable<Unit[]>, table: Map<string, string[]>
       }
 }
 
+/**
+ * 把打字題的「意思相同的其他說法」接到字上（表：項目 id → [寫法, 意思][]，由 npm run outline 產生）。
+ * 只加說法、不動單字本身，所以 id 與學習進度不受影響。
+ */
+export function attachSyn(units: Unit[], table: Record<string, [string, string][]>): void {
+  for (const u of units)
+    for (const it of u.items) {
+      if (it.kind !== 'word' && it.kind !== 'phrase') continue;
+      const rows = table[it.id];
+      if (rows) it.syn = rows.map(([w, m]) => ({ w, m }));
+    }
+}
+
 /** 字母。spec 寫成「字 拼音|其他可接受輸入」，例如 'し shi|si' */
 export function ch(spec: string, o: { note?: string; say?: string; sound?: string } = {}): VocabItem {
   const [w, rest] = spec.split(' ');

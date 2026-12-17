@@ -11,7 +11,7 @@ import type { LangId } from '../core/types';
 import { cx } from '../core/util';
 import { isVocab, reshuffle, unlisten, type Exercise, type Reveal } from '../engine/exercises';
 import { furiPlain } from '../engine/furigana';
-import { inexactNote } from '../engine/typing';
+import { altNote, inexactNote, sameWord } from '../engine/typing';
 import { nav } from '../router';
 import { ChoiceView, KeyGuideView, MatchView, NoteView, TeachView, TilesView, TypeView, TypeWordView, type TypedResult } from './ExerciseViews';
 import { Runner } from './Runner';
@@ -35,7 +35,7 @@ interface Feedback {
   typed?: string;
   /** 補充說明（例如寫法提醒） */
   note?: string;
-  /** 打字題答錯：可以自己改判為答對（例如打了漢字寫法，題庫用的是假名） */
+  /** 打字題答錯：可以自己改判為答對（例如打了漢字寫法，題庫用的是假名；或打了課程裡沒有的其他說法） */
   canOverride?: boolean;
   /** 答錯時排進佇列的重考題 key（改判時要撤回） */
   retryKey?: number;
@@ -145,12 +145,15 @@ export function Session({
   /**
    * 打字題（打字畫面已經批改過，也處理了第二次機會）。
    * 日文假名、漢字、混打都算對；只差平假名／片假名（韓文只差空格）時算對但提醒寫法。
+   * 看中文打時，意思相同的其他說法也算對：這一題的字其實沒打出來，所以會早一點排進複習（同一個字換個寫法不算）。
    */
   const answerTyped = (r: TypedResult) => {
     if (ex.t !== 'typeword') return;
     const plain = ex.lang === 'ja' ? furiPlain(ex.answer) : ex.answer;
+    const otherWord = !!r.alt && !sameWord(ex.lang, r.alt.w, ex.answer);
     let note: string | undefined;
-    if (r.correct && !r.exact) note = inexactNote(ex.lang, plain);
+    if (r.alt) note = altNote(ex.lang, r.typed, r.alt, ex.answer);
+    else if (r.correct && !r.exact) note = inexactNote(ex.lang, plain);
     else if (r.correct && r.helped) note = '看了提示才打對：這個字會早一點排進複習。';
     answer(
       r.correct,
@@ -158,11 +161,11 @@ export function Session({
       {
         typed: r.typed,
         note,
-        // 日文可能打了題庫沒列的漢字寫法：讓使用者自己改判
-        canOverride: !r.correct && ex.lang === 'ja' && !!r.typed,
+        // 日文可能打了題庫沒列的漢字寫法、看中文打時可能打了課程裡沒有的其他說法：讓使用者自己改判
+        canOverride: !r.correct && !!r.typed && (ex.lang === 'ja' || ex.mode === 'm2w'),
         guide: !r.correct || r.helped ? { lang: ex.lang, answer: ex.answer } : undefined,
       },
-      r.helped,
+      r.helped || otherWord,
     );
   };
 

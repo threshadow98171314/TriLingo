@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { shuffle } from '../core/rng';
 import { sfx } from '../core/sfx';
 import { speak } from '../core/tts';
-import type { LangId } from '../core/types';
+import type { LangId, Syn } from '../core/types';
 import { cx } from '../core/util';
 import type { ChoiceEx, MatchEx, NoteEx, TeachEx, TilesEx, TypeEx, TypeWordEx } from '../engine/exercises';
 import { isVocab, optLetter, sayOf } from '../engine/exercises';
@@ -274,6 +274,8 @@ export interface TypedResult {
   helped: boolean;
   /** 寫法完全一致（日文：平假名／片假名也一樣；韓文：空格也一樣） */
   exact: boolean;
+  /** 打的是意思相同的其他說法（也算對） */
+  alt?: Syn;
 }
 
 const TYPE_PLACEHOLDER = { ja: '用日文輸入法作答（假名、漢字都可以）', ko: '用韓文鍵盤作答' };
@@ -322,6 +324,12 @@ export function TypeWordView({
     const r = checkTyped(ex.lang, v, ex.answer);
     if (r.ok) {
       onSubmit({ correct: true, typed: v.trim(), helped: hint || !!miss, exact: r.exact });
+      return;
+    }
+    // 看中文打：意思相同的其他說法也算對（聽打要打出聽到的那個字）
+    const alt = ex.mode === 'm2w' ? ex.also?.find((a) => checkTyped(ex.lang, v, a.w).ok) : undefined;
+    if (alt) {
+      onSubmit({ correct: true, typed: v.trim(), helped: hint || !!miss, exact: true, alt });
       return;
     }
     if (!miss) {

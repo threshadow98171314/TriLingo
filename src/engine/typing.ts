@@ -1,7 +1,7 @@
 // 打字題的批改、提示與「打法教學」。
 // 日文用日文輸入法（打羅馬拼音轉成假名），韓文用韓文鍵盤（兩組式 두벌식）。
 
-import { toHiragana } from './furigana';
+import { furiPlain, toHiragana } from './furigana';
 import { checkJa, kanaHint, normJa, readingOf, type JaCheck } from './jaInput';
 
 export type TypingLang = 'ja' | 'ko';
@@ -29,6 +29,21 @@ export function checkTyped(lang: TypingLang, input: string, answer: string): JaC
 /** 答對但寫法不完全一樣時的提醒 */
 export function inexactNote(lang: TypingLang, plain: string): string {
   return lang === 'ja' ? `標準寫法是「${plain}」，注意平假名和片假名。` : `標準寫法是「${plain}」，注意空格（띄어쓰기）。`;
+}
+
+/** 打的是同一個字的另一種寫法（日文：讀音一樣，例如 ねこ／猫、まっすぐ／真っ直ぐ） */
+export function sameWord(lang: TypingLang, a: string, b: string): boolean {
+  return lang === 'ja' && toHiragana(readingOf(a)) === toHiragana(readingOf(b));
+}
+
+/**
+ * 打了意思相同的其他說法、算對時的說明。
+ * typed 是使用者打的字，alt 是它在課程裡的寫法和意思，answer 是這一題的答案（日文含振假名標註）。
+ */
+export function altNote(lang: TypingLang, typed: string, alt: { w: string; m: string }, answer: string): string {
+  const plain = lang === 'ja' ? furiPlain(answer) : answer;
+  if (sameWord(lang, alt.w, answer)) return `「${typed}」也對，和「${plain}」是同一個字，只是寫法不同。`;
+  return `「${typed}」（${alt.m}）也是這個意思，算你答對！這題要練的是「${plain}」，它會早一點排進複習。`;
 }
 
 /** 第一段提示：第一個字＋長度，例如「が・・・」「감・・・・」 */

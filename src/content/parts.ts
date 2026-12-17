@@ -8,7 +8,7 @@
 // - 改完跑 `npm run outline` 更新大綱（npm test／npm run build 會自動跑；開發伺服器開著時會自動更新）。
 import type { SearchEntry } from '../core/search';
 import type { Concept, LangId, MockExam, Unit } from '../core/types';
-import { attachMore } from './dsl';
+import { attachMore, attachSyn } from './dsl';
 
 export type PartLoader = () => Promise<Unit[]>;
 
@@ -97,25 +97,29 @@ const RAW: Record<string, PartLoader[]> = {
   'ko.drama': [join(pick(() => import('./ko-tracks'), 'KO_DRAMA_UNITS'), pick(() => import('./ko-drama'), 'KO_DRAMA_MORE'))],
 };
 
-// 學習路線單字的補充例句（答對時隨機挑一句顯示）：npm run outline 把 *-more.ts 的表依「包」拆好放在 gen/more/，
-// 下載一包題目時順便下載那一包用得到的表、接到同一個字後面（同一個單元只接一次）
+// npm run outline 依「包」拆好、下載一包題目時順便下載的表，接到那一包的字上（同一個單元只接一次）：
+// - gen/more/：學習路線單字的補充例句（答對時隨機挑一句顯示），來自 *-more.ts
+// - gen/syn/：打字題也算對的「意思相同的其他說法」，從整個課程找出來
 const MORE = import.meta.glob<Record<string, string[]>>('./gen/more/*.json', { import: 'default' });
+const SYN = import.meta.glob<Record<string, [string, string][]>>('./gen/syn/*.json', { import: 'default' });
 const attached = new WeakSet<Unit>();
 
-function withMore(stageId: string, part: number, load: PartLoader): PartLoader {
-  const table = MORE[`./gen/more/${stageId}.${part}.json`];
-  if (!table) return load;
+function withExtras(stageId: string, part: number, load: PartLoader): PartLoader {
+  const more = MORE[`./gen/more/${stageId}.${part}.json`];
+  const syn = SYN[`./gen/syn/${stageId}.${part}.json`];
+  if (!more && !syn) return load;
   return () =>
-    Promise.all([load(), table()]).then(([units, more]) => {
+    Promise.all([load(), more?.(), syn?.()]).then(([units, moreTable, synTable]) => {
       const fresh = units.filter((u) => !attached.has(u));
       for (const u of fresh) attached.add(u);
-      attachMore([fresh], new Map(Object.entries(more)), stageId.startsWith('ja.'));
+      if (moreTable) attachMore([fresh], new Map(Object.entries(moreTable)), stageId.startsWith('ja.'));
+      if (synTable) attachSyn(fresh, synTable);
       return units;
     });
 }
 
 /** 各關卡的題目（關卡名稱、說明、預定大綱在 meta.ts）。沒列在這裡的關卡就是「準備中」 */
-export const PARTS: Record<string, PartLoader[]> = Object.fromEntries(Object.entries(RAW).map(([id, list]) => [id, list.map((load, part) => withMore(id, part, load))]));
+export const PARTS: Record<string, PartLoader[]> = Object.fromEntries(Object.entries(RAW).map(([id, list]) => [id, list.map((load, part) => withExtras(id, part, load))]));
 
 /** 實戰模擬考 */
 export const MOCKS: Record<LangId, () => Promise<MockExam[]>> = {

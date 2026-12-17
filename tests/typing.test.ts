@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ko } from '../src/content/dsl';
 import type { VocabItem } from '../src/core/types';
-import { produce, typeWordEx, type Ctx } from '../src/engine/exercises';
-import { checkKo, checkTyped, decompose, diagnose, firstHint, keyGuide } from '../src/engine/typing';
+import { coversSenses, produce, synonymFinder, typedAnswer, typeWordEx, type Ctx } from '../src/engine/exercises';
+import { altNote, checkKo, checkTyped, decompose, diagnose, firstHint, keyGuide, sameWord } from '../src/engine/typing';
 
 describe('韓文打字的批改', () => {
   it('空格、標點不影響對錯，但空格不同不算完全吻合', () => {
@@ -100,5 +100,55 @@ describe('韓文打字題', () => {
   it('開啟打字題時韓文產出題會出打字題，關掉就不會', () => {
     expect(produce(words[1], words, ctx()).t).toBe('typeword');
     expect(produce(words[1], words, ctx({ typing: false })).t).not.toBe('typeword');
+  });
+});
+
+describe('打字題：意思相同的其他說法也算對', () => {
+  const word = (id: string, w: string, m: string, furi?: string): VocabItem => ({ id, kind: 'word', w, m, furi });
+  const gomen = word('t:1', 'ごめんなさい', '對不起');
+  const sumi = word('t:2', 'すみません', '不好意思；對不起');
+  const nekoKana = word('t:3', 'ねこ', '貓');
+  const nekoKanji = word('t:4', '猫', '貓', '猫[ねこ]');
+  const yama = word('t:5', '山', '山', '山[やま]');
+  const yamaKana = word('t:6', 'やま', '山');
+  const ja = synonymFinder([gomen, sumi, nekoKana, nekoKanji, yama, yamaKana], 'ja');
+
+  it('要涵蓋題目的每一個意思：「對不起」可以打すみません，「不好意思；對不起」不能打ごめんなさい', () => {
+    expect(ja(gomen)).toEqual([{ w: 'すみません', m: '不好意思；對不起' }]);
+    expect(ja(sumi)).toEqual([]);
+    expect(coversSenses('對不起', '不好意思；對不起')).toBe(true);
+    expect(coversSenses('不好意思；對不起', '對不起')).toBe(false);
+  });
+
+  it('同一個字的其他寫法：ねこ 可以打「猫」；本來就算對的寫法不列（山[やま] 打やま）', () => {
+    expect(ja(nekoKana)).toEqual([{ w: '猫[ねこ]', m: '貓' }]);
+    expect(ja(yama)).toEqual([]);
+    expect(checkTyped('ja', '猫', ja(nekoKana)[0].w).ok).toBe(true);
+  });
+
+  it('韓文：多義的中文不會亂接受（외우다「背；記」不能打등「背」），只差空格的不列', () => {
+    const deung = word('k:1', '등', '背');
+    const oeuda = word('k:2', '외우다', '背；記');
+    const exam1 = word('k:3', '건강 검진', '健康檢查');
+    const exam2 = word('k:4', '건강검진', '健康檢查');
+    const ko = synonymFinder([deung, oeuda, exam1, exam2], 'ko');
+    expect(ko(oeuda)).toEqual([]);
+    expect(ko(deung)).toEqual([{ w: '외우다', m: '背；記' }]);
+    expect(ko(exam1)).toEqual([]);
+    expect(typedAnswer(word('k:5', 'KTX', '高鐵'), 'ko')).toBeNull();
+  });
+
+  it('打字題帶著其他說法；回饋說明這題要練的字', () => {
+    const ctx: Ctx = { lang: 'ja', rng: () => 0, canListen: true, typing: true };
+    const e = typeWordEx({ ...gomen, syn: ja(gomen) }, [gomen, sumi], ctx)!;
+    expect(e.also).toEqual([{ w: 'すみません', m: '不好意思；對不起' }]);
+    expect(typeWordEx(sumi, [gomen, sumi], ctx)!.also).toBeUndefined();
+    const note = altNote('ja', 'すみません', e.also![0], e.answer);
+    expect(note).toContain('すみません');
+    expect(note).toContain('不好意思；對不起');
+    expect(note).toContain('ごめんなさい');
+    expect(sameWord('ja', '猫[ねこ]', 'ねこ')).toBe(true);
+    expect(sameWord('ja', 'すみません', 'ごめんなさい')).toBe(false);
+    expect(altNote('ja', '猫', { w: '猫[ねこ]', m: '貓' }, 'ねこ')).toContain('同一個字');
   });
 });

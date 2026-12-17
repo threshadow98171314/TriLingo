@@ -8,6 +8,7 @@ import {
   buildListening,
   buildReview,
   cellsOf,
+  coversSenses,
   isVocab,
   listenEx,
   readingEx,
@@ -15,12 +16,16 @@ import {
   recog,
   reshuffle,
   sharesSense,
+  typedAnswer,
+  typeWordEx,
   type Ctx,
   type Exercise,
 } from '../src/engine/exercises';
 import { confusableReadings, furiKana, furiPlain, furiSegs, hasKanji, toKatakana } from '../src/engine/furigana';
 import { basicTable } from '../src/engine/hangul';
+import { readingOf } from '../src/engine/jaInput';
 import { kanaToRomaji } from '../src/engine/romaji';
+import { checkTyped } from '../src/engine/typing';
 
 const ctxOf = (lang: LangId, seed = 1, canListen = true): Ctx => ({ lang, rng: mulberry32(seed), canListen });
 const vocabOf = (lang: LangId): VocabItem[] =>
@@ -387,6 +392,32 @@ describe('出題引擎', () => {
     }
     expect(sharesSense('不好意思；對不起', '對不起')).toBe(true);
     expect(sharesSense('你好；午安', '晚安（睡前）')).toBe(false);
+  });
+
+  it('打字題的其他說法：下載題目時接上，ごめんなさい「對不起」可以打すみません', () => {
+    const greet = vocabOf('ja').filter((i) => i.id.startsWith('ja.n5.greet:'));
+    const gomen = greet.find((i) => i.w === 'ごめんなさい')!;
+    const sumi = greet.find((i) => i.w === 'すみません')!;
+    expect(gomen.syn?.map((x) => x.w)).toContain('すみません');
+    expect(sumi.syn?.map((x) => x.w) ?? []).not.toContain('ごめんなさい');
+    const e = typeWordEx(gomen, greet, { ...ctxOf('ja', 1), typing: true })!;
+    expect(e.also?.some((x) => checkTyped('ja', 'すみません', x.w).ok)).toBe(true);
+  });
+
+  it('打字題的其他說法：每一個都涵蓋題目的所有意思、打得出來、和答案不同（全部課程）', () => {
+    let n = 0;
+    for (const lang of ['ja', 'ko'] as const) {
+      for (const item of vocabOf(lang)) {
+        for (const s of item.syn ?? []) {
+          expect(coversSenses(item.m, s.m), `${item.id}：${item.m}／${s.w}「${s.m}」`).toBe(true);
+          expect(s.w).not.toBe(typedAnswer(item, lang));
+          expect(lang === 'ja' ? !!readingOf(s.w) : /^[가-힣\s?!.,]+$/.test(s.w), `${item.id}：${s.w}`).toBe(true);
+          n++;
+        }
+      }
+    }
+    // 日文、韓文各有一千多組、兩百多組（數字只是確認表有接上）
+    expect(n).toBeGreaterThan(1000);
   });
 
   it('選意思的題目：每個選項的意思都不一樣（全部課程）', () => {

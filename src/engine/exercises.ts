@@ -1,13 +1,14 @@
 // 出題引擎：把課程資料（單字、句子、克漏字…）轉成一題一題的練習。
 // 這裡只產生資料，不碰畫面與存檔，所以可以直接做單元測試。
 
-import type { ClozeItem, GrammarNote, Item, LangId, Lesson, QaItem, SentenceItem, Unit, VocabItem } from '../core/types';
+import type { ClozeItem, GrammarNote, Item, LangId, Lesson, QaItem, SentenceItem, Syn, Unit, VocabItem } from '../core/types';
 import { sample, shuffle, type Rng } from '../core/rng';
 import { chunkEven } from '../core/util';
 import { confusableReadings, furiPlain, hasKanji, isKanaStr } from './furigana';
 import { isHangulStr } from './hangul';
 import { PICTURE_IDS, pictureName, pictureOf } from './pictures';
 import { readingOf } from './jaInput';
+import { checkTyped } from './typing';
 
 export interface Txt {
   s: string;
@@ -80,6 +81,8 @@ export interface TypeWordEx {
   audio?: Speak;
   /** 答案：日文含「漢字[よみ]」標註，韓文是原文 */
   answer: string;
+  /** 看中文打的時候，打這些意思相同的其他說法也算對（聽打不算：要打出聽到的字） */
+  also?: Syn[];
   /** 現在不方便打字時，改出這題選擇題 */
   fallback: ChoiceEx;
   reveal: Reveal;
@@ -201,6 +204,12 @@ const senses = (s: string): string[] =>
 export const sharesSense = (a: string, b: string): boolean => {
   const sa = senses(a);
   return a === b || senses(b).some((x) => sa.includes(x));
+};
+/** other 有沒有 prompt 的每一個意思（other 可以再多其他意思） */
+export const coversSenses = (prompt: string, other: string): boolean => {
+  const so = senses(other);
+  const need = senses(prompt);
+  return need.length > 0 && need.every((x) => so.includes(x));
 };
 
 /**
@@ -561,18 +570,58 @@ export function typeEx(i: VocabItem, ctx: Ctx): TypeEx | null {
 /** 韓文打字題的答案只能有韓文字（可以有空格和句尾標點） */
 const KO_TYPABLE = /^[가-힣\s?!.,]+$/;
 
+/** 打字題的答案：日文含「漢字[よみ]」標註，韓文是原文；出不了打字題的（字母、英文、韓文夾著其他符號）回傳 null */
+export function typedAnswer(i: VocabItem, lang: LangId): string | null {
+  if (i.kind === 'char') return null;
+  if (lang === 'ja') {
+    const a = i.furi ?? i.w;
+    return readingOf(a) ? a : null;
+  }
+  if (lang === 'ko') return KO_TYPABLE.test(i.w) && /[가-힣]/.test(i.w) ? i.w : null;
+  return null;
+}
+
+/**
+ * 看中文打字時也算對的其他說法：同一個語言裡，意思涵蓋題目每一個意思的其他字。
+ * ごめんなさい「對不起」可以打すみません「不好意思；對不起」；反過來不行，ごめんなさい沒有「不好意思」的意思。
+ * 本來就算對的寫法不列（山[やま] 打「やま」、韓文只差空格）。
+ * items 是整個課程的單字、短句（npm run outline 用它產生各包的表，見 content/outline-build.ts）。
+ */
+export function synonymFinder(items: VocabItem[], lang: 'ja' | 'ko'): (i: VocabItem) => Syn[] {
+  const bySense = new Map<string, Syn[]>();
+  for (const it of items) {
+    const w = typedAnswer(it, lang);
+    if (!w) continue;
+    for (const s of senses(it.m)) {
+      const list = bySense.get(s);
+      if (list) list.push({ w, m: it.m });
+      else bySense.set(s, [{ w, m: it.m }]);
+    }
+  }
+  const surface = (w: string) => (lang === 'ja' ? furiPlain(w) : w);
+  return (i) => {
+    const w = typedAnswer(i, lang);
+    const first = senses(i.m)[0];
+    if (!w || !first) return [];
+    const out: Syn[] = [];
+    const seen = new Set([w]);
+    // 要有題目的每一個意思，當然也要有第一個
+    for (const c of bySense.get(first) ?? []) {
+      // 同一個字在不同單元的意思可能不一樣：符合的那一個才算
+      if (seen.has(c.w) || !coversSenses(i.m, c.m) || checkTyped(lang, surface(c.w), w).ok) continue;
+      seen.add(c.w);
+      out.push(c);
+    }
+    return out;
+  };
+}
+
 /** 打字題：看意思（或聽發音）用日文輸入法／韓文鍵盤打出來 */
 export function typeWordEx(i: VocabItem, pool: VocabItem[], ctx: Ctx, mode: 'm2w' | 'listen' = 'm2w'): TypeWordEx | null {
   const { lang } = ctx;
-  if (i.kind === 'char' || (lang !== 'ja' && lang !== 'ko')) return null;
-  let answer: string;
-  if (lang === 'ja') {
-    answer = i.furi ?? i.w;
-    if (!readingOf(answer)) return null;
-  } else {
-    if (!KO_TYPABLE.test(i.w) || !/[가-힣]/.test(i.w)) return null;
-    answer = i.w;
-  }
+  if (lang !== 'ja' && lang !== 'ko') return null;
+  const answer = typedAnswer(i, lang);
+  if (!answer) return null;
   const listen = mode === 'listen' && ctx.canListen;
   const name = LANG_NAME[lang];
   return {
@@ -584,6 +633,8 @@ export function typeWordEx(i: VocabItem, pool: VocabItem[], ctx: Ctx, mode: 'm2w
     prompt: listen ? undefined : zh(i.m),
     audio: listen ? { text: sayOf(i, lang), lang } : undefined,
     answer,
+    // 聽打也帶著：「現在不方便聽」會改成看中文打
+    also: i.syn?.length ? i.syn : undefined,
     fallback: listen ? listenEx(i, pool, ctx) : recall(i, pool, ctx),
     reveal: reveal(i, lang),
   };
