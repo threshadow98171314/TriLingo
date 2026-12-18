@@ -420,6 +420,49 @@ describe('出題引擎', () => {
     expect(n).toBeGreaterThan(1000);
   });
 
+  it('打字題的其他說法：中文翻譯撞在一起、意思其實不同的字不會互相接受（全部課程）', () => {
+    const pairs: [LangId, string, string][] = [
+      ['ja', '来る', 'いらっしゃる'],
+      ['ja', '食べる', '召し上がる'],
+      ['ja', '行く', '参る'],
+      ['ja', '減る', '減らす'],
+      ['ja', '燃える', '燃やす'],
+      ['ja', '出口', '輸出'],
+      ['ja', '机', 'テーブル'],
+      ['ja', 'する', '作る'],
+      ['ja', '意味', '意思'],
+      ['ja', '興味', '趣味'],
+      ['ja', 'それとも', 'やはり'],
+      ['ja', '糸', '線'],
+      ['ja', '問題', '質問'],
+      ['ja', '這う', '登る'],
+      ['ja', '結果', '結局'],
+      ['ja', '生産', '出産'],
+      ['ja', '宿題', '作業'],
+      ['ja', 'そちら', 'あちら'],
+      ['ja', 'はじめまして', '初対面'],
+      ['ko', '수출', '출구'],
+      ['ko', '하다', '만들다'],
+      ['ko', '등', '외우다'],
+      ['ko', '재미없다', '심심하다'],
+      ['ko', '결과', '결국'],
+      ['ko', '줄다', '줄이다'],
+      ['ko', '모순', '갈등'],
+    ];
+    for (const [lang, a, b] of pairs) {
+      const items = vocabOf(lang);
+      const plain = (w: string) => (lang === 'ja' ? furiPlain(w) : w);
+      for (const [x, y] of [
+        [a, b],
+        [b, a],
+      ]) {
+        const xs = items.filter((i) => i.w === x);
+        expect(xs.length, `${lang} ${x} 要在課程裡`).toBeGreaterThan(0);
+        for (const i of xs) expect((i.syn ?? []).map((s) => plain(s.w)), `${i.id}「${i.m}」`).not.toContain(y);
+      }
+    }
+  });
+
   it('選意思的題目：每個選項的意思都不一樣（全部課程）', () => {
     let n = 0;
     for (const lang of ['en', 'ja', 'ko'] as const) {

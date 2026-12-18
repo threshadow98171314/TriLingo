@@ -205,10 +205,17 @@ export const sharesSense = (a: string, b: string): boolean => {
   const sa = senses(a);
   return a === b || senses(b).some((x) => sa.includes(x));
 };
-/** other 有沒有 prompt 的每一個意思（other 可以再多其他意思） */
+/** 說明單字本身的標記（語體、自他動詞）：寫在最後面時每一個意思都適用，例如「在；來；去（尊敬語）」 */
+const WORD_TAG = /（(?:尊敬語|謙讓語|自動詞|他動詞)）$/;
+const taggedSenses = (s: string): string[] => {
+  const tag = s.match(WORD_TAG)?.[0];
+  const all = senses(s);
+  return tag ? all.map((x) => (WORD_TAG.test(x) ? x : x + tag)) : all;
+};
+/** other 有沒有 prompt 的每一個意思（other 可以再多其他意思）；語體、自他動詞也要一樣：「來」不接受 いらっしゃる（尊敬語） */
 export const coversSenses = (prompt: string, other: string): boolean => {
-  const so = senses(other);
-  const need = senses(prompt);
+  const so = taggedSenses(other);
+  const need = taggedSenses(prompt);
   return need.length > 0 && need.every((x) => so.includes(x));
 };
 

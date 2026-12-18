@@ -138,6 +138,21 @@ describe('打字題：意思相同的其他說法也算對', () => {
     expect(typedAnswer(word('k:5', 'KTX', '高鐵'), 'ko')).toBeNull();
   });
 
+  it('語體、自他動詞也要一樣：「來」不能打いらっしゃる（尊敬語），減る、減らす 不互通', () => {
+    // 寫在最後面的（尊敬語）（謙讓語）（自動詞）（他動詞）說的是單字本身，每一個意思都適用
+    expect(coversSenses('來', '在；來；去（尊敬語）')).toBe(false);
+    expect(coversSenses('吃', '吃；喝（尊敬語）')).toBe(false);
+    expect(coversSenses('來（尊敬語）', '在；來；去（尊敬語）')).toBe(true);
+    expect(coversSenses('來；去（尊敬語）', '在；來；去（尊敬語）')).toBe(true);
+    expect(coversSenses('減少（自動詞）', '減少（他動詞）')).toBe(false);
+    expect(coversSenses('剩下；留下（自動詞）', '留下；剩下（他動詞）')).toBe(false);
+    expect(coversSenses('剩下；留下（自動詞）', '留下；剩下（自動詞）')).toBe(true);
+    // 寫在中間的標記只屬於那一個意思
+    expect(coversSenses('延長', '增加（他動詞）；延長')).toBe(true);
+    // 其他括號是意思的一部分
+    expect(coversSenses('那邊（離聽話者近，禮貌）', '那邊（離雙方都遠，禮貌）')).toBe(false);
+  });
+
   it('打字題帶著其他說法；回饋說明這題要練的字', () => {
     const ctx: Ctx = { lang: 'ja', rng: () => 0, canListen: true, typing: true };
     const e = typeWordEx({ ...gomen, syn: ja(gomen) }, [gomen, sumi], ctx)!;

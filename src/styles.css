@@ -6756,6 +6756,8 @@ p.small {
 /* ───────── 查詢：搜尋 ───────── */
 .search-box {
   display: grid;
+  /* 輸入框預設有 20 個字寬：不用 minmax(0, …) 的話，窄螢幕上搜尋框會撐出卡片 */
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   padding: 14px 16px;
 }

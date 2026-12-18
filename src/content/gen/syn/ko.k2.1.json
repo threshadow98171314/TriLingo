@@ -1,6 +1,5 @@
 {
 "ko.k2.bank.nature:선선하다":[["시원하다","涼爽"]],
-"ko.k2.bank.body:등":[["외우다","背；記"]],
 "ko.k2.bank.body:다치다":[["부상","受傷；傷"]],
 "ko.k2.bank.hospital:검사":[["검진","檢查；健檢"]],
 "ko.k2.bank.hospital:입원하다":[["입원","住院"]],
@@ -13,7 +12,6 @@
 "ko.k2.bank.feelings:싫어하다":[["싫다","不喜歡；討厭"]],
 "ko.k2.bank.feelings:기대하다":[["기대","期待"]],
 "ko.k2.bank.travel:출발하다":[["출발","出發"],["떠나다","離開；出發"]],
-"ko.k2.bank.services:등기":[["접수","掛號"]],
 "ko.k2.bank.services:요금":[["비용","費用"]],
 "ko.k2.bank.services:신청하다":[["지원하다","應徵；申請"]],
 "ko.k2.bank.services:수리하다":[["고치다","修理；改正"]],
@@ -24,7 +22,6 @@
 "ko.k2.bank.adjectives:비슷하다":[["유사하다","類似；相似"]],
 "ko.k2.bank.adjectives:간단하다":[["단순하다","單純；簡單"]],
 "ko.k2.bank.linking:드디어":[["마침내","終於"],["비로소","才；終於"]],
-"ko.k2.bank.linking:아마":[["대략","大約；大概"]],
 "ko.k2.bank.linking:꼭":[["반드시","一定；必定"]],
 "ko.k2.bank.linking:제일":[["가장","最"]],
 "ko.k2.bank.linking:가장":[["제일","最"]],
@@ -35,6 +32,5 @@
 "ko.k2.bank.verbs3:돌려주다":[["반납","歸還"]],
 "ko.k2.bank.verbs3:질문하다":[["질문","問題；提問"]],
 "ko.k2.bank.verbs3:연습하다":[["연습","練習"]],
-"ko.k2.bank.verbs3:이사하다":[["이사","搬家"]],
-"ko.k2.bank.verbs3:지나다":[["경위","來龍去脈；經過"]]
+"ko.k2.bank.verbs3:이사하다":[["이사","搬家"]]
 }
