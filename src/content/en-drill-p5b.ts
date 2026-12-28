@@ -19,7 +19,7 @@ export const DRILL_P5B: Unit[] = [
     cz('The city ___ the conference will be held is famous for its seafood.', ['where', 'which', 'when', 'what'], '舉辦會議的城市以海鮮聞名。', '後面句子完整，表示地點用 where。'),
     cz('Mr. Rossi, ___ company sponsors the festival, will give a speech.', ['whose', 'who', 'which', 'that'], '公司贊助這個節慶的 Rossi 先生會致詞。', '後面接名詞 company，用 whose。'),
     cz('Customers can choose ___ color they like.', ['whichever', 'whoever', 'whenever', 'wherever'], '顧客可以選擇任何喜歡的顏色。', 'whichever + 名詞：無論哪一個。'),
-    cz('___ arrives first should unlock the office.', ['Whoever', 'Whatever', 'Whichever', 'However'], '誰先到誰就開辦公室的門。', 'whoever：無論誰。'),
+    cz('___ arrives first should unlock the office.', ['Whoever', 'Whomever', 'Whatever', 'However'], '誰先到誰就開辦公室的門。', 'whoever：無論誰。後面直接接動詞 arrives，要用主格 whoever；whomever 是受格。'),
     cz('The product ___ sales increased the most was the green tea.', ['whose', 'which', 'that', 'what'], '銷量成長最多的產品是綠茶。', '後面接名詞 sales，用 whose。'),
     cz('Do you know the name of the restaurant ___ we had lunch?', ['where', 'which', 'what', 'when'], '你知道我們吃午餐的那家餐廳叫什麼嗎？', '後面句子完整，表示地點用 where。'),
   ]),
@@ -46,7 +46,7 @@ export const DRILL_P5B: Unit[] = [
     cz('You can pay ___ by cash or by credit card.', ['either', 'neither', 'both', 'whether'], '可以付現或刷卡。', 'either A or B：兩者之一。'),
     cz('The new model is ___ lighter and cheaper than the old one.', ['both', 'either', 'neither', 'not'], '新型號比舊的更輕也更便宜。', 'both A and B：兩者都。'),
     cz('Ms. Jones speaks not only French ___ Spanish.', ['but also', 'and also', 'or', 'as well'], 'Jones 小姐不只會說法文，也會說西班牙文。', 'not only A but also B。'),
-    cz('Please let us know ___ you can attend the dinner.', ['whether', 'what', 'that', 'which'], '請告訴我們您能否出席晚宴。', 'whether：是否。'),
+    cz('Please let us know ___ you can attend the dinner.', ['whether', 'what', 'although', 'which'], '請告訴我們您能否出席晚宴。', 'whether：是否。'),
     cz('___ the rise in costs, we will not increase our prices.', ['Despite', 'Although', 'Unless', 'Because'], '儘管成本上升，我們不會漲價。', '後面是名詞片語，用 despite。'),
   ]),
   drillUnit('en.drill.pronoun', '👤', 'Part 5：代名詞', '18 題・格、反身代名詞、所有格', [

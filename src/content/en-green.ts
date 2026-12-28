@@ -53,7 +53,7 @@ const g1 = grammarUnit('en.green.g1', '🔄', '文法①：被動語態', 'Passi
       cz('All employees ___ to attend the safety training.', ['are required', 'require', 'requiring', 'are requiring'], '所有員工都必須參加安全訓練。', 'be required to V＝被要求、必須。'),
       cz('The new product will ___ next month.', ['be launched', 'launch', 'launching', 'be launching'], '新產品將在下個月推出。', '產品是「被推出」的：will be ＋ 過去分詞。'),
       cz('This bridge ___ in 1990.', ['was built', 'built', 'has built', 'is building'], '這座橋建於 1990 年。', '橋是被建造的，1990 是過去的時間，用 was built。'),
-      cz('Your order has already ___.', ['been shipped', 'shipped', 'shipping', 'be shipped'], '您的訂單已經出貨了。', '現在完成式被動：has been ＋ 過去分詞。'),
+      cz('Your order has already ___.', ['been shipped', 'be shipped', 'being shipped', 'shipping'], '您的訂單已經出貨了。', '現在完成式被動：has been ＋ 過去分詞。'),
     ],
   },
   {
@@ -295,7 +295,7 @@ const part6 = grammarUnit('en.green.part6', '🧩', '閱讀：Part 6 段落填�
     ],
     items: [
       cz('The new cafeteria opened last week. Since then, it ___ very popular with employees.', ['has become', 'will become', 'becomes', 'became'], '新的員工餐廳上週開幕，從那之後就很受員工歡迎。', 'Since then 表示從過去持續到現在，用現在完成式。'),
-      cz('All staff members must attend the safety training next Tuesday. ___ will receive a certificate after the session.', ['They', 'It', 'He', 'We'], '所有員工都必須參加下週二的安全訓練，結束後他們會拿到證書。', '代名詞指前面的 All staff members（複數的人），用 They。'),
+      cz('All staff members must attend the safety training next Tuesday. ___ will receive a certificate after the session.', ['They', 'It', 'He', 'Them'], '所有員工都必須參加下週二的安全訓練，結束後他們會拿到證書。', '代名詞指前面的 All staff members（複數的人），當主詞用 They；Them 是受詞。'),
       cz('Thank you for your application. We will review it and ___ you within two weeks.', ['contact', 'contacted', 'contacting', 'to contact'], '感謝您的申請。我們會審核並在兩週內與您聯絡。', 'will review and contact：and 連接兩個原形動詞。'),
       cz("Due to heavy snow, tomorrow's flight to Seoul has been ___. Passengers will receive a full refund.", ['canceled', 'delayed', 'booked', 'boarded'], '因為大雪，明天飛往首爾的班機已經取消，旅客會拿到全額退款。', '後面說「全額退款」，代表班機取消了，不是延誤。'),
       cz('Our new branch in Kaohsiung will open on June 1. To celebrate the ___, all customers will receive a free gift.', ['opening', 'closing', 'meeting', 'interview'], '我們高雄的新分店將在六月一日開幕。為了慶祝開幕，所有顧客都會拿到贈品。', '前一句說新分店開幕，所以慶祝的是 opening。'),

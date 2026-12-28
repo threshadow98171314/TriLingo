@@ -114,7 +114,7 @@ export const KO_LIFE_UNITS: Unit[] = [
       [
         k('처방전 여기 있어요', 'cheobangjeon yeogi isseoyo', '這是處方箋'),
         k('하루에 몇 번 먹어요?', 'harue myeot beon meogeoyo', '一天吃幾次？'),
-        k('식후 삼십 분에 드세요', 'sikhu samsip bune deuseyo', '請飯後三十分鐘服用'),
+        k('식후 삼십 분에 드세요', 'siku samsip bune deuseyo', '請飯後三十分鐘服用'),
         k('먹으면 졸려요?', 'meogeumyeon jollyeoyo', '吃了會想睡嗎？'),
       ],
     ),

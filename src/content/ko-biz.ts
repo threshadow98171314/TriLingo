@@ -17,7 +17,7 @@ export const KO_BIZ_UNITS: Unit[] = [
       tip('商務場合的自我介紹', ['格式：公司＋名字，例如「에이비씨 무역의 왕지은입니다」。', '最後加「잘 부탁드립니다」（請多指教）。', '韓國很重視職稱：稱呼對方用「姓＋職稱＋님」，例如「김 부장님」。'], ['처음 뵙겠습니다.|初次見面。']),
       [
         k('처음 뵙겠습니다', 'cheoeum boepgetseumnida', '初次見面（很正式）'),
-        k('에이비씨 무역의 왕지은입니다', 'eibissi muyeoge wangjieunimnida', '我是 ABC 貿易的王知恩'),
+        k('에이비씨 무역의 왕지은입니다', 'eibissi muyeogui wangjieunimnida', '我是 ABC 貿易的王知恩'),
         k('앞으로 잘 부탁드립니다', 'apeuro jal butakdeurimnida', '今後請多多指教'),
         k('만나 뵙게 되어 영광입니다', 'manna boepge doeeo yeonggwangimnida', '很榮幸見到您'),
       ],
@@ -28,7 +28,7 @@ export const KO_BIZ_UNITS: Unit[] = [
       [
         k('제 명함입니다', 'je myeonghamimnida', '這是我的名片'),
         k('명함 한 장 받을 수 있을까요?', 'myeongham han jang badeul su isseulkkayo', '可以給我一張名片嗎？'),
-        k('죄송하지만 명함이 다 떨어졌어요', 'joesonghajiman myeonghami da tteoreojeosseoyo', '不好意思，名片剛好用完了'),
+        k('죄송하지만 명함이 다 떨어졌어요', 'joesonghajiman myeonghami da tteoreojyeosseoyo', '不好意思，名片剛好用完了'),
         k('성함을 어떻게 읽으면 될까요?', 'seonghameul eotteoke ilgeumyeon doelkkayo', '您的名字怎麼唸呢？'),
       ],
     ),

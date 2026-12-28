@@ -401,7 +401,7 @@ export const TOWN_UNITS: Unit[] = [
     note('Airport：機場', [
       '多益機場題超常見：boarding pass（登機證）、gate（登機門）、board（登機）、carry-on（隨身行李）、delay（延誤）。',
       '登機廣播：Flight 205 to Tokyo is now boarding at Gate 12.——注意航班、目的地、登機門三個資訊。',
-      '過海關會被問 What’s the purpose of your visit?，回答 Sightseeing.（觀光）或 Business.（商務）。',
+      '入境審查時會被問 What’s the purpose of your visit?，回答 Sightseeing.（觀光）或 Business.（商務）。',
     ]),
     enList(`
       airport|n.|機場|We arrived at the airport two hours early.|我們提早兩小時到機場。
@@ -417,7 +417,7 @@ export const TOWN_UNITS: Unit[] = [
       ss('Would you like a window or an aisle seat?', '您要靠窗還是靠走道的位子？', '地勤人員'),
       ss('A window seat, please.', '靠窗，謝謝。', '你'),
       ss('Flight 205 is now boarding at gate twelve.', '205 班機現在在十二號登機門登機。', '廣播'),
-      ss("What's the purpose of your visit?", '你這次來的目的是什麼？', '海關人員'),
+      ss("What's the purpose of your visit?", '你這次來的目的是什麼？', '入境審查官'),
     ],
   ),
 ];

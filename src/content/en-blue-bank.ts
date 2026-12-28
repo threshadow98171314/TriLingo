@@ -307,7 +307,7 @@ export const BLUE_BANK: Unit[] = [
     contingency|n.|意外事件；應變|We have a plan for every contingency.|我們對每種意外狀況都有應變計畫。
   `)),
   deck('en.blue.bank.noun2', '🧩', '進階名詞 ②', NOUN, enList(`
-    criteria|n.|標準；準則|What are the criteria for the award?|這個獎的評選標準是什麼？
+    criteria|n.|標準；準則|What are the criteria for the award?|這個獎的評選標準是什麼？|※複數；單數是 criterion。
     delegation|n.|代表團|A delegation from Japan visited our factory.|日本代表團參觀了我們的工廠。
     discrepancy|n.|差異；不一致|There is a discrepancy in the figures.|數字有出入。
     disruption|n.|中斷；擾亂|The strike caused major disruptions.|罷工造成嚴重的中斷。
@@ -525,7 +525,7 @@ export const BLUE_BANK: Unit[] = [
   deck('en.blue.bank.phrases2', '📌', 'Part 7 常見片語 ②', PHRASE, enList(`
     in a timely manner|phr.|及時地|Please respond in a timely manner.|請及時回覆。
     at no extra cost|phr.|不另收費|Breakfast is included at no extra cost.|早餐不另收費。
-    on a first come first served basis|phr.|先到先得|Seats are available on a first come first served basis.|座位先到先得。
+    on a first come first served basis|phr.|先到先得|Seats are available on a first come first served basis.|座位先到先得。|※一般寫作 first-come, first-served。
     for further information|phr.|欲知詳情|For further information, please call us.|欲知詳情請來電。
     feel free to|phr.|請隨時|Feel free to contact me.|請隨時與我聯絡。
     aware of|adj.|知道；意識到|Please be aware of the new rules.|請注意新規定。
@@ -709,11 +709,11 @@ export const BLUE_BANK: Unit[] = [
     scenario|n.|情境；方案|In the worst scenario, we will lose the contract.|最糟的情況下我們會失去合約。
     utility|n.|公用事業（水電瓦斯）；實用|Rent includes utilities.|房租包含水電瓦斯費。
     forum|n.|論壇|The company held a forum on workplace safety.|公司舉辦了職場安全論壇。
-    interval|n.|間隔|Buses run at fifteen minute intervals.|公車每十五分鐘一班。
+    interval|n.|間隔|Buses run at fifteen-minute intervals.|公車每十五分鐘一班。
     outage|n.|停電；服務中斷|The power outage lasted three hours.|停電持續了三小時。
-    rebate|n.|退款；折扣|You can get a rebate on energy saving appliances.|購買節能家電可以退款。
+    rebate|n.|退款；折扣|You can get a rebate on energy-saving appliances.|購買節能家電可以退款。
     referral|n.|推薦；轉介|Most of our new clients come from referrals.|我們大部分新客戶來自推薦。
-    mileage|n.|里程數；（好處）|The rental car has unlimited mileage.|這輛租車不限里程。
+    mileage|n.|里程數|The rental car has unlimited mileage.|這輛租車不限里程。
     stockpile|n./v.|儲備|The factory has a stockpile of raw materials.|工廠囤有一批原料。
     surge|n./v.|激增|There was a surge in online orders.|線上訂單激增。
     tradeoff|n.|取捨；權衡|There is a tradeoff between speed and quality.|速度和品質之間需要取捨。|※也寫作 trade-off。

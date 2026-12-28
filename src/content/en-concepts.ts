@@ -143,7 +143,7 @@ export const CONCEPTS: Concept[] = [
           ['because / because of…', '連接詞 vs 介系詞', '後面接句子還是名詞'],
         ],
       }),
-      sec('詞性題只看前後', ['冠詞後面、形容詞前面缺的是名詞；動詞前後缺的是副詞；be 動詞後面多半是形容詞。'], {
+      sec('詞性題只看前後', ['冠詞、所有格、形容詞後面缺的多半是名詞；修飾動詞缺的是副詞；be 動詞後面多半是形容詞。'], {
         ex: ['The new policy will be ___ next month. → effective|新政策下個月生效。', 'She spoke ___ about the plan. → confidently|她很有自信地談這個計畫。'],
         tip: '詞性題 5 秒就能解，把省下的時間留給 Part 7。',
       }),
@@ -352,7 +352,7 @@ export const CONCEPTS: Concept[] = [
       }),
       sec('逗號後面不用 that', ['非限定用法（前面有逗號）只能用 who 或 which，不能用 that。'], {
         ex: ['Our CEO, who founded the company in 1990, will retire.|我們的執行長，也就是 1990 年創立公司的人，即將退休。'],
-        tip: '看到「名詞 + ___ + 名詞 + 動詞」通常是 whose；「___ + 動詞」前面沒有名詞是 what。',
+        tip: '空格後面的名詞是「前面那個人或物的…」就用 whose（the client whose order…）；空格前面沒有名詞、意思是「…的東西」就用 what。',
       }),
     ],
     [

@@ -37,7 +37,7 @@ const speed = grammarUnit('en.gold.speed', '⏱️', '長篇閱讀速讀', 'Part
         'What change is being announced?',
         ['Online ordering will be available to everyone.', 'Weekend hours will be extended.', 'Delivery will become free for all customers.', 'The store will close earlier on weekdays.'],
         '顧客須知：6 月 1 日起，Harbor 超市平日營業時間延長到晚上 10 點，週末營業時間維持早上 8 點到晚上 8 點。此外，原本只開放會員使用的線上訂購服務，將開放給所有顧客。會員訂單滿 50 美元繼續享有免運。',
-        'which was previously available only to members, will now be open to all customers → 選項 1。免運只有會員，週末時間不變。',
+        'which was previously available only to members, will now be open to all customers → 就是答案。免運只有會員，週末時間不變。',
       ),
       read(
         [
@@ -462,7 +462,7 @@ const final = grammarUnit('en.gold.final', '🏆', '滿分衝刺', '990 分等�
       cz('Full-time employees are ___ to twenty days of paid leave per year.', ['entitled', 'eligible', 'qualified', 'allowed'], '全職員工每年享有二十天的帶薪休假。', 'be entitled to + 名詞 ＝有權享有；eligible 要接 for，allowed／qualified to 後面接動詞。'),
       cz('The number of applicants for the internship ___ increased sharply this year.', ['has', 'have', 'are', 'were'], '今年實習職缺的應徵人數大幅增加。', 'The number of ＋複數名詞，主詞是 number（單數），所以用 has。'),
       cz('A number of customers ___ complained about the new checkout system.', ['have', 'has', 'is', 'was'], '有不少顧客抱怨新的結帳系統。', 'A number of ＝很多，後面的複數名詞才是主詞，用 have。'),
-      cz('All prices are ___ to change without prior notice.', ['subject', 'liable', 'likely', 'responsible'], '所有價格可能隨時變更，恕不另行通知。', 'be subject to change ＝可能變更，是公告、合約的固定說法。'),
+      cz('All prices are ___ to change without prior notice.', ['subject', 'capable', 'responsible', 'dependent'], '所有價格可能隨時變更，恕不另行通知。', 'be subject to change ＝可能變更，是公告、合約的固定說法。capable 接 of、responsible 接 for、dependent 接 on。'),
     ],
   },
   {
@@ -478,7 +478,7 @@ const final = grammarUnit('en.gold.final', '🏆', '滿分衝刺', '990 分等�
     ],
     items: [
       cz('Employees may work from home on Fridays, ___ their projects are on schedule.', ['provided that', 'in case', 'unless', 'even if'], '只要專案進度正常，員工星期五可以在家工作。', 'provided that ＝只要（條件）；unless 意思相反，in case 是「以防」。'),
-      cz('___ the event is canceled due to weather, all ticket holders will receive a full refund.', ['In the event that', 'So that', 'Even though', 'As soon as'], '萬一活動因天候取消，所有持票人都會獲得全額退款。', 'In the event that ＝萬一、如果發生。'),
+      cz('___ the event is canceled due to weather, all ticket holders will receive a full refund.', ['In the event that', 'So that', 'Even though', 'In case of'], '萬一活動因天候取消，所有持票人都會獲得全額退款。', 'In the event that ＋ 句子＝萬一、如果發生。In case of 後面要接名詞。'),
       cz('The first model is lightweight and affordable, ___ the second offers more advanced features.', ['whereas', 'because', 'therefore', 'so that'], '第一款又輕又便宜，然而第二款提供更進階的功能。', 'whereas 用來對比兩件事；therefore 是副詞，不能直接連接兩個子句。'),
       cz('The renovation was completed on time, ___ slightly over budget.', ['albeit', 'despite', 'although of', 'however'], '整修準時完成，只是稍微超出預算。', 'albeit ＝雖然、儘管（後面接形容詞或片語，比 although 正式）。'),
       cz('The committee will conduct a ___ review of all safety procedures.', ['comprehensive', 'comprehensible', 'comprehending', 'comprehension'], '委員會將全面檢討所有安全程序。', 'comprehensive ＝全面的；comprehensible 是「可理解的」。'),

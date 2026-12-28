@@ -29,7 +29,7 @@ export const GREEN_BANK: Unit[] = [
     part time|adj./adv.|兼職|I work part time at a cafe.|我在咖啡館打工。
     temporary|adj.|臨時的|This is a temporary position.|這是臨時職位。
     permanent|adj.|永久的；正式的|She got a permanent job.|她找到了一份正職工作。
-    probation|n.|試用期|New employees have a three month probation period.|新進員工有三個月的試用期。
+    probation|n.|試用期|New employees have a three-month probation period.|新進員工有三個月的試用期。
     orientation|n.|新人說明會|New employees must attend orientation.|新員工必須參加新人說明會。
     training|n.|訓練|All staff receive safety training.|全體員工都要接受安全訓練。
     trainee|n.|受訓者|The trainees will start on Monday.|受訓人員星期一開始上班。
@@ -164,14 +164,14 @@ export const GREEN_BANK: Unit[] = [
     itemize|v.|逐項列出|Please itemize your expenses.|請逐項列出你的開支。
     petty cash|n.|零用金|We pay for office snacks from petty cash.|辦公室點心用零用金支付。
     quotation|n.|報價單|We received three quotations.|我們收到了三份報價單。
-    cost effective|adj.|划算的；成本效益高的|This is the most cost effective solution.|這是最划算的解決方案。
+    cost effective|adj.|划算的；成本效益高的|Buying in bulk is more cost effective.|大量購買比較划算。|※放在名詞前面時寫作 cost-effective：a cost-effective solution。
     spending|n.|支出；花費|Consumer spending fell last month.|上個月消費支出下降。
     save|v.|節省；儲蓄|We can save money by buying in bulk.|大量購買可以省錢。
     waste|v./n.|浪費|Don't waste paper.|不要浪費紙張。
     surplus|n.|盈餘；過剩|The city has a budget surplus this year.|市政府今年有預算盈餘。
     deficit|n.|赤字|The government has a large deficit.|政府有龐大的赤字。
     overcharge|v.|多收費|I think the hotel overcharged me.|我想飯店多收了我的錢。
-    free trial|n.|免費試用|Sign up for a thirty day free trial.|註冊享三十天免費試用。
+    free trial|n.|免費試用|Sign up for a thirty-day free trial.|註冊享三十天免費試用。
   `)),
   deck('en.green.bank.production', '🏭', '製造與生產', OPS, enList(`
     factory|n.|工廠|The factory produces car parts.|這家工廠生產汽車零件。
@@ -563,7 +563,7 @@ export const GREEN_BANK: Unit[] = [
     fill a position|phr.|補人；填補職缺|We hope to fill a position in the sales team soon.|我們希望盡快補上業務團隊的職缺。
     make an appointment|phr.|預約；約時間|I'd like to make an appointment with Dr. Chen.|我想預約陳醫師。
     cancel an appointment|phr.|取消預約|Please call us if you need to cancel an appointment.|若需取消預約請來電。
-    reschedule a meeting|phr.|重新安排會議時間|Can we reschedule a meeting for next week?|我們可以把會議改到下週嗎？
+    reschedule a meeting|phr.|重新安排會議時間|I need to reschedule a meeting with a client.|我得重新安排和客戶開會的時間。
     set up a meeting|phr.|安排會議|Let's set up a meeting with the client.|我們和客戶安排一場會議吧。
     keep track of|phr.|記錄；掌握|Use this sheet to keep track of your expenses.|用這張表記錄你的開支。
     pay attention to|phr.|注意|Please pay attention to the safety instructions.|請注意安全說明。
@@ -599,7 +599,7 @@ export const GREEN_BANK: Unit[] = [
     adapt to|phr.|適應|It takes time to adapt to a new job.|適應新工作需要時間。
     adjust to|phr.|調整以適應|She needs time to adjust to the time difference.|她需要時間適應時差。
     in spite of|phr.|儘管|In spite of the rain, the event was a success.|儘管下雨，活動還是很成功。|※= despite（despite 後面不加 of）。
-    eligible for|phr.|有資格得到|Full time staff are eligible for the bonus.|全職員工有資格領獎金。
+    eligible for|phr.|有資格得到|Full-time staff are eligible for the bonus.|全職員工有資格領獎金。
   `)),
   deck('en.green.bank.colloc3', '🧷', '多益搭配詞 ③：形容詞＋介系詞', COLLOC, enList(`
     responsible for|phr.|負責|Ms. Kim is responsible for the budget.|金小姐負責預算。

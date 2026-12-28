@@ -191,9 +191,9 @@ const g2 = grammarUnit('en.orange.g2', '📍', '文法②：時間與地點介�
     ],
     items: [
       cz('I will see you ___ the airport.', ['at', 'on', 'to', 'of'], '我們機場見。', '把機場當成一個會面的地點，用 at。'),
-      cz('The report is ___ the desk.', ['on', 'in', 'at', 'to'], '報告在桌上。', '在物體表面上用 on。'),
+      cz('The report is ___ the desk.', ['on', 'into', 'of', 'to'], '報告在桌上。', '在物體表面上用 on。'),
       cz('Our store is ___ Taipei.', ['in', 'at', 'on', 'to'], '我們的店在台北。', '城市、國家等大範圍用 in。'),
-      cz('Please arrive ___ time.', ['on', 'at', 'in', 'by'], '請準時抵達。', 'on time 是慣用語，意思是「準時」。'),
+      cz('Please arrive ___ time.', ['on', 'at', 'for', 'by'], '請準時抵達。', 'on time 是慣用語，意思是「準時」。'),
     ],
   },
 ]);
@@ -216,7 +216,7 @@ const g3 = grammarUnit('en.orange.g3', '⏳', '文法③：過去式與未來式
     items: [
       cz('I ___ the email yesterday.', ['sent', 'send', 'sends', 'sending'], '我昨天寄了那封電子郵件。', 'yesterday 表示過去，send 的過去式是 sent。'),
       cz('They ___ a new printer last week.', ['bought', 'buy', 'buys', 'will buy'], '他們上週買了一台新印表機。', 'last week 表示過去，buy 的過去式是 bought。'),
-      cz('He ___ late for work this morning.', ['was', 'is', 'were', 'be'], '他今天早上上班遲到了。', '已經過去的今天早上用過去式；主詞 He 用 was。'),
+      cz('He ___ late for work this morning.', ['was', 'were', 'be', 'been'], '他今天早上上班遲到了。', '已經過去的今天早上用過去式；主詞 He 用 was，were 是配 you / we / they。'),
       cz('___ you finish the report yesterday?', ['Did', 'Do', 'Does', 'Will'], '你昨天完成報告了嗎？', '過去式的疑問句用 Did ＋ 原形動詞。'),
       cz('The flight ___ two hours ago.', ['left', 'leaves', 'will leave', 'leave'], '航班兩小時前起飛了。', 'ago 表示過去，leave 的過去式是 left。'),
       cz('I ___ not go to the office last Friday.', ['did', 'do', 'does', 'will'], '我上週五沒有去辦公室。', '過去式的否定：did not ＋ 原形動詞。'),

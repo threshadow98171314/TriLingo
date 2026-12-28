@@ -308,7 +308,7 @@ const g3 = grammarUnit('en.brown.g3', '📊', '文法③：比較級與最高級
       cz('Ms. Chen is one of the most experienced ___ in our company.', ['engineers', 'engineer', 'engineering', 'engineered'], '陳小姐是我們公司最有經驗的工程師之一。', 'one of the ＋ 最高級 ＋ 複數名詞。'),
       cz('The new model is ___ light as the old one.', ['as', 'so', 'more', 'than'], '新型號和舊型號一樣輕。', 'as ＋ 原級 ＋ as：和…一樣。'),
       cz('It was the ___ day of the year.', ['hottest', 'hotter', 'hot', 'most hot'], '那是一年中最熱的一天。', 'hot 的最高級要重複字尾 t：hottest。'),
-      cz('Our service is better than ___ other company in the city.', ['any', 'all', 'every', 'some'], '我們的服務比市內任何一家公司都好。', '比較級 ＋ than any other ＋ 單數名詞，意思等於最高級。'),
+      cz('This hotel is cheaper than ___ other hotel in the city.', ['any', 'all', 'most', 'some of'], '這家飯店比市內其他任何一家都便宜。', '比較級 ＋ than any other ＋ 單數名詞，意思等於最高級（市內最便宜）。all other、most other 後面要接複數 hotels。'),
     ],
   },
 ]);

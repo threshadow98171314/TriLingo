@@ -143,7 +143,7 @@ export const KO_TRAVEL_UNITS: Unit[] = [
       ko('알레르기가 있어요', 'allereugiga isseoyo', '我會過敏'),
       ko('근처에 병원 있어요?', 'geuncheoe byeongwon isseoyo', '附近有醫院嗎？'),
       ko('약국이 어디예요?', 'yakgugi eodiyeyo', '藥局在哪裡？'),
-      ko('중국어 하는 사람 있어요?', 'jungugeo haneun saram isseoyo', '有會說中文的人嗎？'),
+      ko('중국어 하는 사람 있어요?', 'junggugeo haneun saram isseoyo', '有會說中文的人嗎？'),
     ],
     { chunk: 4, kind: 'phrases' },
   ),

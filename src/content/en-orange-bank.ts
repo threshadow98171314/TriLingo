@@ -268,7 +268,7 @@ export const ORANGE_BANK: Unit[] = [
     seat|n.|座位|Is this seat taken?|這個位子有人坐嗎？
     ride|v.|搭乘；騎|Can you ride a bike?|你會騎腳踏車嗎？
     drive|v.|開車|I drive to work every day.|我每天開車上班。
-    walk|v.|走路|It's a five minute walk from here.|從這裡走路五分鐘。
+    walk|v./n.|走路|It's a five-minute walk from here.|從這裡走路五分鐘。
     cross|v.|穿越；過（馬路）|Cross the street at the light.|在紅綠燈處過馬路。
     turn|v.|轉彎|Turn right at the next corner.|在下一個轉角右轉。
     map|n.|地圖|Can you show me on the map?|可以在地圖上指給我看嗎？
@@ -294,7 +294,7 @@ export const ORANGE_BANK: Unit[] = [
     leg|n.|腿|My legs are tired.|我的腿好累。
     foot|n.|腳|I walked here on foot.|我走路來的。
     back|n.|背；後面|My back hurts.|我背痛。
-    stomach|n.|胃；肚子|I have a stomachache.|我肚子痛。
+    stomach|n.|胃；肚子|My stomach hurts.|我肚子痛。
     heart|n.|心臟；心|Exercise is good for your heart.|運動對心臟有益。
     body|n.|身體|Sleep is important for your body.|睡眠對身體很重要。
     sick|adj.|生病的|I was sick yesterday.|我昨天生病了。
@@ -532,7 +532,7 @@ export const ORANGE_BANK: Unit[] = [
     horse|n.|馬|Have you ever ridden a horse?|你騎過馬嗎？
     cow|n.|乳牛；母牛|The cows are eating grass.|乳牛在吃草。
     pig|n.|豬|The pig is sleeping in the mud.|豬在泥巴裡睡覺。
-    sheep|n.|羊|There are many sheep on the farm.|農場裡有很多羊。|※單複數同形。
+    sheep|n.|綿羊|There are many sheep on the farm.|農場裡有很多綿羊。|※單複數同形。
     goat|n.|山羊|Goats can climb steep hills.|山羊能爬陡坡。
     duck|n.|鴨子|The ducks are swimming in the pond.|鴨子在池塘裡游泳。
     rabbit|n.|兔子|The rabbit has long ears.|兔子有長長的耳朵。

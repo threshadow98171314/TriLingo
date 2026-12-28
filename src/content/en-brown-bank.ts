@@ -154,10 +154,10 @@ export const BROWN_BANK: Unit[] = [
     take off|v.|起飛|The plane will take off in ten minutes.|飛機將在十分鐘後起飛。
     land|v.|降落|We landed in Tokyo at noon.|我們中午降落東京。
     connecting flight|n.|轉機航班|I have a connecting flight in Hong Kong.|我在香港要轉機。
-    layover|n.|轉機停留|We have a three hour layover in Seoul.|我們在首爾轉機停留三小時。
+    layover|n.|轉機停留|We have a three-hour layover in Seoul.|我們在首爾轉機停留三小時。
     direct flight|n.|直飛航班|Is there a direct flight to Paris?|有直飛巴黎的航班嗎？
-    round trip|n.|來回|A round trip ticket is cheaper.|來回票比較便宜。
-    one way|n.|單程|I'd like a one way ticket to Osaka.|我要一張到大阪的單程票。
+    round trip|n.|來回|The round trip costs eighty dollars.|來回要八十美元。|※放在名詞前面當形容詞時加連字號：a round-trip ticket（來回票）。
+    one way|n.|單程|The fare to Osaka is forty dollars one way.|到大阪的車資單程四十美元。|※放在名詞前面當形容詞時加連字號：a one-way ticket（單程票）。
     destination|n.|目的地|What is your final destination?|您的最終目的地是哪裡？
     travel agency|n.|旅行社|I booked the trip through a travel agency.|我透過旅行社訂了這趟旅行。
     tourist|n.|觀光客|The city is full of tourists in summer.|夏天城裡滿是觀光客。
@@ -179,7 +179,7 @@ export const BROWN_BANK: Unit[] = [
     lobby|n.|大廳|Let's meet in the lobby.|我們在大廳碰面吧。
     elevator|n.|電梯|Take the elevator to the tenth floor.|搭電梯到十樓。
     key card|n.|房卡|My key card doesn't work.|我的房卡不能用。
-    wake up call|n.|晨喚服務|Can I have a wake up call at six?|可以六點打電話叫我起床嗎？
+    wake up call|n.|晨喚服務|Can I have a wake up call at six?|可以六點打電話叫我起床嗎？|※一般寫作 wake-up call。
     housekeeping|n.|房務部|Housekeeping will clean your room soon.|房務人員很快會來打掃您的房間。
     laundry|n.|洗衣服務；待洗衣物|Is there a laundry service?|有洗衣服務嗎？
     view|n.|景觀|The room has a great view of the sea.|這個房間的海景很棒。
@@ -256,7 +256,7 @@ export const BROWN_BANK: Unit[] = [
     rent|n./v.|租金；租|How much is the rent?|房租多少？
     landlord|n.|房東|The landlord fixed the heater.|房東修好了暖氣。
     tenant|n.|房客|Tenants must pay rent by the fifth.|房客必須在五號前繳房租。
-    lease|n.|租約|I signed a one year lease.|我簽了一年的租約。
+    lease|n.|租約|I signed a one-year lease.|我簽了一年的租約。
     move in|v.|搬入|We move in next Monday.|我們下週一搬進去。
     move out|v.|搬出|When do you plan to move out?|你打算什麼時候搬走？
     utilities|n.|水電瓦斯費|The rent includes utilities.|房租包含水電費。
@@ -436,8 +436,8 @@ export const BROWN_BANK: Unit[] = [
     unless|conj.|除非|Don't call me unless it's urgent.|除非緊急，否則別打給我。
     while|conj.|當…時；然而|He called while I was out.|我外出時他打來了。
     whether|conj.|是否|I'm not sure whether he will come.|我不確定他會不會來。
-    either|adv./conj.|任一；也（否定）|You can pay by cash or card. Either is fine.|您可以付現或刷卡，都可以。
-    neither|adv./conj.|兩者都不|Neither of us knows the answer.|我們兩個都不知道答案。
+    either|pron./adv./conj.|任一；也（否定）|You can pay by cash or card. Either is fine.|您可以付現或刷卡，都可以。
+    neither|pron./adv./conj.|兩者都不|Neither of us knows the answer.|我們兩個都不知道答案。
     otherwise|adv.|否則|Hurry up, otherwise we'll miss the train.|快點，不然我們會錯過火車。
     besides|adv.|此外|Besides, the hotel is close to the station.|此外，飯店離車站很近。
   `)),
@@ -485,7 +485,7 @@ export const BROWN_BANK: Unit[] = [
     suitcase|n.|行李箱|My suitcase is too heavy.|我的行李箱太重了。
     backpack|n.|背包|He travels with just a backpack.|他只帶一個背包旅行。
     aisle seat|n.|靠走道座位|I'd prefer an aisle seat, please.|我想要靠走道的位子。|※aisle 的 s 不發音。
-    cabin crew|n.|機組人員|The cabin crew will serve drinks shortly.|機組人員即將提供飲料。
+    cabin crew|n.|客艙組員（全體空服員）|The cabin crew will serve drinks shortly.|客艙組員即將提供飲料。
     booking|n.|預訂|I made a booking for two nights.|我訂了兩晚。
     confirmation|n.|確認；確認信|You will receive a confirmation email.|您會收到一封確認信。
     concierge|n.|禮賓服務員|Ask the concierge to book a taxi.|請禮賓人員幫忙叫計程車。
@@ -518,7 +518,7 @@ export const BROWN_BANK: Unit[] = [
     frozen|adj.|冷凍的|Frozen vegetables are in aisle six.|冷凍蔬菜在第六走道。
     raw|adj.|生的|Do you eat raw fish?|你吃生魚嗎？
     vegan|adj./n.|純素的；純素者|Do you have any vegan options?|有純素的選擇嗎？
-    stomachache|n.|胃痛|I have a stomachache after lunch.|我午餐後胃痛。
+    stomachache|n.|胃痛；肚子痛|I got a stomachache after lunch.|我吃完午餐後肚子痛。
     crutches|n.|拐杖|He has to walk on crutches for a month.|他得撐拐杖一個月。
     examination|n.|檢查；考試|The doctor gave me a full examination.|醫生幫我做了完整的檢查。
     ward|n.|病房|She is staying in the children's ward.|她住在兒童病房。
@@ -585,7 +585,7 @@ export const BROWN_BANK: Unit[] = [
     viewer|n.|觀眾|The show attracted millions of viewers.|這個節目吸引了數百萬觀眾。
     listener|n.|聽眾|Thank you to all our listeners.|謝謝所有的聽眾。
     critic|n.|評論家|Film critics loved the movie.|影評人都很喜歡這部電影。
-    rating|n.|評分；收視率|The hotel has a five star rating.|這家飯店有五星評價。
+    rating|n.|評分；收視率|The hotel has a five-star rating.|這家飯店有五星評價。
   `)),
   deck('en.brown.bank.housing2', '🏡', '住家與修繕 ②', LIFE, enList(`
     studio|n.|套房；工作室|I rent a small studio near the station.|我在車站附近租了一間小套房。

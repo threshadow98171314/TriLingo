@@ -56,7 +56,7 @@ export const KO_TRAVEL_MORE: Unit[] = [
       [
         k('찜질방 이용료가 얼마예요?', 'jjimjilbang iyongnyoga eolmayeyo', '汗蒸幕的費用是多少？'),
         k('수건 하나 더 주세요', 'sugeon hana deo juseyo', '請再給我一條毛巾'),
-        k('식혜하고 계란 주세요', 'sikhyehago gyeran juseyo', '請給我甜米釀和雞蛋'),
+        k('식혜하고 계란 주세요', 'sikyehago gyeran juseyo', '請給我甜米釀和雞蛋'),
         k('여기서 자도 돼요?', 'yeogiseo jado dwaeyo', '可以在這裡睡嗎？'),
       ],
     ),

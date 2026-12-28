@@ -25,8 +25,8 @@ const greet = vocabUnit(
     kp('안녕히 가세요', 'annyeonghi gaseyo', '再見（對要離開的人說）'),
     kp('안녕히 계세요', 'annyeonghi gyeseyo', '再見（對留下來的人說）'),
     kp('반갑습니다', 'bangapseumnida', '很高興見到你'),
-    kp('잘 먹겠습니다', 'jal meokgesseumnida', '我開動了'),
-    kp('잘 먹었습니다', 'jal meogeosseumnida', '我吃飽了；謝謝招待'),
+    kp('잘 먹겠습니다', 'jal meokgetseumnida', '我開動了'),
+    kp('잘 먹었습니다', 'jal meogeotseumnida', '我吃飽了；謝謝招待'),
     kp('실례합니다', 'sillyehamnida', '打擾了；不好意思'),
   ],
   { kind: 'phrases' },
@@ -187,7 +187,7 @@ const places = vocabUnit('ko.k1.place', '🏫', '場所', '장소', [
   ko('호텔', 'hotel', '飯店', '호텔을 예약했어요.|訂了飯店。'),
   ko('편의점', 'pyeonuijeom', '便利商店', '편의점에서 물을 사요.|在便利商店買水。', H('便宜店')),
   ko('시장', 'sijang', '市場', '시장에 사람이 많아요.|市場人很多。', H('市場')),
-  ko('백화점', 'baekhwajeom', '百貨公司', '백화점에서 옷을 사요.|在百貨公司買衣服。', H('百貨店')),
+  ko('백화점', 'baekwajeom', '百貨公司', '백화점에서 옷을 사요.|在百貨公司買衣服。', H('百貨店')),
   ko('지하철', 'jihacheol', '地鐵', '지하철을 타요.|搭地鐵。', H('地下鐵')),
 ]);
 

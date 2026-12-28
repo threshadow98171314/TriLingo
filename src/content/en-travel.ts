@@ -104,7 +104,7 @@ export const EN_TRAVEL_UNITS: Unit[] = [
     ),
     part(
       '點餐與過敏',
-      tip('Ordering：點餐', ["點餐：I'll have the…（我要…）、Could I get…?", '牛排熟度：rare（三分）、medium（五分）、well-done（全熟）。', "過敏一定要說：I'm allergic to peanuts.（我對花生過敏）"], ['What do you recommend?|你推薦什麼？']),
+      tip('Ordering：點餐', ["點餐：I'll have the…（我要…）、Could I get…?", '牛排熟度：rare（一分熟）、medium rare（三分熟）、medium（五分熟）、medium well（七分熟）、well done（全熟）。', "過敏一定要說：I'm allergic to peanuts.（我對花生過敏）"], ['What do you recommend?|你推薦什麼？']),
       [
         en('allergic to', 'adj.', '對…過敏', "I'm allergic to shellfish.|我對有殼海鮮過敏。"),
         en('daily special', 'n.', '今日特餐', "What's the daily special?|今日特餐是什麼？"),

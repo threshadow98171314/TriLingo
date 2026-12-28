@@ -130,7 +130,7 @@ const brown = mockExam({
             zh: '致全體員工：三樓的印表機本週五下午一點到三點進行維修，無法使用。這段時間如果需要列印，請使用二樓的印表機。此外，大廳的影印機照常可以使用。造成不便，敬請見諒。',
           },
           mq('空格 (1)', ['unavailable', 'available', 'availability', 'unavailably'], '維修期間「無法使用」；be 動詞後面接形容詞。'),
-          mq('空格 (2)', ['In addition', 'Because', 'Although', 'Unless'], '空格後面是完整的句子並用逗號隔開，要用轉折副詞 In addition（此外）。Because、Although、Unless 是連接詞，不能這樣單獨開頭。'),
+          mq('空格 (2)', ['In addition', 'Because', 'Although', 'Unless'], '空格後面是完整的句子並用逗號隔開，要用連接副詞 In addition（此外）。Because、Although、Unless 是連接詞，不能這樣單獨開頭。'),
           mq('空格 (3)', ['apologize', 'apology', 'apologizing', 'apologetic'], '主詞 We 後面需要動詞：We apologize for any inconvenience 是道歉的固定說法。'),
         ),
         set(
@@ -602,7 +602,7 @@ const gold = mockExam({
         one('Only after the audit was completed ___ the extent of the losses.', ['did the board realize', 'the board realized', 'the board did realize', 'realized the board'], 'Only after… 放句首要倒裝：did＋主詞＋原形動詞。', '直到稽核完成後，董事會才明白損失有多大。'),
         one('The new policy applies to all employees, ___ of their position or length of service.', ['regardless', 'despite', 'although', 'nevertheless'], 'regardless of＝不論。despite 後面直接接名詞，不加 of。', '新政策適用於所有員工，不論職位或年資。'),
         one('Had the shipment been inspected more carefully, the defect ___ before delivery.', ['would have been detected', 'would detect', 'had been detected', 'will be detected'], '倒裝的過去假設（Had＋主詞＋過去分詞），主要子句用 would have been＋過去分詞（瑕疵是「被」發現）。', '如果出貨時檢查得更仔細，瑕疵就會在交貨前被發現。'),
-        one('Under the new regulations, attendance at the safety briefing is ___ for all contractors working on site.', ['mandatory', 'optional', 'voluntary', 'tentative'], '「根據新規定」→ 必須參加：mandatory。optional、voluntary 是自由參加，tentative 是暫定的。', '根據新規定，所有在現場工作的承包商都必須參加安全說明會。'),
+        one('Attendance at the safety briefing is ___; no contractor may enter the site without completing it.', ['mandatory', 'optional', 'voluntary', 'tentative'], '後半句說「沒參加就不能進入工地」→ 必須參加：mandatory。optional、voluntary 是自由參加，tentative 是暫定的。', '安全說明會必須參加；沒有完成的承包商不得進入工地。'),
         one("The CEO's speech was ___ received by investors, and the share price rose sharply.", ['favorably', 'favorable', 'favor', 'favorite'], '修飾過去分詞 received 用副詞 favorably（正面地）。', '執行長的演說受到投資人好評，股價大幅上漲。'),
         one('The committee, ___ members include three former ministers, will publish its findings next month.', ['whose', 'who', 'which', 'whom'], '所有格關係代名詞：whose members＝委員會的成員。', '這個委員會的成員包括三位前部長，將在下個月公布調查結果。'),
         one('Ms. Ruiz has been asked to ___ the new branch until a permanent manager is appointed.', ['oversee', 'overlook', 'overcome', 'overtake'], 'oversee＝監督、主管。overlook 是忽略，overcome 是克服，overtake 是超越。', '在正式經理到任之前，Ruiz 小姐被要求暫時主管新分店。'),
