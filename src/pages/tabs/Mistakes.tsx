@@ -7,21 +7,17 @@ import { mistakesOf, WEAK_BATCH } from '../../core/mistakes';
 import type { Save } from '../../core/save';
 import type { Item, LangId } from '../../core/types';
 import { clozeSentence, headOf, isVocab, sayOf } from '../../engine/exercises';
-import { furiPlain } from '../../engine/furigana';
 import { href } from '../../router';
 
 /** 一次列出幾個（其他的按「再多看」） */
 const PAGE = 30;
 
-/** 列表上顯示的原文（日文含振假名標註）與朗讀的文字 */
-function headText(it: Item): { show: string; say: string } {
-  if (isVocab(it)) return { show: headOf(it), say: '' };
-  if (it.kind === 'sentence') return { show: it.furi ?? it.s, say: it.s };
-  if (it.kind === 'cloze') {
-    const s = clozeSentence(it);
-    return { show: s, say: furiPlain(s) };
-  }
-  return { show: it.ask ?? it.q, say: '' };
+/** 列表上顯示的原文（日文含振假名標註），朗讀也是唸這個 */
+function headText(it: Item): string {
+  if (isVocab(it)) return headOf(it);
+  if (it.kind === 'sentence') return it.furi ?? it.s;
+  if (it.kind === 'cloze') return clozeSentence(it);
+  return it.ask ?? it.q;
 }
 
 function meaningOf(it: Item): string {
@@ -74,7 +70,7 @@ export function MistakesTab({ lang, s }: { lang: LangId; s: Save }) {
               <li key={it.id}>
                 <span className="mistakes-rank">{i + 1}</span>
                 <button type="button" className="mistakes-main" onClick={() => setOpen(it)}>
-                  <Tx className="mistakes-word" s={head.show} lang={lang} />
+                  <Tx className="mistakes-word" s={head} lang={lang} />
                   <small className="muted">
                     {meaningOf(it)}
                     {unit && <>・{unit.title}</>}
@@ -84,7 +80,7 @@ export function MistakesTab({ lang, s }: { lang: LangId; s: Save }) {
                   <span className="chip warn">錯 {pr.ng}</span>
                   <span className={`chip m${m}`}>{MASTERY_LABEL[m]}</span>
                 </span>
-                <SpeakBtn text={isVocab(it) ? sayOf(it, lang) : head.say || furiPlain(head.show)} lang={lang} size="sm" />
+                <SpeakBtn text={isVocab(it) ? sayOf(it) : head} lang={lang} size="sm" />
               </li>
             );
           })}

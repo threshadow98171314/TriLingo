@@ -119,7 +119,7 @@ function WordView({ e, lang }: { e: Entry; lang: LangId }) {
         )}
         <small className="muted">{it.m}</small>
       </div>
-      <SpeakBtn text={sayOf(it, lang)} lang={lang} size="sm" />
+      <SpeakBtn text={sayOf(it)} lang={lang} size="sm" />
     </li>
   );
 }

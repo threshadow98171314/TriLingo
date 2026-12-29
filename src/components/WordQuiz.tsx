@@ -113,7 +113,7 @@ export function QuizPanel({ quiz, lang, title, onPick, onDone }: { quiz: Quiz; l
           <span>
             <Tx s={headOf(quiz.item)} lang={lang} />　{quiz.item.m}
           </span>
-          <SpeakBtn text={sayOf(quiz.item, lang)} lang={lang} size="sm" />
+          <SpeakBtn text={sayOf(quiz.item)} lang={lang} size="sm" />
           <button type="button" className="link-btn" onClick={onDone}>
             繼續 →
           </button>

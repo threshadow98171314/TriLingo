@@ -8,7 +8,7 @@ import { canSpeak, speak, useVoices } from '../core/tts';
 import type { CourseMeta, Item, LangId, VocabItem } from '../core/types';
 import { cx } from '../core/util';
 import { clozeSentence, headOf, isVocab, sayOf, transcriptOf } from '../engine/exercises';
-import { furiPlain, furiSegs, isKanaStr, toHiragana, toKatakana } from '../engine/furigana';
+import { furiSegs, isKanaStr, toHiragana, toKatakana } from '../engine/furigana';
 import { romajiOf } from '../engine/romaji';
 import { Photo } from './Photo';
 
@@ -165,7 +165,7 @@ export function ItemCard({ item, lang, big }: { item: Item; lang: LangId; big?: 
       <div className={cx('item-card', big && 'big')}>
         <div className="ic-head">
           <Tx className="ic-sentence" s={item.furi ?? item.s} lang={lang} />
-          <SpeakBtn text={item.s} lang={lang} />
+          <SpeakBtn text={item.furi ?? item.s} lang={lang} />
         </div>
         <div className="ic-meaning">{item.t}</div>
         {item.note && <p className="ic-note">{item.note}</p>}
@@ -180,7 +180,7 @@ export function ItemCard({ item, lang, big }: { item: Item; lang: LangId; big?: 
           <span className="ic-sentence">
             <ClozeText q={item.q} lang={lang} fill={item.opts[item.a]} />
           </span>
-          <SpeakBtn text={furiPlain(clozeSentence(item))} lang={lang} />
+          <SpeakBtn text={clozeSentence(item)} lang={lang} />
         </div>
         {item.t && <div className="ic-meaning">{item.t}</div>}
       </div>
@@ -251,7 +251,7 @@ export function ItemCard({ item, lang, big }: { item: Item; lang: LangId; big?: 
     <div className={cx('item-card', big && 'big', item.kind)}>
       <div className="ic-head">
         <Tx className="ic-word" s={headOf(item)} lang={lang} />
-        <SpeakBtn text={sayOf(item, lang)} lang={lang} />
+        <SpeakBtn text={sayOf(item)} lang={lang} />
       </div>
       {sub && <div className="ic-rm">{sub}</div>}
       {lang === 'ja' && item.kind === 'char' && isKanaStr(item.w) && (
@@ -275,7 +275,7 @@ export function ItemCard({ item, lang, big }: { item: Item; lang: LangId; big?: 
         <div className="ic-ex">
           <div>
             <Tx s={item.ex.furi ?? item.ex.s} lang={lang} />
-            <SpeakBtn text={item.ex.s} lang={lang} size="sm" />
+            <SpeakBtn text={item.ex.furi ?? item.ex.s} lang={lang} size="sm" />
           </div>
           <small>{item.ex.t}</small>
         </div>
@@ -303,7 +303,7 @@ export function ExampleBox({ item, lang }: { item: VocabItem; lang: LangId }) {
       </div>
       <div className="ex-box-s">
         <Tx s={e.furi ?? e.s} lang={lang} />
-        <SpeakBtn text={e.s} lang={lang} size="sm" />
+        <SpeakBtn text={e.furi ?? e.s} lang={lang} size="sm" />
       </div>
       <small>{e.t}</small>
     </div>

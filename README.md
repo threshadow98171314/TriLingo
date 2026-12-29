@@ -28,6 +28,7 @@ npm run dev      # 開發模式，預設 http://localhost:5173
 npm run build    # 型別檢查＋打包到 dist/（純靜態檔，可放到任何靜態主機）
 npm run preview  # 預覽打包結果
 npm test         # 單元測試
+npm run check:speech  # 檢查日文朗讀有沒有唸錯（只能在有日文語音的 Windows 上跑，見「語音」）
 npm run icons    # 重新產生網站圖示（用電腦上的 Chrome 或 Edge 把 SVG 畫成各種尺寸）
 ```
 
@@ -247,6 +248,7 @@ src/
     fx.ts         特效引擎（單一 canvas 粒子系統＋橫幅、閃光、震動等 DOM 特效）
     perf.ts       特效品質（自動／完整／精簡）：依裝置規格與實測的流暢度決定
     eggs.ts / eggData.ts  彩蛋的觸發方式、效果與清單
+    jaSpeech.ts / enSpeech.ts   朗讀前把容易唸錯的字換成唸得對的寫法（見「語音」）
     tts.ts / sfx.ts   語音朗讀（Web Speech API）、音效（Web Audio 即時合成，不用音檔）
     device.ts     是不是 iPhone、iPad，是不是從主畫面打開（「加到主畫面」說明卡、設定頁的語音提示用）
     dictMemory.ts 真人聽寫記在這台裝置的清單：聽過的句子、待複習的句子（不進存檔）
@@ -265,6 +267,7 @@ src/
 tests/          單元測試（邏輯、出題、填字、內容完整性、雲端合併、彩蛋與隨機獎勵）
 public/         網站圖示（分頁、書籤、手機主畫面）與 manifest；photos/ 是多益 Part 1 的照片，audio/ 是真人聽寫的錄音（見「素材來源」）
 scripts/
+  speech.mjs    檢查日文朗讀（npm run check:speech，要唸哪些句子在 spoken-ja.ts）
   outline.mjs   產生 src/content/gen/（npm run outline；npm test、npm run build 會自動跑，開發伺服器開著時改題目檔會自動更新）
   icons.mjs     產生網站圖示：喵師父的頭放在紫藍漸層的圓角方塊上，輸出 SVG、ICO 與各種尺寸的 PNG
 ```
@@ -346,6 +349,13 @@ deck('ja.n3.bank.home1', '🏠', '家事與日用品', '生活與家庭', jaList
 
 「自動選擇」照好不好聽挑語音（`src/core/tts.ts` 的 `voiceScore`）：Chrome、Edge 的線上自然語音，iPhone、Mac 另外下載的「加強版」「高品質」語音（voiceURI 有 `enhanced`、`premium`）優先；iPhone、Mac 內建的特效聲音（Albert、Bubbles…）和老式合成聲音（Eddy、Grandma…）排最後。設定頁的語音選單也照這個順序；在 iPhone、iPad 上只有內建語音時，設定頁會提示到「設定 → 輔助使用 → 朗讀內容 → 聲音」下載比較自然的版本。
 
+**唸得對不對**：語音只看得到文字，同一個寫法有兩種唸法時只能用猜的，所以交給語音之前會先換成唸得對的寫法。
+
+- **日文**（`src/core/jaSpeech.ts`）：朗讀一律傳標了讀音的「漢字[よみ]」。漢字照原文唸，重音才會對；「一日（いちにち／ついたち）」「市場」「行った（いった／おこなった）」這種有好幾種唸法的字，換成標註的假名（`ALWAYS` 清單，每種語音都換）。Windows 內建的 Haruka、Ayumi、Ichiro、Sayaka 比較舊，常見的字也會唸錯，另外有一張 `WINDOWS` 清單，Chrome、Edge 的線上語音不套用。
+- **英文**（`src/core/enSpeech.ts`）：單獨唸一個字時看不出詞性，動詞 tear 會唸成「眼淚」、動詞 present 會唸成名詞，換成聲音正確的寫法。
+- **聽力題**：聽起來一樣的字（橋／箸、sail／sale、낮다／낫다）不會出現在同一題，聽發音打字也不出分不出來的字（`exercises.ts` 的 `soundKey`）。
+- **檢查**：`npm run check:speech` 把網站會朗讀的一萬五千多句日文交給 Windows 的日文語音唸（不出聲），比對它回報的音和課程標註的讀音，列出唸錯的字；加上 `-- --fix` 會自動收進 `WINDOWS` 清單。新增日文內容後要跑一次。iPhone、Google、Edge 線上語音沒辦法這樣檢查，只能靠 `ALWAYS` 清單。
+
 ## 素材來源
 
 課程的文字、對話、題目和插畫都是原創。以下照片和錄音來自開放授權的素材，各自註明作者。
@@ -369,6 +379,14 @@ deck('ja.n3.bank.home1', '🏠', '家事與日用品', '生活與家庭', jaList
 - 排行榜（需要後端）。
 
 ## 更新紀錄
+
+- **v0.17.5**：語音檢查：日文、英文朗讀唸錯的地方全部修正。
+  - **日文**：以前一律唸假名，重音會不見，「橋」「箸」（はし）還會唸成「わし」；改成唸漢字、容易唸錯的字換成標註的讀音。用 Windows 的日文語音把網站會朗讀的 15,907 句（單字、例句、題目、模擬考聽力、活用特訓、歌曲）全部唸過一遍比對，原本約 8% 的例句有字唸錯，現在 0 句。
+  - **英文**：重音隨詞性改變的字唸成了另一個詞性（動詞 tear、present、refuse、graduate，形容詞 invalid…共 14 個），改成唸課程教的那一個。
+  - **聽力題**：聽起來一樣、拼法不同的字（sail／sale、principal／principle、입／잎、낮다／낫다…）不會再同時出現在選項裡，聽發音打字也不出這種字。
+  - 對話題不再把「A:」「B:」唸出來；真人聽寫裡原始錄音比較小聲的 5 句會提醒調大音量（授權不允許修改錄音）。
+  - **內容**：「梅雨前線」的讀音改正為ばいうぜんせん。
+  - 新增檢查工具 `npm run check:speech`，寫法見「語音」。
 
 - **v0.17.4**：題庫檢查第二批：日文、韓文的單字、例句、說明、觀念文章、模擬考。
   - 三種語言的題目、單字、例句和說明到這一版全部看過一遍（英文與日文的填空、應答題在 v0.17.3）。

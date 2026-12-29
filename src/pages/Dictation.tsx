@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } fr
 import { ResultScreen, type ResultData } from '../components/Result';
 import { Bar, Ruby } from '../components/ui';
 import { META } from '../content';
-import { audioLicense, audioSrc, DICTATION, speakerUrl, type DictItem } from '../content/dictation';
+import { audioLicense, audioSrc, DICTATION, isQuiet, speakerUrl, type DictItem } from '../content/dictation';
 import { loadList, saveList, SEEN_KEY, WEAK_KEY } from '../core/dictMemory';
 import { shuffle } from '../core/rng';
 import { sfx } from '../core/sfx';
@@ -308,7 +308,7 @@ function Round({ lang, items, review, back, onAgain }: { lang: LangId; items: Di
           </button>
         </div>
         <p className={cx('dict-status', fail && 'warn')} role="status">
-          {fail === 'blocked' ? '瀏覽器擋下了自動播放，請按 🔊 播放。' : fail === 'error' ? '錄音載入失敗，請確認網路連線後再按 🔊。' : plays > 0 ? `已播放 ${plays} 次` : '載入錄音中…'}
+          {fail === 'blocked' ? '瀏覽器擋下了自動播放，請按 🔊 播放。' : fail === 'error' ? '錄音載入失敗，請確認網路連線後再按 🔊。' : plays > 0 ? `已播放 ${plays} 次${isQuiet(it) ? '・這段原始錄音比較小聲，可以把音量調大' : ''}` : '載入錄音中…'}
         </p>
 
         <textarea

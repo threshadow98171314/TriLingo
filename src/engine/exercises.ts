@@ -140,13 +140,16 @@ export function front(i: VocabItem, lang: LangId): string {
 /** 解說卡上顯示的完整寫法（日文含振假名標註） */
 export const headOf = (i: VocabItem): string => i.furi ?? i.w;
 
-/** 語音朗讀的文字。日文單字唸假名，避免語音引擎把單獨的漢字唸錯 */
-export function sayOf(i: VocabItem, lang: LangId): string {
-  if (i.say) return i.say;
-  return lang === 'ja' && i.kind === 'word' ? (i.r ?? i.w) : i.w;
-}
+/** 語音朗讀的文字。日文給標了讀音的寫法，哪些字要換成假名由 core/jaSpeech.ts 決定 */
+export const sayOf = (i: VocabItem): string => i.say ?? i.furi ?? i.w;
 
-const soundKey = (i: VocabItem, lang: LangId): string => i.sound ?? sayOf(i, lang);
+/** 拼法不同、聽起來一樣的字，一行一組（日文看讀音就知道，不用列；只差空格的也不用列） */
+const SAME_SOUND = `son sun|aunt ant|meat meet|sweet suite|weather whether|right write|see sea|wait weight|sail sale|bored board|fare fair
+ensure insure|stationary stationery|complement compliment|principal principle|낮다 낫다|입 잎|어떻게 어떡해|재고하다 제고하다`;
+const soundGroup = new Map(SAME_SOUND.split(/[|\n]/).flatMap((g, _, all) => g.split(' ').map((w) => [w, `${all.indexOf(g)}`] as const)));
+
+/** 聽起來一不一樣（橋和箸、sail 和 sale 聽起來一樣，不能放在同一題） */
+export const soundKey = (i: VocabItem): string => i.sound ?? i.r ?? soundGroup.get(i.w) ?? (i.say ?? i.w).replace(/\s/g, '');
 
 /** 拼字題／填字遊戲的格子：英文是字母、日文是假名、韓文是音節 */
 export function cellsOf(i: VocabItem, lang: LangId): string[] | null {
@@ -184,9 +187,9 @@ export function transcriptOf(q: string): string {
 }
 
 function speakOfItem(i: Item, lang: LangId): Speak | undefined {
-  if (isVocab(i)) return { text: sayOf(i, lang), lang };
-  if (i.kind === 'sentence') return { text: i.s, lang };
-  if (i.kind === 'cloze') return { text: furiPlain(clozeSentence(i)), lang };
+  if (isVocab(i)) return { text: sayOf(i), lang };
+  if (i.kind === 'sentence') return { text: i.furi ?? i.s, lang };
+  if (i.kind === 'cloze') return { text: clozeSentence(i), lang };
   return undefined;
 }
 
@@ -310,8 +313,8 @@ export function recall(i: VocabItem, pool: VocabItem[], ctx: Ctx): ChoiceEx {
 /** 聽力：聽發音選意思（字母：聽發音選字） */
 export function listenEx(i: VocabItem, pool: VocabItem[], ctx: Ctx): ChoiceEx {
   const { lang, rng } = ctx;
-  const audio: Speak = { text: sayOf(i, lang), lang };
-  const key = (x: VocabItem) => soundKey(x, lang);
+  const audio: Speak = { text: sayOf(i), lang };
+  const key = soundKey;
   if (i.kind === 'char') {
     const ws = others(pool, i, 3, ctx, (x) => x.w, key);
     return choice(
@@ -360,7 +363,7 @@ export function picEx(i: VocabItem, pool: VocabItem[], ctx: Ctx, mode: 'pic2w' |
         mode: 'w2pic',
         label: '這個字是哪一張圖？',
         prompt: { s: front(i, lang), lang },
-        audio: ctx.canListen ? { text: sayOf(i, lang), lang } : undefined,
+        audio: ctx.canListen ? { text: sayOf(i), lang } : undefined,
         big: i.kind === 'word',
         reveal: reveal(i, lang),
       },
@@ -486,7 +489,7 @@ export function sentenceChoice(i: SentenceItem, pool: Item[], ctx: Ctx, listen: 
       mode: listen ? 'listen' : 's2m',
       label: listen ? '聽句子，選出意思' : '這句話是什麼意思？',
       prompt: { s: i.furi ?? i.s, lang },
-      audio: listen ? { text: i.s, lang } : undefined,
+      audio: listen ? { text: i.furi ?? i.s, lang } : undefined,
       hidePrompt: listen,
       reveal: reveal(i, lang),
     },
@@ -629,7 +632,8 @@ export function typeWordEx(i: VocabItem, pool: VocabItem[], ctx: Ctx, mode: 'm2w
   if (lang !== 'ja' && lang !== 'ko') return null;
   const answer = typedAnswer(i, lang);
   if (!answer) return null;
-  const listen = mode === 'listen' && ctx.canListen;
+  // 光聽聲音分不出是哪一個字的（낮다、낫다），改成看中文打
+  const listen = mode === 'listen' && ctx.canListen && !soundGroup.has(i.w);
   const name = LANG_NAME[lang];
   return {
     t: 'typeword',
@@ -638,7 +642,7 @@ export function typeWordEx(i: VocabItem, pool: VocabItem[], ctx: Ctx, mode: 'm2w
     mode: listen ? 'listen' : 'm2w',
     label: listen ? `聽發音，用${name}打出來` : `用${name}打出這個意思`,
     prompt: listen ? undefined : zh(i.m),
-    audio: listen ? { text: sayOf(i, lang), lang } : undefined,
+    audio: listen ? { text: sayOf(i), lang } : undefined,
     answer,
     // 聽打也帶著：「現在不方便聽」會改成看中文打
     also: i.syn?.length ? i.syn : undefined,
@@ -831,7 +835,7 @@ export function buildListening(items: VocabItem[], poolOf: (i: VocabItem) => Voc
               mode: 'listen',
               label: '聽句子，選出意思',
               prompt: { s: i.ex.furi ?? i.ex.s, lang },
-              audio: { text: i.ex.s, lang },
+              audio: { text: i.ex.furi ?? i.ex.s, lang },
               hidePrompt: true,
               reveal: reveal(i, lang),
             },

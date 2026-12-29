@@ -150,7 +150,7 @@ export function ConceptPage({ lang, id }: { lang: LangId; id: string }) {
                     <Tx s={e.furi ?? e.s} lang={lang} />
                     <small className="muted">{e.t}</small>
                   </div>
-                  <SpeakBtn text={e.s} lang={lang} size="sm" />
+                  <SpeakBtn text={e.furi ?? e.s} lang={lang} size="sm" />
                 </div>
               ))}
             </div>

@@ -2,7 +2,8 @@
 // 有哪些語言的語音取決於瀏覽器與作業系統（Chrome、Edge 內建線上的日語、韓語語音；
 // iPhone、Mac 用系統的語音，可以另外下載比較自然的「加強版」「高品質」語音）。
 import { useSyncExternalStore } from 'react';
-import { furiKana } from '../engine/furigana';
+import { enSpoken, isBasicEnVoice } from './enSpeech';
+import { isBasicJaVoice, jaSpoken } from './jaSpeech';
 import type { LangId } from './types';
 
 const BCP: Record<LangId, string> = { en: 'en-US', ja: 'ja-JP', ko: 'ko-KR' };
@@ -95,11 +96,20 @@ export function scriptLines(text: string): { who: 'M' | 'F' | null; text: string
   });
 }
 
-/** 日文用「漢字[よみ]」標註的文字：唸讀音（交給語音的只有假名，不會唸錯，也不會把括號唸出來） */
-const spoken = (text: string, lang: LangId) => (lang === 'ja' ? furiKana(text) : text);
+/**
+ * 交給語音的文字。日文傳進來的是標了讀音的「漢字[よみ]」，容易唸錯的字會換成假名（jaSpeech.ts）；
+ * 英文有兩種唸法的字會換成唸得對的寫法（enSpeech.ts）。
+ */
+const spoken = (text: string, lang: LangId, voice: VoiceInfo) => {
+  const s = dropLabels(text);
+  return lang === 'ja' ? jaSpoken(s, isBasicJaVoice(voice.name)) : lang === 'en' ? enSpoken(s, isBasicEnVoice(voice.name)) : s;
+};
 
-export function speak(raw: string, lang: LangId, o: { rate?: number } = {}): boolean {
-  const text = spoken(raw, lang);
+/** 「A: …？ B: …。」這種對話題，標示說話的人的字母不唸（韓文的 B 會唸成「비」，聽起來像「下雨」） */
+export const dropLabels = (text: string): string => text.replace(/(^|[.?!。？！]\s*)[ABQ][:：]\s*/g, '$1');
+
+/** 朗讀。日文請傳標了讀音的原文（「漢字[よみ]」），只傳漢字的話，有好幾種唸法的字可能會唸錯 */
+export function speak(text: string, lang: LangId, o: { rate?: number } = {}): boolean {
   const lines = scriptLines(text);
   if (lines) return speakScript(lines, lang, undefined, o.rate);
   const s = synth();
@@ -108,7 +118,7 @@ export function speak(raw: string, lang: LangId, o: { rate?: number } = {}): boo
   if (!voice) return false;
   try {
     s.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(spoken(text, lang, voice));
     u.voice = voice;
     u.lang = voice.lang;
     u.rate = (o.rate ?? 1) * prefs.rate;
@@ -137,10 +147,11 @@ export function speakScript(lines: { who: 'M' | 'F' | null; text: string }[], la
   try {
     s.cancel();
     lines.forEach((l, i) => {
-      const u = new SpeechSynthesisUtterance(spoken(l.text, lang));
       const male = l.who === 'M';
-      u.voice = male ? other : main;
-      u.lang = u.voice.lang;
+      const voice = male ? other : main;
+      const u = new SpeechSynthesisUtterance(spoken(l.text, lang, voice));
+      u.voice = voice;
+      u.lang = voice.lang;
       u.rate = prefs.rate * 0.95 * rate;
       u.pitch = male ? (other === main ? 0.75 : 0.9) : 1.1;
       if (i === lines.length - 1 && onEnd) u.onend = () => onEnd();

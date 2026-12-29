@@ -8,6 +8,7 @@ import { hitOf, norm, searchWords, type SearchEntry, type SearchHit } from '../.
 import type { Save } from '../../core/save';
 import type { LangId } from '../../core/types';
 import { cx } from '../../core/util';
+import { furiFrom } from '../../engine/furigana';
 import { href, replaceUrl, useRoute } from '../../router';
 
 const HINTS: Record<LangId, string[]> = {
@@ -62,7 +63,7 @@ function HitRow({ lang, hit, s }: { lang: LangId; hit: SearchHit; s: Save }) {
       ) : (
         <span className="search-main">{body}</span>
       )}
-      <SpeakBtn text={hit.reading || hit.word} lang={lang} size="sm" />
+      <SpeakBtn text={furiFrom(hit.word, hit.reading)} lang={lang} size="sm" />
     </li>
   );
 }

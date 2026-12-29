@@ -3,7 +3,6 @@ import { useState, type CSSProperties } from 'react';
 import { META, META_LIST } from '../content';
 import { PROVERBS } from '../content/proverbs';
 import { randomTip, TIPS } from '../content/tips';
-import { furiKana } from '../engine/furigana';
 import { LangBadge, Ruby, SpeakBtn, Tx } from './ui';
 
 /** 一句話學三語：三種語言的諺語，每次打開都隨機換一組 */
@@ -26,8 +25,8 @@ export function ProverbCard() {
               <div className="proverb-top">
                 <LangBadge course={c} size="sm" />
                 <span className="speak-pair">
-                  <SpeakBtn text={c.id === 'ja' ? furiKana(p.text) : p.text} lang={c.id} size="sm" />
-                  <SpeakBtn text={c.id === 'ja' ? furiKana(p.text) : p.text} lang={c.id} size="sm" slow />
+                  <SpeakBtn text={p.text} lang={c.id} size="sm" />
+                  <SpeakBtn text={p.text} lang={c.id} size="sm" slow />
                 </span>
               </div>
               <p className="proverb-text">

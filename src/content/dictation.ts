@@ -31,6 +31,10 @@ export interface DictItem {
 const t = (sid: number, text: string, zh: string, by: string, owner: string): DictItem => ({ file: String(sid), sid, text, zh, by, owner, src: 'tatoeba' });
 const p = (vid: string, seg: string, text: string, by: string): DictItem => ({ file: `${vid}-${seg}`, vid, text, by, src: 'pansori' });
 
+/** 原始錄音就比較小聲的句子（平均音量低於 -34 dB）。授權不允許改作，不能把聲音調大，所以在畫面上提醒使用者調音量 */
+const QUIET = new Set(['RMUVo-AZfQM-0248', 'RMUVo-AZfQM-0284', 'jUe7EdiQP1c-0001', 'jUe7EdiQP1c-0004', 'jUe7EdiQP1c-0005']);
+export const isQuiet = (it: DictItem): boolean => QUIET.has(it.file);
+
 export const DICTATION: Record<LangId, DictItem[]> = {
   en: [
     t(324713, "I'll check my schedule.", '我查一下我的行程。', 'CK', 'CK'),

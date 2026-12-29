@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { COURSE_LIST } from '../src/content/all';
 import { en, ja, jaList, ko } from '../src/content/dsl';
 import type { VocabItem } from '../src/core/types';
-import { buildCorpus, corpusOfCourse, examplesOf, matcherOf } from '../src/engine/examples';
+import { buildCorpus, corpusOfCourse, examplesOf, matcherOf, type CorpusEntry } from '../src/engine/examples';
 import { isVocab } from '../src/engine/exercises';
 
 describe('單字清單的更多例句', () => {
@@ -65,12 +65,24 @@ describe('課程裡的例句數量', () => {
     for (const c of COURSE_LIST) {
       const corpus = corpusOfCourse(c);
       const words = c.stages.flatMap((s) => s.units.flatMap((u) => u.items)).filter((i): i is VocabItem => isVocab(i) && i.kind === 'word');
-      const counts = words.map((w) => examplesOf(w, c.id, corpus).length);
+      // 有用到這個字的句子一定含有它開頭的字（英文是開頭三個字母）：先依開頭分好，不用每個字都掃過整個課程的句子
+      const headsOf = (key: string) => (c.id === 'en' ? (key.match(/ \S{3}/g) ?? []) : Array.from(key));
+      const byHead = new Map<string, CorpusEntry[]>();
+      for (const e of corpus)
+        for (const h of new Set(headsOf(e.key))) {
+          const list = byHead.get(h);
+          if (list) list.push(e);
+          else byHead.set(h, [e]);
+        }
+      const headOf = (w: VocabItem) => (c.id === 'en' ? ` ${w.w.toLowerCase().slice(0, 3)}` : Array.from(w.furi ?? w.w)[0]);
+      const near = (w: VocabItem) => byHead.get(headOf(w)) ?? [];
+      const counts = words.map((w) => examplesOf(w, c.id, near(w)).length);
+      // 抽幾十個字確認縮小範圍後的結果和掃過全部句子一樣
+      for (let i = 0; i < words.length; i += 97) expect(counts[i], words[i].w).toBe(examplesOf(words[i], c.id, corpus).length);
       const two = counts.filter((n) => n >= 2).length / counts.length;
       const three = counts.filter((n) => n >= 3).length / counts.length;
       console.log(`${c.id}: ${words.length} 個單字，兩句以上 ${(two * 100).toFixed(0)}%，三句 ${(three * 100).toFixed(0)}%`);
       if (c.id === 'ja') expect(two).toBeGreaterThan(0.3);
     }
-    // 每個字都要掃過整個課程的句子，單字庫變大之後比較花時間；電腦忙（CPU 被其他程式佔用）時會慢好幾倍，上限放寬到 90 秒
-  }, 90_000);
+  }, 30_000);
 });

@@ -341,7 +341,7 @@ export function conjQuestions(rng: Rng, mode: string, n: number): DrillQ[] {
       hint: `${FORM_NAME[f]}・${v.m}`,
       opts: [right, ...sample(wrong, 3, rng)],
       explain: conjExplain(v, f),
-      say: furiKana(right),
+      say: right,
     });
   }
   return out;

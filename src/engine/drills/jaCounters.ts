@@ -1,5 +1,6 @@
 // 助數詞：數字＋量詞的讀音（本、匹、杯會變成ぽん・ぴき・ぱい，人數、日期、時刻有特別念法）。
 // 正確讀音逐一列出；干擾選項是「沒有音變」「音變錯」的念法，並排除也算對的念法（例如 10 本的じっぽん）。
+import { exactKana } from '../../core/jaSpeech';
 import { pick, sample, type Rng } from '../../core/rng';
 import type { DrillQ } from './types';
 
@@ -277,7 +278,7 @@ export function counterQuestion(c: Counter, n: number, rng: Rng): DrillQ {
     hint: `${c.what}・怎麼念？`,
     opts: [right, ...sample(counterWrongs(c, n), 3, rng)],
     explain: c.explain,
-    say: right,
+    say: exactKana(right),
   };
 }
 

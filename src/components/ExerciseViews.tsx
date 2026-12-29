@@ -531,7 +531,7 @@ export function MatchView({ ex, onDone }: { ex: MatchEx; onDone: (wrongIds: stri
 export function TeachView({ ex, lang, autoSpeak }: { ex: TeachEx; lang: LangId; autoSpeak: boolean }) {
   const { item } = ex;
   useEffect(() => {
-    if (autoSpeak) speak(isVocab(item) ? sayOf(item, lang) : item.s, lang);
+    if (autoSpeak) speak(isVocab(item) ? sayOf(item) : (item.furi ?? item.s), lang);
   }, [item, lang, autoSpeak]);
   const tag = item.kind === 'char' ? '新字母' : item.kind === 'sentence' ? '例句' : item.kind === 'phrase' ? '新句子' : '新單字';
   const pic = isVocab(item) && item.kind !== 'char' ? pictureOf(item.m) : undefined;
@@ -569,7 +569,7 @@ export function NoteView({ ex, lang }: { ex: NoteEx; lang: LangId }) {
             <div key={i} className="note-ex">
               <div>
                 <Tx s={e.furi ?? e.s} lang={lang} />
-                <SpeakBtn text={e.s} lang={lang} size="sm" />
+                <SpeakBtn text={e.furi ?? e.s} lang={lang} size="sm" />
               </div>
               <small>{e.t}</small>
             </div>

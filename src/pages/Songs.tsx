@@ -446,7 +446,7 @@ function PlayView({
                 {showZh && l.zh && <small className="lyric-zh">{l.zh}</small>}
               </span>
             </button>
-            <SpeakBtn text={furiPlain(l.ja)} lang="ja" size="sm" slow />
+            <SpeakBtn text={l.ja} lang="ja" size="sm" slow />
           </li>
         ))}
       </ol>

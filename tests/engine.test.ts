@@ -249,31 +249,38 @@ describe('填字遊戲產生器', () => {
 
 // ───────── 出題 ─────────
 
+/**
+ * 要檢查幾百萬次的地方用：條件不成立一樣會讓測試失敗，成立時不花時間
+ * （expect 每次都要準備一整組比對工具，全部課程跑下來要多等半分鐘）。
+ */
+function ok(cond: boolean, msg: string) {
+  if (!cond) throw new Error(msg);
+}
+
 function assertExercise(ex: Exercise, where: string) {
   if (ex.t === 'choice') {
-    expect(ex.options.length, where).toBeGreaterThanOrEqual(2);
-    expect(ex.answer, where).toBeGreaterThanOrEqual(0);
-    expect(ex.answer, where).toBeLessThan(ex.options.length);
-    expect(new Set(ex.options.map((o) => o.s)).size, `${where} 選項重複`).toBe(ex.options.length);
+    ok(ex.options.length >= 2, `${where} 選項不到兩個`);
+    ok(ex.answer >= 0 && ex.answer < ex.options.length, `${where} 答案的位置不對：${ex.answer}`);
+    ok(new Set(ex.options.map((o) => o.s)).size === ex.options.length, `${where} 選項重複：${ex.options.map((o) => o.s).join('／')}`);
     // 看圖選字的題目是圖、照片題（多益 Part 1）是照片，其餘沒有語音的題目一定要有文字
-    if (!ex.audio) expect(ex.prompt ?? ex.pic ?? ex.photo, where).toBeTruthy();
-    if (ex.photo) expect(ex.options.length, `${where} 照片題要有四個選項`).toBe(4);
-    if (ex.hidePrompt) expect(ex.audio, where).toBeTruthy();
+    ok(!!ex.audio || !!(ex.prompt ?? ex.pic ?? ex.photo), `${where} 沒有題目`);
+    ok(!ex.photo || ex.options.length === 4, `${where} 照片題要有四個選項`);
+    ok(!ex.hidePrompt || !!ex.audio, `${where} 藏起題目卻沒有聲音`);
   } else if (ex.t === 'tiles') {
-    expect(ex.answer.length, where).toBeGreaterThanOrEqual(2);
+    ok(ex.answer.length >= 2, `${where} 字卡不到兩張`);
     const bank = [...ex.bank];
     for (const t of ex.answer) {
       const i = bank.indexOf(t);
-      expect(i, `${where} 字卡不足：${t}`).toBeGreaterThanOrEqual(0);
+      ok(i >= 0, `${where} 字卡不足：${t}`);
       bank.splice(i, 1);
     }
   } else if (ex.t === 'type') {
-    expect(ex.accept.length, where).toBeGreaterThan(0);
-    for (const a of ex.accept) expect(a, where).toMatch(/^[a-z']+$/);
+    ok(ex.accept.length > 0, `${where} 沒有答案`);
+    for (const a of ex.accept) ok(/^[a-z']+$/.test(a), `${where} 羅馬拼音的寫法不對：${a}`);
   } else if (ex.t === 'match') {
-    expect(ex.pairs.length, where).toBeGreaterThanOrEqual(3);
-    expect(new Set(ex.pairs.map((p) => p.a.s)).size, where).toBe(ex.pairs.length);
-    expect(new Set(ex.pairs.map((p) => p.b.s)).size, where).toBe(ex.pairs.length);
+    ok(ex.pairs.length >= 3, `${where} 配對不到三組`);
+    ok(new Set(ex.pairs.map((p) => p.a.s)).size === ex.pairs.length, `${where} 左邊重複`);
+    ok(new Set(ex.pairs.map((p) => p.b.s)).size === ex.pairs.length, `${where} 右邊重複`);
   }
 }
 
@@ -286,12 +293,12 @@ describe('出題引擎', () => {
           for (const canListen of [true, false]) {
             for (const seen of [false, true]) {
               const exs = buildLesson(u, l, ctxOf(c.id, 7, canListen), () => seen);
-              expect(exs.length, l.id).toBeGreaterThanOrEqual(4);
+              ok(exs.length >= 4, `${l.id} 題目太少`);
               exs.forEach((ex, i) => assertExercise(ex, `${l.id} #${i}`));
               const graded = exs.filter((e) => e.t !== 'teach' && e.t !== 'note');
-              expect(graded.length, l.id).toBeGreaterThanOrEqual(4);
-              if (!canListen) expect(exs.some((e) => e.t === 'choice' && e.audio), `${l.id} 沒有語音時不該出聽力題`).toBe(false);
-              if (l.boss || seen) expect(exs.some((e) => e.t === 'teach'), l.id).toBe(false);
+              ok(graded.length >= 4, `${l.id} 要作答的題目太少`);
+              ok(canListen || !exs.some((e) => e.t === 'choice' && e.audio), `${l.id} 沒有語音時不該出聽力題`);
+              ok(!(l.boss || seen) || !exs.some((e) => e.t === 'teach'), `${l.id} 不該有教學卡`);
             }
           }
           lessons++;
@@ -311,8 +318,8 @@ describe('出題引擎', () => {
           const taught = new Set(exs.filter((e) => e.t === 'teach').map((e) => (e.t === 'teach' ? e.item.id : '')));
           const asked = new Set(exs.flatMap((e) => (e.t === 'choice' || e.t === 'tiles' || e.t === 'type' ? [e.itemId] : [])));
           for (const id of vocabIds) {
-            expect(taught.has(id), `${id} 沒有教學卡`).toBe(true);
-            expect(asked.has(id), `${id} 沒有被考到`).toBe(true);
+            ok(taught.has(id), `${id} 沒有教學卡`);
+            ok(asked.has(id), `${id} 沒有被考到`);
           }
         }
       }
@@ -472,7 +479,7 @@ describe('出題引擎', () => {
           for (const item of pool) {
             const ms = recog(item, pool, ctxOf(lang, 3)).options.map((o) => o.s);
             for (let a = 0; a < ms.length; a++) {
-              for (let b = a + 1; b < ms.length; b++) expect(sharesSense(ms[a], ms[b]), `${item.id}：${ms[a]}／${ms[b]}`).toBe(false);
+              for (let b = a + 1; b < ms.length; b++) ok(!sharesSense(ms[a], ms[b]), `${item.id}：${ms[a]}／${ms[b]}`);
             }
             n++;
           }

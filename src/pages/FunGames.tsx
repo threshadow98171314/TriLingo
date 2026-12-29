@@ -280,7 +280,7 @@ function SortGame({ lang, rounds, back, onAgain }: { lang: LangId; rounds: Round
                             {!ok && `（→ ${round.buckets.find((x) => x.id === c.bucket)?.title}）`}
                           </small>
                         )}
-                        {checked && <SpeakBtn text={sayOf(c.item, lang)} lang={lang} size="sm" />}
+                        {checked && <SpeakBtn text={sayOf(c.item)} lang={lang} size="sm" />}
                       </button>
                     );
                   })}

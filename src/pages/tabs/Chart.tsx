@@ -95,7 +95,7 @@ export function ChartTab({ lang, s }: { lang: LangId; s: Save }) {
                         return (
                           <td key={ci}>
                             {it && (
-                              <button type="button" className={cx('chart-cell', on && 'on')} onClick={() => speak(sayOf(it, lang), lang)}>
+                              <button type="button" className={cx('chart-cell', on && 'on')} onClick={() => speak(sayOf(it), lang)}>
                                 <b lang={lang}>
                                   {it.w}
                                   {kata && <span className="kata">{kata.w}</span>}

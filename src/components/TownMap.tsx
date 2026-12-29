@@ -64,7 +64,7 @@ function PlacePanel({ lang, stage, ui, s, onClose }: { lang: LangId; stage: Stag
         <div className="grow">
           {name && (
             <h2>
-              <Tx s={headOf(name)} lang={lang} /> <SpeakBtn text={sayOf(name, lang)} lang={lang} />
+              <Tx s={headOf(name)} lang={lang} /> <SpeakBtn text={sayOf(name)} lang={lang} />
             </h2>
           )}
           <p className="muted">{u.title}</p>
@@ -89,7 +89,7 @@ function PlacePanel({ lang, stage, ui, s, onClose }: { lang: LangId; stage: Stag
         {words.map((w) => (
           <li key={w.id}>
             <Tx className="pw-word" s={headOf(w)} lang={lang} />
-            <SpeakBtn text={sayOf(w, lang)} lang={lang} size="sm" />
+            <SpeakBtn text={sayOf(w)} lang={lang} size="sm" />
             <span className="muted">{w.m}</span>
           </li>
         ))}
@@ -104,7 +104,7 @@ function PlacePanel({ lang, stage, ui, s, onClose }: { lang: LangId; stage: Stag
               <Tx s={l.furi ?? l.s} lang={lang} />
               <small className="muted">{l.t}</small>
             </div>
-            <SpeakBtn text={l.s} lang={lang} size="sm" />
+            <SpeakBtn text={l.furi ?? l.s} lang={lang} size="sm" />
           </li>
         ))}
       </ul>

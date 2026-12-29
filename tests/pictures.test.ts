@@ -41,7 +41,7 @@ describe('圖片題出題', () => {
     expect(e.options).toHaveLength(4);
     expect(new Set(e.options.map((o) => o.pic)).size).toBe(4);
     expect(e.options[e.answer].pic).toBe('avatar:🐱');
-    expect(e.audio?.text).toBe('ねこ');
+    expect(e.audio?.text).toBe('猫[ねこ]');
   });
 
   it('看圖選字：題目是圖，選項是原文', () => {

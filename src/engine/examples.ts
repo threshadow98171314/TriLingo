@@ -8,6 +8,8 @@ export interface CorpusEntry {
   ex: Example;
   /** 比對用的文字：日文是含振假名標註的原句（讀音一起比，同字不同音不會配錯），英文是小寫 */
   key: string;
+  /** 日文：去掉振假名的原句（比對只有假名的字） */
+  plain?: string;
 }
 
 /** 例句太長在回饋區塊裡不好讀：超過就不拿來當補充例句 */
@@ -16,7 +18,7 @@ const MAX_LEN: Record<LangId, number> = { ja: 48, ko: 48, en: 110 };
 function entryOf(ex: Example, lang: LangId): CorpusEntry | null {
   if (!ex.t || ex.s.length > MAX_LEN[lang]) return null;
   const key = lang === 'ja' ? (ex.furi ?? ex.s) : lang === 'en' ? ` ${ex.s.toLowerCase().replace(/[^a-z' ]+/g, ' ')} ` : ex.s;
-  return { ex, key };
+  return lang === 'ja' ? { ex, key, plain: furiPlain(key) } : { ex, key };
 }
 
 /** 一個語言所有可以拿來當例句的句子：單字的例句、課文句子、文法說明的例句 */
@@ -70,7 +72,7 @@ export function matcherOf(i: VocabItem, lang: LangId): Matcher | null {
     if (!f.includes('[')) {
       // 只有假名的字：至少三個字才比對（太短會配到別的字裡面）
       if (Array.from(i.w).length < 3) return null;
-      return (e) => furiPlain(e.key).includes(i.w);
+      return (e) => (e.plain ?? furiPlain(e.key)).includes(i.w);
     }
     let needle = f;
     if (f.endsWith('する') && f.indexOf(']') < f.length - 2) needle = f.slice(0, -2);
@@ -83,7 +85,9 @@ export function matcherOf(i: VocabItem, lang: LangId): Matcher | null {
     if (w.length < 3) return null;
     const stem = w.length >= 4 ? w.replace(/(e|y)$/, '') : w;
     const re = new RegExp(` ${esc(stem)}(e|es|ed|d|s|ing|y|ies|ied|ying|er|est|ly)? `);
-    return (e) => re.test(e.key);
+    // 大部分的句子連字首都沒有：先用快的方法擋掉
+    const head = ` ${stem}`;
+    return (e) => e.key.includes(head) && re.test(e.key);
   }
   if (i.w.includes(' ')) return null;
   let stem = i.w;
@@ -104,7 +108,7 @@ export function examplesOf(i: VocabItem, lang: LangId, corpus: CorpusEntry[], ma
   const match = matcherOf(i, lang);
   if (!match) return out;
   const have = new Set(out.map((x) => x.s));
-  const found = corpus.filter((e) => !have.has(e.ex.s) && match(e)).sort((a, b) => a.ex.s.length - b.ex.s.length);
+  const found = corpus.filter((e) => match(e) && !have.has(e.ex.s)).sort((a, b) => a.ex.s.length - b.ex.s.length);
   for (const e of found) {
     if (out.length >= max) break;
     if (have.has(e.ex.s)) continue;

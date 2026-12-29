@@ -251,7 +251,7 @@ function Game({ lang, daily, recent, id, onAgain }: { lang: LangId; daily: boole
           <section className={cx('card wordle-reveal', done)}>
             <b className="wordle-answer">
               <Tx s={headOf(it)} lang={lang} />
-              <SpeakBtn text={sayOf(it, lang)} lang={lang} />
+              <SpeakBtn text={sayOf(it)} lang={lang} />
             </b>
             <p>
               {done === 'win' ? '猜中了！' : '答案是這個字。'}

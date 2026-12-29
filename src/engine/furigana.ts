@@ -28,6 +28,16 @@ export function furiSegs(s: string): FuriSeg[] {
   return out;
 }
 
+/** 由寫法和整個字的讀音拼回標註：食べる＋たべる → 食[た]べる；對不起來就只給讀音 */
+export function furiFrom(word: string, reading: string): string {
+  if (!reading || !hasKanji(word)) return word;
+  const parts = word.match(/[㐀-鿿々]+|[^㐀-鿿々]+/g) ?? [];
+  const m = new RegExp(`^${parts.map((p) => (hasKanji(p) ? '(.+?)' : p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('')}$`).exec(reading);
+  if (!m) return reading;
+  let k = 1;
+  return parts.map((p) => (hasKanji(p) ? `${p}[${m[k++]}]` : p)).join('');
+}
+
 export const hasKanji = (s: string): boolean => /[㐀-鿿々]/.test(s);
 
 /** 只含平假名、片假名與長音符號 */
