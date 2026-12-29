@@ -10,7 +10,7 @@ export interface NewsItem {
   lang?: LangId;
   icon?: string;
   text: string;
-  /** 「去看看」連到哪裡（路由路徑；{lang} 會換成目前的語言） */
+  /** 「去看看」連到哪裡（路由路徑；{lang} 會換成目前的語言，可以出現好幾次） */
   to?: string;
   cta?: string;
 }
@@ -18,6 +18,7 @@ export interface NewsItem {
 export const NEWS: { version: string; items: NewsItem[] } = {
   version: '0.18',
   items: [
+    { icon: '🎯', text: '新題庫：日檢 409 題（助詞、N4～N1 文法、敬語、文脈規定、換句話說、聽解、讀解）和 TOPIK 408 題（文法、詞彙搭配、慣用語、聽力、閱讀），照考試題型分類，不用依序解鎖，每題都有解析', to: '/l/{lang}/s/{lang}.drill', cta: '去題庫' },
     { icon: '🎮', text: '遊樂場的遊戲都可以選 🌱 簡單、⭐ 普通、🔥 困難：越難獎勵越多，困難過關整場 XP ×1.5、金幣也更多。過關的難度會在卡片上亮起來', to: '/l/{lang}/arcade', cta: '去遊樂場' },
     { icon: '🔍', text: '題庫全面檢查：三種語言的題目、例句、翻譯和說明全部看過一遍，兩個答案都說得通的題目、寫反的規則、過時的資訊都改正了' },
     { icon: '🔊', text: '朗讀修正：日文改成看著漢字唸，讀音和重音更準；英文 present、refuse 這種重音隨詞性改變的字也唸對了。聽力題不會再出現兩個聽起來一樣的選項' },

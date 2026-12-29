@@ -379,7 +379,7 @@ function NewsCard({ s }: { s: Save }) {
               )}
             </>
           );
-          return <li key={n.text}>{n.to ? <a href={href(n.to.replace('{lang}', lang))}>{row}</a> : <div>{row}</div>}</li>;
+          return <li key={n.text}>{n.to ? <a href={href(n.to.replaceAll('{lang}', lang))}>{row}</a> : <div>{row}</div>}</li>;
         })}
       </ul>
       {!all && NEWS.items.length > NEWS_SHOWN && (

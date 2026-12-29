@@ -288,6 +288,7 @@ describe('iPhone', () => {
 describe('版面', () => {
   it('同一個 class 不會在最外層單獨定義兩次、display 卻不一樣（後面的會蓋掉前面的：練習題的字卡曾被單字庫的 .bank 排成一直排）', () => {
     const seen = new Map<string, string>();
+    const bare = new Set<string>();
     for (const f of ['styles', 'games', 'shop', 'fx']) {
       const css = readFileSync(`src/${f}.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
       let depth = 0;
@@ -301,6 +302,7 @@ describe('版面', () => {
         } else if (css[i] === '}') {
           depth--;
           // 只看最外層、選擇器只有一個 class 的規則；@media 裡面的、和別的 class 寫在一起的不算（那是刻意覆蓋）
+          if (depth === 0 && /^\.[\w-]+$/.test(sel)) bare.add(sel.slice(1));
           const m = depth === 0 && /^\.[\w-]+$/.test(sel) ? /(?:^|[;\s])display\s*:\s*([^;]+)/.exec(css.slice(start, i)) : null;
           if (m) {
             const v = m[1].trim();
@@ -313,5 +315,11 @@ describe('版面', () => {
       }
     }
     expect(seen.size).toBeGreaterThan(100);
+    // 從資料帶進來、加在別的 class 後面的名稱（關卡樣式、單元種類、語言、狀態）不能單獨寫規則：
+    // 遊樂場的難度按鈕曾經叫 .level，把學習路線的關卡標籤（stage-chip level）也擠成三欄，「五十音」和百分比疊在一起
+    const styles = META_LIST.flatMap((c) => c.stages.map((s) => s.style));
+    const kinds = Object.values(COURSES).flatMap((c) => c.stages.flatMap((s) => s.units.map((u) => u.kind)));
+    const states = ['on', 'ok', 'bad', 'done', 'next', 'locked', 'complete', 'coming', 'right', 'wrong', 'hit', 'near', 'miss', 'win', 'lose', 'busy', 'error'];
+    for (const n of new Set<string>([...styles, ...kinds, 'en', 'ja', 'ko', ...states])) expect(bare.has(n), `.${n} 是修飾用的名稱`).toBe(false);
   });
 });

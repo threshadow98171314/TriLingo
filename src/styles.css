@@ -1267,13 +1267,14 @@ rt {
 .unit-hint {
   font-size: 0.82rem;
 }
+/* 平均分欄，手機上左右才會對稱（固定寬度會靠左，右邊空一塊） */
 .nodes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
   gap: 12px 6px;
 }
 .node {
-  width: 84px;
+  min-width: 0;
   display: grid;
   justify-items: center;
   gap: 4px;
@@ -3857,7 +3858,7 @@ button.dex-tile:hover {
   align-items: flex-start;
   gap: 8px;
   width: min(100%, 560px);
-  margin: 0 auto;
+  margin: 0 auto 12px;
   padding: 8px 12px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--accent) 12%, var(--card));

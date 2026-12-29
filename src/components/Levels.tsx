@@ -50,18 +50,18 @@ function LevelPick({
         const max = maxReward(game, l, lang);
         const cleared = clears[levelKey(id, l, lang)] ?? 0;
         return (
-          <button key={l} type="button" role="radio" aria-checked={value === l} disabled={!!locked[l]} className={cx('level', value === l && 'on')} onClick={() => onChange(l)}>
-            <span className="level-icon" aria-hidden>
+          <button key={l} type="button" role="radio" aria-checked={value === l} disabled={!!locked[l]} className={cx('game-level', value === l && 'on')} onClick={() => onChange(l)}>
+            <span className="game-level-icon" aria-hidden>
               {locked[l] ? '🔒' : LEVEL_INFO[l].icon}
             </span>
-            <span className="level-main">
+            <span className="game-level-main">
               <b>
                 {LEVEL_INFO[l].name}
-                {cleared > 0 && <small className="level-done">✓ 過關 {cleared} 次</small>}
+                {cleared > 0 && <small className="game-level-done">✓ 過關 {cleared} 次</small>}
               </b>
               <small>{locked[l] ?? note(l)}</small>
             </span>
-            <span className="level-gain">
+            <span className="game-level-gain">
               <small>最多</small>
               <b>{sumParts(max.parts)} XP</b>
               {max.coins > 0 && <Coin n={`+${max.coins}`} />}

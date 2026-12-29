@@ -1389,7 +1389,7 @@ button.pcard {
   display: grid;
   gap: 8px;
 }
-.level {
+.game-level {
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: center;
@@ -1401,39 +1401,39 @@ button.pcard {
   color: inherit;
   text-align: left;
 }
-.level.on {
+.game-level.on {
   border-color: var(--lang);
   background: color-mix(in srgb, var(--lang) 16%, var(--card-2));
 }
-.level:disabled {
+.game-level:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
-.level-icon {
+.game-level-icon {
   font-size: 1.3rem;
   line-height: 1;
   text-align: center;
 }
-.level-main {
+.game-level-main {
   display: grid;
   gap: 2px;
   min-width: 0;
 }
-.level-main b {
+.game-level-main b {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 8px;
 }
-.level small {
+.game-level small {
   color: var(--muted);
   line-height: 1.45;
 }
-.level small.level-done {
+.game-level small.game-level-done {
   color: var(--ok);
   font-weight: 700;
 }
-.level-gain {
+.game-level-gain {
   display: grid;
   justify-items: end;
   gap: 1px;
