@@ -20,7 +20,7 @@ describe('分類大挑戰的主題表', () => {
       expect(t.clash.every((c) => TOPICS.some((x) => x.id === c)), t.id).toBe(true);
     }
     expect(new Set(TOPICS.map((t) => t.id)).size).toBe(TOPICS.length);
-    expect(TOPICS.length).toBeLessThanOrEqual(30);
+    expect(TOPICS.length).toBeLessThanOrEqual(31); // 每個主題一個位元
   });
 
   it('意思帶（說明）的不會認錯主題', () => {

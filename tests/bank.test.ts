@@ -89,7 +89,8 @@ describe('單字庫', () => {
       // 情境小鎮是用學過的字練情境對話，本來就會和單字庫重複，不算
       const units = c.stages.filter((st) => st.style !== 'town').flatMap((st) => st.units);
       const elsewhere = new Map<string, string>();
-      for (const u of units.filter((x) => !x.bank)) for (const i of u.items) if ('w' in i) elsewhere.set(i.w, u.id);
+      // 字母單元的音節只是練發音（국 guk），不是單字「湯」
+      for (const u of units.filter((x) => !x.bank)) for (const i of u.items) if ('w' in i && i.kind !== 'char') elsewhere.set(i.w, u.id);
       const seen = new Map<string, string>();
       for (const u of units.filter((x) => x.bank)) {
         for (const i of u.items) {

@@ -322,4 +322,13 @@ describe('版面', () => {
     const states = ['on', 'ok', 'bad', 'done', 'next', 'locked', 'complete', 'coming', 'right', 'wrong', 'hit', 'near', 'miss', 'win', 'lose', 'busy', 'error'];
     for (const n of new Set<string>([...styles, ...kinds, 'en', 'ja', 'ko', ...states])) expect(bare.has(n), `.${n} 是修飾用的名稱`).toBe(false);
   });
+
+  it('整頁的容器會裁掉左右超出的部分：進場動畫、PERFECT 印章不會把手機頁面撐寬', () => {
+    const css = readFileSync('src/styles.css', 'utf8').replace(/\r/g, '');
+    for (const sel of ['.session,\n.game-page', '.result']) {
+      const at = css.indexOf(`\n${sel} {\n`);
+      expect(at, sel).toBeGreaterThan(0);
+      expect(css.slice(at, css.indexOf('}', at)), sel).toContain('overflow-x: clip;');
+    }
+  });
 });

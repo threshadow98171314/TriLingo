@@ -304,6 +304,7 @@ const KO: CourseMeta = {
     }),
     stage({
       id: 'ko.k1',
+      fresh: '0.18',
       short: '初級 1',
       title: '初級 1',
       subtitle: 'TOPIK 1 級',
@@ -314,6 +315,7 @@ const KO: CourseMeta = {
     }),
     stage({
       id: 'ko.k2',
+      fresh: '0.18',
       short: '初級 2',
       title: '初級 2',
       subtitle: 'TOPIK 2 級',
@@ -324,7 +326,7 @@ const KO: CourseMeta = {
     }),
     stage({
       id: 'ko.k3',
-      fresh: '0.15',
+      fresh: '0.18',
       short: '中級 1',
       title: '中級 1',
       subtitle: 'TOPIK 3 級',
@@ -335,7 +337,7 @@ const KO: CourseMeta = {
     }),
     stage({
       id: 'ko.k4',
-      fresh: '0.15',
+      fresh: '0.18',
       short: '中級 2',
       title: '中級 2',
       subtitle: 'TOPIK 4 級',
@@ -346,7 +348,7 @@ const KO: CourseMeta = {
     }),
     stage({
       id: 'ko.k5',
-      fresh: '0.15',
+      fresh: '0.18',
       short: '高級 1',
       title: '高級 1',
       subtitle: 'TOPIK 5 級',

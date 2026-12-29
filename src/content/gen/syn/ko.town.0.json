@@ -1,9 +1,14 @@
 {
+"ko.town.station:지하철":[["전철","電車；地鐵"]],
+"ko.town.konbini:봉투":[["자루","袋子；（一）枝（筆）"]],
 "ko.town.konbini:계산":[["계산하다","結帳；計算"]],
 "ko.town.hotel:예약":[["예약하다","預約"]],
 "ko.town.bank:계좌":[["통장","存摺；帳戶"]],
+"ko.town.restaurant:메뉴판":[["메뉴","菜單；菜色"]],
 "ko.town.office:출근":[["출근하다","上班"],["근무","工作；上班"]],
 "ko.town.office:퇴근":[["퇴근하다","下班"]],
+"ko.town.supermarket:마트":[["슈퍼마켓","超市"]],
+"ko.town.supermarket:계란":[["달걀","雞蛋"]],
 "ko.town.library:반납":[["돌려주다","歸還"]],
 "ko.town.school:숙제":[["과제","作業；課題"]],
 "ko.town.park:산책":[["산책하다","散步"]]

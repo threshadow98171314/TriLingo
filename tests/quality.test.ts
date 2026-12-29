@@ -167,6 +167,13 @@ describe('讀音', () => {
       ['발 없는 말이 천 리 간다', 'bal eomneun mari cheolli ganda'],
       ['개구리 올챙이 적 생각 못 한다', 'gaeguri olchaengi jeok saenggak mo tanda'],
       ['출산율', 'chulsannyul'],
+      ['나뭇잎', 'namunnip'],
+      ['첫인상', 'cheodinsang'],
+      ['낯익다', 'nannikda'],
+      ['그림엽서', 'geurimnyeopseo'],
+      ['느닷없이', 'neudadeopsi'],
+      ['값어치', 'gabeochi'],
+      ['집안일', 'jibannil'],
     ]);
     const bad: string[] = [];
     for (const it of items(byLang('ko'))) {

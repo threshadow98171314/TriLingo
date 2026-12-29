@@ -916,6 +916,8 @@ rt {
     grid-row: 2;
     align-self: start;
     font-size: 1.22rem;
+    /* 分兩行時平均斷開，不會剩一個字掉到下一行 */
+    text-wrap: balance;
   }
   .hero-chips {
     grid-column: 1 / -1;
@@ -2136,6 +2138,8 @@ button.dex-tile:hover {
   display: grid;
   place-items: center;
   padding: 20px 16px;
+  /* PERFECT 印章是從三倍大縮回來的：不裁掉的話，手機的頁面會被撐寬一秒，升階視窗也跟著變寬 */
+  overflow-x: clip;
 }
 .result-card {
   width: min(100%, 480px);
@@ -2969,6 +2973,15 @@ button.dex-tile:hover {
 .seg.small button {
   padding: 6px 12px;
   white-space: nowrap;
+}
+/* 很窄的手機：五十音表的三個切換鈕收小內距和間隔才放得下 */
+@media (max-width: 340px) {
+  .chart-mode {
+    gap: 6px;
+  }
+  .seg.small.chart-mode button {
+    padding-inline: 8px;
+  }
 }
 .set-actions {
   display: flex;

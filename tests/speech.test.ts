@@ -120,8 +120,8 @@ describe('聽力題', () => {
       if (old && soundKey(old) !== soundKey(i)) missed.push(`${old.w}／${i.w}`);
       seen.set(k, old ?? i);
     }
-    // 천[천]、체온[체온] 只是羅馬拼音寫起來一樣
-    expect([...new Set(missed)]).toEqual(['천／체온']);
+    // 천[천] 和 체온[체온]、글[글] 和 가을[가을] 只是羅馬拼音寫起來一樣
+    expect([...new Set(missed)].sort()).toEqual(['글／가을', '천／체온']);
   });
 
   it('聽發音打字：聽不出是哪個字的，改成看中文打', () => {
