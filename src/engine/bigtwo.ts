@@ -4,10 +4,10 @@
 // 五張牌型的大小：順子 < 葫蘆 < 鐵支 < 同花順；只能用同樣張數的牌壓。
 // 順子不能有 2，A 只能當最大（10 J Q K A）。拿到梅花 3 的人先出，第一手一定要包含梅花 3。
 // 學語言的規則：玩家出牌前要答題；跟牌時答錯就算過，自己起手時答錯只能出最小的一張。
+import type { GameLevel } from '../core/gameLevels';
 import type { Rng } from '../core/rng';
 import { dealHands, removeCards, sameCard, type Card, type Suit } from './cards';
 
-export type BigTwoLevel = 'easy' | 'normal' | 'hard';
 export type ComboKind = 'single' | 'pair' | 'straight' | 'fullhouse' | 'four' | 'straightflush';
 
 export const COMBO_NAME: Record<ComboKind, string> = {
@@ -196,7 +196,7 @@ function breaks(hand: Card[], combo: Combo): number {
  * 簡單：常常隨便出；普通：出剛好壓得過的最小牌型、盡量不拆對子；
  * 困難：起手時先出五張牌型、有人快出完時改用大牌擋。
  */
-export function aiChoose(st: BigTwoState, p: number, level: BigTwoLevel, rng: Rng): Card[] | null {
+export function aiChoose(st: BigTwoState, p: number, level: GameLevel, rng: Rng): Card[] | null {
   const plays = legalPlays(st, p);
   if (!plays.length) return null;
   const hand = st.hands[p];

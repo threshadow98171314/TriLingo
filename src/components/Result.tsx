@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { META } from '../content';
 import { randomTip, TIPS } from '../content/tips';
 import { fx } from '../core/fx';
+import { LEVEL_INFO } from '../core/gameLevels';
 import { getSave } from '../core/store';
 import { promoState } from '../core/promo';
 import { rankOf, TIERS } from '../core/ranks';
@@ -25,6 +26,10 @@ export interface ResultData {
   backLabel?: string;
   next?: { label: string; to: string };
   again?: { label: string; run: () => void };
+  /** 遊樂場：換難度 */
+  menu?: { label: string; run: () => void };
+  /** 遊樂場：過關條件（沒過關時顯示） */
+  goal?: string;
   /** 統計數字下面的額外內容，例如真人聽寫的逐句檢討 */
   extra?: ReactNode;
 }
@@ -112,6 +117,11 @@ export function ResultScreen({ data, lang }: { data: ResultData; lang: LangId })
         <div className="result-emoji">{data.emoji}</div>
         <h1>{data.headline}</h1>
         {data.sub && <p className="muted">{data.sub}</p>}
+        {o.level && !o.clear && data.goal && (
+          <p className="result-goal">
+            「{LEVEL_INFO[o.level].name}」的過關條件：{data.goal}
+          </p>
+        )}
         {o.stars > 0 && <Stars n={o.stars} className="lg pop" />}
 
         <div className="result-xp">
@@ -160,6 +170,11 @@ export function ResultScreen({ data, lang }: { data: ResultData; lang: LangId })
         </div>
 
         <div className="result-extras">
+          {o.level && o.clear && (
+            <span className="chip ok">
+              {LEVEL_INFO[o.level].icon} {LEVEL_INFO[o.level].name}過關
+            </span>
+          )}
           {o.record && <span className="chip gold">🏅 刷新個人紀錄</span>}
           {r.streakExtended && <span className="chip fire">🔥 連續學習 {r.streak} 天</span>}
           {o.lucky && <span className="chip gold lucky">🍀 幸運星：XP 加倍</span>}
@@ -179,6 +194,11 @@ export function ResultScreen({ data, lang }: { data: ResultData; lang: LangId })
           {data.again && (
             <button type="button" className="btn" onClick={data.again.run}>
               {data.again.label}
+            </button>
+          )}
+          {data.menu && (
+            <button type="button" className="btn" onClick={data.menu.run}>
+              {data.menu.label}
             </button>
           )}
           {data.next ? (

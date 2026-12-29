@@ -4,11 +4,15 @@
 import type { ClozeItem, GrammarNote, Item, LangId, Lesson, QaItem, SentenceItem, Syn, Unit, VocabItem } from '../core/types';
 import { sample, shuffle, type Rng } from '../core/rng';
 import { chunkEven } from '../core/util';
-import { confusableReadings, furiPlain, hasKanji, isKanaStr } from './furigana';
-import { isHangulStr } from './hangul';
-import { PICTURE_IDS, pictureName, pictureOf } from './pictures';
+import { confusableReadings, furiPlain, hasKanji } from './furigana';
+import { fitsPicture, PICTURE_IDS, pictureName, pictureOf, picturesAlike } from './pictures';
+import { cellsOf, cleanTokens, clozeSentence, front, hasSoundTwin, isVocab, LANG_NAME, optionLines, sayOf, soundKey, transcriptOf } from './item';
 import { readingOf } from './jaInput';
+import { senses, sharesSense, taggedSenses } from './sameMeaning';
 import { checkTyped } from './typing';
+
+export * from './item';
+export { sharesSense };
 
 export interface Txt {
   s: string;
@@ -19,6 +23,10 @@ export interface Txt {
 export interface Speak {
   text: string;
   lang: LangId;
+  /** 語速（預設 1） */
+  rate?: number;
+  /** 作答前還可以重播幾次（沒有設就不限；聽力特訓的困難難度會限制） */
+  replays?: number;
 }
 /** 作答後顯示的解說 */
 export interface Reveal {
@@ -53,6 +61,8 @@ export interface TilesEx {
   itemId: string;
   mode: 'spell' | 'build';
   label: string;
+  /** 看圖拼字：題目的圖 */
+  pic?: string;
   prompt: Txt;
   answer: string[];
   bank: string[];
@@ -83,6 +93,8 @@ export interface TypeWordEx {
   answer: string;
   /** 看中文打的時候，打這些意思相同的其他說法也算對（聽打不算：要打出聽到的字） */
   also?: Syn[];
+  /** 沒有提示、只能打一次（打字特訓的困難難度） */
+  strict?: boolean;
   /** 現在不方便打字時，改出這題選擇題 */
   fallback: ChoiceEx;
   reveal: Reveal;
@@ -111,80 +123,13 @@ export interface Ctx {
   canListen: boolean;
   /** 出打字題（日文、韓文；設定可關閉，需要該語言的輸入法） */
   typing?: boolean;
+  /** 單字選擇題有幾個錯的選項（預設 3） */
+  wrong?: number;
+  /** 備用的字：給的字裡湊不滿錯的選項時（意思太接近的不能用），依序從這幾批裡找 */
+  spare?: () => VocabItem[][];
 }
-
-export const LANG_NAME: Record<LangId, string> = { en: '英文', ja: '日文', ko: '韓文' };
-
-/** 選項代號 (A)、(B)…（多益 Part 1 照片題用聽的選項） */
-export const optLetter = (i: number) => `(${String.fromCharCode(65 + i)})`;
-
-/** 照片題要唸的稿：一行一個選項，前面加上代號，用同一個聲音依序唸（格式和模擬考的聽力稿一樣） */
-export const optionLines = (opts: string[]): string[] => opts.map((o, i) => `F: ${optLetter(i)} ${o}`);
 
 const zh = (s: string): Txt => ({ s, lang: 'zh' });
-
-// ───────── 項目的各種「面」 ─────────
-
-export const isVocab = (i: Item): i is VocabItem => i.kind === 'char' || i.kind === 'word' || i.kind === 'phrase';
-
-/**
- * 題目與選項上顯示的原文。
- * 日文單字只顯示假名：漢字會把意思直接洩漏給中文母語者，真正要練的是「聲音 ↔ 意思」。
- * 日文短句則顯示漢字＋振假名，整串假名反而難讀。
- */
-export function front(i: VocabItem, lang: LangId): string {
-  if (lang !== 'ja') return i.w;
-  return i.kind === 'word' ? (i.r ?? i.w) : (i.furi ?? i.w);
-}
-
-/** 解說卡上顯示的完整寫法（日文含振假名標註） */
-export const headOf = (i: VocabItem): string => i.furi ?? i.w;
-
-/** 語音朗讀的文字。日文給標了讀音的寫法，哪些字要換成假名由 core/jaSpeech.ts 決定 */
-export const sayOf = (i: VocabItem): string => i.say ?? i.furi ?? i.w;
-
-/** 拼法不同、聽起來一樣的字，一行一組（日文看讀音就知道，不用列；只差空格的也不用列） */
-const SAME_SOUND = `son sun|aunt ant|meat meet|sweet suite|weather whether|right write|see sea|wait weight|sail sale|bored board|fare fair
-ensure insure|stationary stationery|complement compliment|principal principle|낮다 낫다|입 잎|어떻게 어떡해|재고하다 제고하다`;
-const soundGroup = new Map(SAME_SOUND.split(/[|\n]/).flatMap((g, _, all) => g.split(' ').map((w) => [w, `${all.indexOf(g)}`] as const)));
-
-/** 聽起來一不一樣（橋和箸、sail 和 sale 聽起來一樣，不能放在同一題） */
-export const soundKey = (i: VocabItem): string => i.sound ?? i.r ?? soundGroup.get(i.w) ?? (i.say ?? i.w).replace(/\s/g, '');
-
-/** 拼字題／填字遊戲的格子：英文是字母、日文是假名、韓文是音節 */
-export function cellsOf(i: VocabItem, lang: LangId): string[] | null {
-  if (i.kind === 'char') return null;
-  if (lang === 'en') return /^[A-Za-z]+$/.test(i.w) ? Array.from(i.w.toLowerCase()) : null;
-  if (lang === 'ja') {
-    const r = i.r ?? i.w;
-    return isKanaStr(r) ? Array.from(r) : null;
-  }
-  return isHangulStr(i.w) ? Array.from(i.w) : null;
-}
-
-const stripPunct = (s: string): string => s.replace(/[。．.?？!！、,，]+$/u, '');
-
-/** 句子重組題的字卡：去掉標點 */
-export function cleanTokens(tokens: string[]): string[] {
-  return tokens.map(stripPunct).filter(Boolean);
-}
-
-/** 克漏字填入答案後的完整句子 */
-export function clozeFilled(i: ClozeItem): string {
-  return i.q.replace('___', i.opts[i.a]);
-}
-
-/** 填好答案、去掉（中文提示）的句子：拿來朗讀、排句子重組。例如多益 Part 1 的（照片：…） */
-export function clozeSentence(i: ClozeItem): string {
-  return clozeFilled(i)
-    .replace(/（[^）]*）/g, '')
-    .trim();
-}
-
-/** 對話稿給人看的版本：「M: 」「F: 」換成「男：」「女：」 */
-export function transcriptOf(q: string): string {
-  return q.replace(/^M: /gm, '男：').replace(/^F: /gm, '女：');
-}
 
 function speakOfItem(i: Item, lang: LangId): Speak | undefined {
   if (isVocab(i)) return { text: sayOf(i), lang };
@@ -197,24 +142,6 @@ const reveal = (i: Item, lang: LangId, explain?: string): Reveal => ({ item: i, 
 
 // ───────── 選擇題 ─────────
 
-/** 「不好意思；對不起」這種用「；」分開的幾個意思 */
-const senses = (s: string): string[] =>
-  s
-    .split(/[；;]/)
-    .map((x) => x.trim())
-    .filter(Boolean);
-/** 兩段文字有沒有共同的意思（完全相同也算） */
-export const sharesSense = (a: string, b: string): boolean => {
-  const sa = senses(a);
-  return a === b || senses(b).some((x) => sa.includes(x));
-};
-/** 說明單字本身的標記（語體、自他動詞）：寫在最後面時每一個意思都適用，例如「在；來；去（尊敬語）」 */
-const WORD_TAG = /（(?:尊敬語|謙讓語|自動詞|他動詞)）$/;
-const taggedSenses = (s: string): string[] => {
-  const tag = s.match(WORD_TAG)?.[0];
-  const all = senses(s);
-  return tag ? all.map((x) => (WORD_TAG.test(x) ? x : x + tag)) : all;
-};
 /** other 有沒有 prompt 的每一個意思（other 可以再多其他意思）；語體、自他動詞也要一樣：「來」不接受 いらっしゃる（尊敬語） */
 export const coversSenses = (prompt: string, other: string): boolean => {
   const so = taggedSenses(other);
@@ -225,7 +152,8 @@ export const coversSenses = (prompt: string, other: string): boolean => {
 /**
  * 挑干擾選項。label 是選項上顯示的文字；
  * key 是「題目那一面」的值：和正解 key 相同的項目會讓題目有兩個正確答案，必須排除。
- * 只要有一個意思相同就算相同：すみません「不好意思；對不起」和ごめんなさい「對不起」不會同時出現在「對不起」的選項裡。
+ * 只要有一個意思相同就算相同（意思一樣的說法列在 sameMeaning.ts）：
+ * すみません「不好意思；對不起」和ごめんなさい「對不起」、「商品」和「產品」都不會放在同一題。
  */
 function others(
   pool: VocabItem[],
@@ -237,21 +165,42 @@ function others(
 ): VocabItem[] {
   const used = [label(ans)];
   const k = key(ans);
-  const cands = shuffle(
-    pool.filter((c) => c.id !== ans.id),
-    ctx.rng,
-  );
-  // 同類型（字母／單字／短句）優先，才不會一眼看出答案
-  cands.sort((a, b) => Number(b.kind === ans.kind) - Number(a.kind === ans.kind));
   const out: VocabItem[] = [];
-  for (const c of cands) {
-    const l = label(c);
-    if (used.some((u) => sharesSense(u, l)) || sharesSense(key(c), k)) continue;
-    used.push(l);
-    out.push(c);
-    if (out.length >= n) break;
+  const take = (from: VocabItem[]) => {
+    const cands = shuffle(
+      from.filter((c) => c.id !== ans.id),
+      ctx.rng,
+    );
+    // 同類型（字母／單字／短句）優先，才不會一眼看出答案
+    cands.sort((a, b) => Number(b.kind === ans.kind) - Number(a.kind === ans.kind));
+    for (const c of cands) {
+      if (out.length >= n) return;
+      const l = label(c);
+      if (used.some((u) => sharesSense(u, l)) || sharesSense(key(c), k)) continue;
+      used.push(l);
+      out.push(c);
+    }
+  };
+  take(pool);
+  if (out.length < n) {
+    // 備用的字範圍很大：字母只配字母、單字只配單字
+    const alike = (c: VocabItem) => (c.kind === 'char') === (ans.kind === 'char');
+    for (const list of ctx.spare?.() ?? []) {
+      take(list.filter(alike));
+      if (out.length >= n) break;
+    }
   }
   return out;
+}
+
+const wrongs = (ctx: Ctx): number => ctx.wrong ?? 3;
+
+/**
+ * 真假快判：從 lists 裡挑一個「不是這個字」的意思（先找第一批，找不到再找下一批）。
+ * 同音字（はし：筷子、橋）、意思相同的字都不能用，不然按「不對」反而是錯的。
+ */
+export function wrongMeaning(i: VocabItem, lists: VocabItem[][], ctx: Ctx): string | null {
+  return others(lists[0] ?? [], i, 1, { ...ctx, spare: () => lists.slice(1) }, (x) => x.m, (x) => front(x, ctx.lang))[0]?.m ?? null;
 }
 
 function choice(base: Omit<ChoiceEx, 't' | 'options' | 'answer'>, correct: Txt, wrong: Txt[], rng: Rng): ChoiceEx {
@@ -272,7 +221,7 @@ const rm = (i: VocabItem): Txt => ({ s: i.rm ?? i.m, lang: 'en' });
 export function recog(i: VocabItem, pool: VocabItem[], ctx: Ctx): ChoiceEx {
   const { lang, rng } = ctx;
   if (i.kind === 'char') {
-    const ws = others(pool, i, 3, ctx, (x) => x.rm ?? x.m, (x) => x.w);
+    const ws = others(pool, i, wrongs(ctx), ctx, (x) => x.rm ?? x.m, (x) => x.w);
     return choice(
       { itemId: i.id, mode: 'w2m', label: '這個字怎麼唸？', prompt: { s: i.w, lang }, big: true, reveal: reveal(i, lang) },
       rm(i),
@@ -280,7 +229,7 @@ export function recog(i: VocabItem, pool: VocabItem[], ctx: Ctx): ChoiceEx {
       rng,
     );
   }
-  const ws = others(pool, i, 3, ctx, (x) => x.m, (x) => front(x, lang));
+  const ws = others(pool, i, wrongs(ctx), ctx, (x) => x.m, (x) => front(x, lang));
   return choice(
     { itemId: i.id, mode: 'w2m', label: '這是什麼意思？', prompt: { s: front(i, lang), lang }, big: i.kind === 'word', reveal: reveal(i, lang) },
     zh(i.m),
@@ -293,7 +242,7 @@ export function recog(i: VocabItem, pool: VocabItem[], ctx: Ctx): ChoiceEx {
 export function recall(i: VocabItem, pool: VocabItem[], ctx: Ctx): ChoiceEx {
   const { lang, rng } = ctx;
   if (i.kind === 'char') {
-    const ws = others(pool, i, 3, ctx, (x) => x.w, (x) => x.rm ?? x.m);
+    const ws = others(pool, i, wrongs(ctx), ctx, (x) => x.w, (x) => x.rm ?? x.m);
     return choice(
       { itemId: i.id, mode: 'm2w', label: '選出對應的字', prompt: rm(i), big: true, reveal: reveal(i, lang) },
       { s: i.w, lang },
@@ -301,7 +250,7 @@ export function recall(i: VocabItem, pool: VocabItem[], ctx: Ctx): ChoiceEx {
       rng,
     );
   }
-  const ws = others(pool, i, 3, ctx, (x) => front(x, lang), (x) => x.m);
+  const ws = others(pool, i, wrongs(ctx), ctx, (x) => front(x, lang), (x) => x.m);
   return choice(
     { itemId: i.id, mode: 'm2w', label: `選出對應的${LANG_NAME[lang]}`, prompt: zh(i.m), reveal: reveal(i, lang) },
     { s: front(i, lang), lang },
@@ -316,7 +265,7 @@ export function listenEx(i: VocabItem, pool: VocabItem[], ctx: Ctx): ChoiceEx {
   const audio: Speak = { text: sayOf(i), lang };
   const key = soundKey;
   if (i.kind === 'char') {
-    const ws = others(pool, i, 3, ctx, (x) => x.w, key);
+    const ws = others(pool, i, wrongs(ctx), ctx, (x) => x.w, key);
     return choice(
       { itemId: i.id, mode: 'listen', label: '聽發音，選出對應的字', audio, reveal: reveal(i, lang) },
       { s: i.w, lang },
@@ -324,7 +273,7 @@ export function listenEx(i: VocabItem, pool: VocabItem[], ctx: Ctx): ChoiceEx {
       rng,
     );
   }
-  const ws = others(pool, i, 3, ctx, (x) => x.m, key);
+  const ws = others(pool, i, wrongs(ctx), ctx, (x) => x.m, key);
   return choice(
     {
       itemId: i.id,
@@ -352,11 +301,12 @@ export function picEx(i: VocabItem, pool: VocabItem[], ctx: Ctx, mode: 'pic2w' |
   if (!pic) return null;
   const { lang, rng } = ctx;
   if (mode === 'w2pic') {
-    // 干擾圖：意思不同的其他圖
-    const wrong = shuffle(
-      PICTURE_IDS.filter((id) => id !== pic),
-      rng,
-    ).slice(0, 3);
+    // 干擾圖：意思不同、不會分不清楚的其他圖
+    const wrong: string[] = [];
+    for (const id of shuffle(PICTURE_IDS, rng)) {
+      if (wrong.length >= wrongs(ctx)) break;
+      if (![pic, ...wrong].some((p) => picturesAlike(p, id))) wrong.push(id);
+    }
     return choice(
       {
         itemId: i.id,
@@ -372,7 +322,16 @@ export function picEx(i: VocabItem, pool: VocabItem[], ctx: Ctx, mode: 'pic2w' |
       rng,
     );
   }
-  const ws = others(pool, i, 3, ctx, (x) => front(x, lang), (x) => pictureOf(x.m) ?? x.m);
+  const fits = (x: VocabItem) => fitsPicture(x.m, pic);
+  const spare = () => (ctx.spare?.() ?? []).map((list) => list.filter((x) => !fits(x)));
+  const ws = others(
+    pool.filter((x) => !fits(x)),
+    i,
+    wrongs(ctx),
+    { ...ctx, spare },
+    (x) => front(x, lang),
+    (x) => x.m,
+  );
   if (ws.length < 2) return null;
   return choice(
     { itemId: i.id, mode: 'pic2w', label: `這是什麼？選出對應的${LANG_NAME[lang]}`, pic, reveal: reveal(i, lang) },
@@ -398,7 +357,7 @@ export function readingEx(i: VocabItem, pool: VocabItem[], ctx: Ctx): ChoiceEx |
   )
     .map((x) => x.r!)
     .filter((r) => !used.has(r));
-  const wrong = [...near, ...rest].slice(0, 3);
+  const wrong = [...near, ...rest].slice(0, wrongs(ctx));
   if (wrong.length < 2) return null;
   return choice(
     { itemId: i.id, mode: 'w2r', label: '這個字怎麼唸？', prompt: { s: i.w, lang: 'ja' }, big: true, reveal: reveal(i, 'ja') },
@@ -633,7 +592,7 @@ export function typeWordEx(i: VocabItem, pool: VocabItem[], ctx: Ctx, mode: 'm2w
   const answer = typedAnswer(i, lang);
   if (!answer) return null;
   // 光聽聲音分不出是哪一個字的（낮다、낫다），改成看中文打
-  const listen = mode === 'listen' && ctx.canListen && !soundGroup.has(i.w);
+  const listen = mode === 'listen' && ctx.canListen && !hasSoundTwin(i);
   const name = LANG_NAME[lang];
   return {
     t: 'typeword',
@@ -651,19 +610,21 @@ export function typeWordEx(i: VocabItem, pool: VocabItem[], ctx: Ctx, mode: 'm2w
   };
 }
 
-export function matchEx(items: VocabItem[], ctx: Ctx): MatchEx | null {
+/** 配對時「意思」那一面顯示的文字：字母是羅馬拼音 */
+export const backOf = (i: VocabItem): string => (i.kind === 'char' ? (i.rm ?? i.m) : i.m);
+
+/** 兩個字能不能放在同一個配對盤面：寫法（日文是假名）、意思只要有一邊分不出來就不行 */
+export const pairable = (a: VocabItem, b: VocabItem, lang: LangId): boolean => front(a, lang) !== front(b, lang) && !sharesSense(backOf(a), backOf(b));
+
+/** 配對題：從 items 依序挑出最多 max 組，意思太接近的只留一個 */
+export function matchEx(items: VocabItem[], ctx: Ctx, max = items.length): MatchEx | null {
   const { lang } = ctx;
-  const as = new Set<string>();
-  const bs = new Set<string>();
-  const pairs: MatchEx['pairs'] = [];
+  const used: VocabItem[] = [];
   for (const i of items) {
-    const a = front(i, lang);
-    const b = i.kind === 'char' ? (i.rm ?? i.m) : i.m;
-    if (as.has(a) || bs.has(b)) continue;
-    as.add(a);
-    bs.add(b);
-    pairs.push({ itemId: i.id, a: { s: a, lang }, b: i.kind === 'char' ? { s: b, lang: 'en' } : zh(b) });
+    if (used.length >= max) break;
+    if (used.every((u) => pairable(u, i, lang))) used.push(i);
   }
+  const pairs = used.map((i) => ({ itemId: i.id, a: { s: front(i, lang), lang }, b: i.kind === 'char' ? { s: backOf(i), lang: 'en' as const } : zh(i.m) }));
   return pairs.length >= 3 ? { t: 'match', label: '把對應的配成一對', pairs } : null;
 }
 
@@ -684,8 +645,8 @@ export function produce(i: VocabItem, pool: VocabItem[], ctx: Ctx): Exercise {
 
 // ───────── 一堂課的流程 ─────────
 
-/** 單字課：教 → 辨認 → 回想／聽力 → 配對 → 產出 */
-function vocabFlow(items: VocabItem[], pool: VocabItem[], ctx: Ctx, skipTeach: boolean): Exercise[] {
+/** 單字課：教 → 辨認 → 回想／聽力 → 配對 → 產出。known 是這個單元之前學過的字（配對題湊不滿五組時補進去） */
+function vocabFlow(items: VocabItem[], pool: VocabItem[], ctx: Ctx, skipTeach: boolean, known: VocabItem[]): Exercise[] {
   const { rng } = ctx;
   const out: Exercise[] = [];
   for (const g of chunkEven(items, 3)) {
@@ -700,7 +661,7 @@ function vocabFlow(items: VocabItem[], pool: VocabItem[], ctx: Ctx, skipTeach: b
     else if (k % 2 === 1 && ctx.canListen) out.push(listenEx(i, pool, ctx));
     else out.push(recall(i, pool, ctx));
   });
-  const m = matchEx(sample(items, 5, rng), ctx);
+  const m = matchEx([...shuffle(items, rng), ...shuffle(known, rng)], ctx, 5);
   if (m) out.push(m);
   for (const i of shuffle(items, rng)) out.push(produce(i, pool, ctx));
   return out;
@@ -758,12 +719,14 @@ function bossFlow(items: Item[], pool: Item[], ctx: Ctx): Exercise[] {
     if (e) out.push(e);
   }
   const mixed = shuffle(out, rng);
-  const m = V.length >= 4 ? matchEx(sample(V, 5, rng), ctx) : null;
+  const m = V.length >= 4 ? matchEx(shuffle(V, rng), ctx, 5) : null;
   if (m) mixed.splice(Math.floor(mixed.length / 2), 0, m);
   return mixed;
 }
 
-export function buildLesson(unit: Unit, lesson: Lesson, ctx: Ctx, isSeen: (id: string) => boolean): Exercise[] {
+export function buildLesson(unit: Unit, lesson: Lesson, base: Ctx, isSeen: (id: string) => boolean): Exercise[] {
+  // 教過的字湊不滿錯的選項時，先用同單元還沒教的字，再用外面給的備用字
+  const ctx: Ctx = { ...base, spare: () => [unit.items.filter(isVocab), ...(base.spare?.() ?? [])] };
   const byId = new Map(unit.items.map((i) => [i.id, i]));
   const items = lesson.itemIds.map((id) => byId.get(id)).filter((x): x is Item => !!x);
   if (lesson.boss) return bossFlow(items, unit.items, ctx);
@@ -778,7 +741,8 @@ export function buildLesson(unit: Unit, lesson: Lesson, ctx: Ctx, isSeen: (id: s
   const pool = narrowed.length >= 4 ? narrowed : unit.items;
   const V = items.filter(isVocab);
   const G = items.filter((i) => !isVocab(i));
-  if (V.length) out.push(...vocabFlow(V, pool.filter(isVocab), ctx, skipTeach));
+  const vpool = pool.filter(isVocab);
+  if (V.length) out.push(...vocabFlow(V, vpool, ctx, skipTeach, vpool.filter((i) => isSeen(i.id))));
   if (G.length) out.push(...grammarFlow(G, pool, ctx, skipTeach));
   return out;
 }
@@ -812,20 +776,28 @@ export function buildReview(entries: ReviewEntry[], ctx: Ctx): Exercise[] {
   return out;
 }
 
+export interface ListenOpts {
+  /** 考句子的比例 */
+  sentences: number;
+  rate?: number;
+  replays?: number;
+}
+
 /** 聽力特訓：單字和例句混著聽 */
-export function buildListening(items: VocabItem[], poolOf: (i: VocabItem) => VocabItem[], ctx: Ctx, n = 10): Exercise[] {
+export function buildListening(items: VocabItem[], poolOf: (i: VocabItem) => VocabItem[], ctx: Ctx, n = 10, opts: ListenOpts = { sentences: 0.45 }): ChoiceEx[] {
   const { rng, lang } = ctx;
+  const { rate, replays } = opts;
   const withEx = items.filter((i) => i.ex);
-  const out: Exercise[] = [];
+  const out: ChoiceEx[] = [];
   for (const i of sample(items, n, rng)) {
-    if (i.ex && rng() < 0.45) {
+    if (i.ex && rng() < opts.sentences) {
       const seen = new Set([i.ex.t]);
       const wrong: Txt[] = [];
       for (const x of shuffle(withEx, rng)) {
         if (seen.has(x.ex!.t)) continue;
         seen.add(x.ex!.t);
         wrong.push(zh(x.ex!.t));
-        if (wrong.length >= 3) break;
+        if (wrong.length >= wrongs(ctx)) break;
       }
       if (wrong.length >= 2) {
         out.push(
@@ -835,7 +807,7 @@ export function buildListening(items: VocabItem[], poolOf: (i: VocabItem) => Voc
               mode: 'listen',
               label: '聽句子，選出意思',
               prompt: { s: i.ex.furi ?? i.ex.s, lang },
-              audio: { text: i.ex.furi ?? i.ex.s, lang },
+              audio: { text: i.ex.furi ?? i.ex.s, lang, rate, replays },
               hidePrompt: true,
               reveal: reveal(i, lang),
             },
@@ -847,7 +819,8 @@ export function buildListening(items: VocabItem[], poolOf: (i: VocabItem) => Voc
         continue;
       }
     }
-    out.push(listenEx(i, poolOf(i), ctx));
+    const ex = listenEx(i, poolOf(i), ctx);
+    out.push({ ...ex, audio: { ...ex.audio!, rate, replays } });
   }
   return out;
 }

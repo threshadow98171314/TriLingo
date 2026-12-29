@@ -3,10 +3,9 @@
 // 輪到你時有牌能接就一定要出；完全沒牌能接，就要蓋一張牌（蓋掉的牌點數算罰分，A＝1、K＝13）。
 // 全部的牌都出完或蓋完時結算，罰分最少的人獲勝。
 // 學語言的規則：玩家出牌前要答題，答錯這回合就跳過（電腦不用答題）。
+import type { GameLevel } from '../core/gameLevels';
 import type { Rng } from '../core/rng';
 import { dealHands, removeCards, SUITS, type Card, type Suit } from './cards';
-
-export type SevensLevel = 'easy' | 'normal' | 'hard';
 
 export interface SevensMove {
   p: number;
@@ -124,7 +123,7 @@ function helpsOthers(hand: Card[], c: Card): number {
  * 電腦的決定。簡單：隨便出；普通：優先出能接上自己後面牌的；
  * 困難：更會卡牌（不輕易打開自己沒有後續的方向），蓋牌時挑最小的。
  */
-export function aiMove(st: SevensState, p: number, level: SevensLevel, rng: Rng): { kind: 'play' | 'cover'; card: Card } {
+export function aiMove(st: SevensState, p: number, level: GameLevel, rng: Rng): { kind: 'play' | 'cover'; card: Card } {
   const hand = st.hands[p];
   const opts = playable(st, p);
   if (!opts.length) {

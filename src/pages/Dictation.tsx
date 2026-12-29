@@ -6,6 +6,7 @@ import { Bar, Ruby } from '../components/ui';
 import { META } from '../content';
 import { audioLicense, audioSrc, DICTATION, isQuiet, speakerUrl, type DictItem } from '../content/dictation';
 import { loadList, saveList, SEEN_KEY, WEAK_KEY } from '../core/dictMemory';
+import { DICT_CLEAR, DICT_XP, dictationReward } from '../core/gameRules';
 import { shuffle } from '../core/rng';
 import { sfx } from '../core/sfx';
 import { finishGame } from '../core/store';
@@ -102,7 +103,8 @@ export function DictationPage({ lang }: { lang: LangId }) {
     setRun((n) => n + 1);
   };
 
-  if (round) return <Round key={run} lang={lang} items={round.items} review={round.review} back={back} onAgain={() => start(round.review)} />;
+  // 複習的句子有長有短，算「全部」
+  if (round) return <Round key={run} lang={lang} items={round.items} level={round.review ? 0 : level} review={round.review} back={back} onAgain={() => start(round.review)} />;
 
   const weak = weakItems(lang).length;
   return (
@@ -123,6 +125,9 @@ export function DictationPage({ lang }: { lang: LangId }) {
           <ul>
             <li>聽{LANG_NAME[lang]}母語者的真人錄音（不是電腦語音），把聽到的句子打出來。</li>
             <li>一輪 {ROUND} 句，可以重播、按 🐢 放慢，卡住時看 💡 提示；對答案時會標出聽漏、聽錯的地方，沒聽好的句子會留下來給你複習。</li>
+            <li>
+              句子越長，獎勵越多：短句、中等、長句每句最多 {DICT_XP[1]}／{DICT_XP[2]}／{DICT_XP[3]} XP；平均正確率 {DICT_CLEAR * 100}% 以上還有金幣（短句除外）。
+            </li>
             <li>{TIP[lang]}</li>
           </ul>
           <div className="seg dict-levels" role="radiogroup" aria-label="句子長度">
@@ -157,7 +162,7 @@ export function DictationPage({ lang }: { lang: LangId }) {
   );
 }
 
-function Round({ lang, items, review, back, onAgain }: { lang: LangId; items: DictItem[]; review: boolean; back: string; onAgain: () => void }) {
+function Round({ lang, items, level, review, back, onAgain }: { lang: LangId; items: DictItem[]; level: Level; review: boolean; back: string; onAgain: () => void }) {
   const [idx, setIdx] = useState(0);
   const [input, setInput] = useState('');
   const [checked, setChecked] = useState<DictResult | null>(null);
@@ -255,19 +260,13 @@ function Round({ lang, items, review, back, onAgain }: { lang: LangId; items: Di
     const perfect = scores.filter((x) => x >= 0.999).length;
     const avg = scores.reduce((a, b) => a + b, 0) / Math.max(1, scores.length);
     const weakLeft = weakItems(lang).length;
+    const reward = dictationReward(level, review ? '完成聽寫複習' : '完成真人聽寫', items.map((x, i) => ({ level: dictLevel(lang, x.text), score: scores[i] ?? 0 })));
     sfx.complete();
     setResult({
       emoji: '✍️',
       headline: avg >= 0.9 ? '耳朵超靈！' : avg >= 0.6 ? '聽寫完成！' : '辛苦了！',
       sub: avg >= 0.9 ? '真人說話的速度也難不倒你。' : '多聽幾次，耳朵會越來越習慣真人說話的速度。',
-      outcome: finishGame({
-        lang,
-        game: 'dictation',
-        parts: [
-          [review ? '完成聽寫複習' : '完成真人聽寫', 5],
-          ['每句得分（滿分 3）', scores.reduce((a, b) => a + Math.round(b * 3), 0)],
-        ],
-      }),
+      outcome: finishGame({ lang, game: 'dictation', parts: reward.parts, coins: reward.coins }),
       lines: [
         ['平均正確率', `${Math.round(avg * 100)}%`],
         ['完全正確', `${perfect} / ${scores.length} 句`],

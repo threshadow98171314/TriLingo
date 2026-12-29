@@ -49,6 +49,7 @@ function tryLayout(
   maxCols: number,
   islands: boolean,
   rng: Rng,
+  clash: (a: CwEntry, b: CwEntry) => boolean,
 ): Layout | null {
   // dirs：這一格已經被哪個方向的字用過（1 橫、2 直）
   const grid = new Map<string, { ch: string; dirs: number }>();
@@ -101,6 +102,8 @@ function tryLayout(
 
   const used = new Set<string>();
   const pending = entries.slice();
+  /** 還可以放：同樣的寫法沒有用過，也不會和盤面上的字分不清楚 */
+  const free = (e: CwEntry) => !used.has(e.cells.join('')) && !L.placed.some((p) => clash(p.e, e));
 
   /** 反覆把還沒用到的字接到盤面上，直到接不上或達到目標字數 */
   const connect = () => {
@@ -109,7 +112,7 @@ function tryLayout(
       progress = false;
       for (let i = 0; i < pending.length && L.placed.length < target; i++) {
         const e = pending[i];
-        if (used.has(e.cells.join(''))) continue;
+        if (!free(e)) continue;
         let best: { r: number; c: number; d: 0 | 1; score: number } | null = null;
         for (const p of L.placed) {
           const d = (1 - p.d) as 0 | 1;
@@ -143,7 +146,7 @@ function tryLayout(
   // 剛開始學的字彼此很少共用音節，沒有這一步盤面會只有兩三個字。
   L.islands = 0;
   for (let tries = 0; tries < 14 && L.placed.length < target; tries++) {
-    const i = pending.findIndex((e) => !used.has(e.cells.join('')) && e.cells.length <= maxCols);
+    const i = pending.findIndex((e) => free(e) && e.cells.length <= maxCols);
     if (i < 0) break;
     const row = L.placed.length ? L.maxR + 2 : 0;
     if (row - L.minR + 1 > maxRows) break;
@@ -176,6 +179,8 @@ export interface CwOptions {
   maxLen?: number;
   /** 接不上時是否允許另起一區（預設允許；能連成一片的盤面仍然優先） */
   islands?: boolean;
+  /** 哪兩個字不能放在同一個盤面（提示一樣、格數也一樣，看不出該填哪一個） */
+  clash?: (a: CwEntry, b: CwEntry) => boolean;
 }
 
 /** 產生填字盤面；可用的字太少、排不出至少 3 個交叉的字時回傳 null */
@@ -204,7 +209,7 @@ export function generateCrossword(entries: CwEntry[], o: CwOptions = {}): Crossw
     let longest = 0;
     for (let i = 1; i < Math.min(order.length, 6); i++) if (order[i].cells.length > order[longest].cells.length) longest = i;
     [order[0], order[longest]] = [order[longest], order[0]];
-    const L = tryLayout(order, target, maxRows, maxCols, o.islands ?? true, rng);
+    const L = tryLayout(order, target, maxRows, maxCols, o.islands ?? true, rng, o.clash ?? (() => false));
     if (!L) continue;
     const area = (L.maxR - L.minR + 1) * (L.maxC - L.minC + 1);
     // 字數最重要，其次是連成一片，再來是盤面緊湊

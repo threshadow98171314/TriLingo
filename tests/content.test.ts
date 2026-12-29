@@ -309,4 +309,23 @@ describe('打包', () => {
       expect(fs.readFileSync(f, 'utf8'), f).not.toMatch(bad);
     }
   });
+
+  it('首頁不會把出題引擎、遊戲規則、插畫一起下載（共用的小工具放 engine/item.ts）', async () => {
+    const fs = (await import(/* @vite-ignore */ `node:${'fs'}`)) as { readFileSync(p: string, enc: 'utf8'): string; existsSync(p: string): boolean };
+    // 從 main.tsx 沿著一般的 import 走一遍；動態 import() 和只引用型別的不算
+    const seen = new Set<string>();
+    const walk = (f: string) => {
+      if (seen.has(f)) return;
+      seen.add(f);
+      for (const m of fs.readFileSync(f, 'utf8').matchAll(/^(?:import|export)\s+(?!type\b)(?:[^;']*?\sfrom\s+)?'(\.[^']+)'/gm)) {
+        const path = [...f.split('/').slice(0, -1), ...m[1].split('/')].reduce<string[]>((a, p) => (p === '..' ? a.slice(0, -1) : p === '.' ? a : [...a, p]), []).join('/');
+        const file = [path + '.ts', path + '.tsx', path + '/index.ts'].find((p) => fs.existsSync(p));
+        if (file) walk(file);
+      }
+    };
+    walk('src/main.tsx');
+    expect(seen.size).toBeGreaterThan(40);
+    const lazy = ['engine/exercises.ts', 'engine/sameMeaning.ts', 'engine/typing.ts', 'engine/topics.ts', 'core/gameRules.ts', 'art/stickers.tsx'];
+    expect(lazy.filter((f) => seen.has(`src/${f}`))).toEqual([]);
+  });
 });

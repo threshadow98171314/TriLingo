@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { topClear } from '../src/core/gameLevels';
 import { mergeSaves } from '../src/core/merge';
 import { defaultSave, emptyDay, migrate, type Save } from '../src/core/save';
 
@@ -99,6 +100,47 @@ describe('存檔合併', () => {
     expect(m.best.chain).toEqual({ en: 50, ja: 120, ko: 0 });
     expect(m.stats.duels).toBe(4);
     expect(m.days['2026-10-17'].dailyWordle).toEqual({ ja: true, en: true });
+  });
+
+  it('遊樂場的難度：過關次數取大的，最短時間取快的；舊存檔讀進來是空的', () => {
+    const a = base();
+    a.best.clears = { 'match.hard.ja': 3, 'blitz.easy.en': 1 };
+    a.best.times = { 'match.hard.ja': 52, 'kana.normal.ja': 30 };
+    const b = base();
+    b.best.clears = { 'match.hard.ja': 1, 'duel.normal.ko': 2 };
+    b.best.times = { 'match.hard.ja': 47, 'memory.easy.en': 12 };
+    const m = mergeSaves(a, b);
+    expect(m.best.clears).toEqual({ 'match.hard.ja': 3, 'blitz.easy.en': 1, 'duel.normal.ko': 2 });
+    expect(m.best.times).toEqual({ 'match.hard.ja': 47, 'kana.normal.ja': 30, 'memory.easy.en': 12 });
+    expect(mergeSaves(b, a).best).toEqual(m.best);
+    expect(mergeSaves(m, a)).toEqual(m);
+
+    const old = JSON.parse(JSON.stringify(defaultSave(1000)));
+    delete old.best.clears;
+    delete old.best.times;
+    const s = migrate(old, 2000);
+    expect(s.best.clears).toEqual({});
+    expect(s.best.times).toEqual({});
+    // 雲端是舊版的存檔時，也不會把這台的紀錄洗掉
+    expect(mergeSaves(a, s).best.clears).toEqual(a.best.clears);
+  });
+
+  it('加入難度以前就打倒過大魔王的，補記一次普通過關；有過關紀錄的存檔不會再補', () => {
+    const old = JSON.parse(JSON.stringify(defaultSave(1000)));
+    delete old.best.clears;
+    old.best.duel = { en: 10, ja: 7, ko: 0 };
+    // 倒在第 10 層也會記成 10：從來沒有通關過就不補
+    expect(migrate(old, 2000).best.clears).toEqual({});
+    old.stats.duelWins = 2;
+    const s = migrate(old, 2000);
+    expect(s.best.clears).toEqual({ 'duel.normal.en': 1 });
+    expect(topClear(s.best.clears, 'duel', 'en')).toBe('normal');
+    expect(topClear(s.best.clears, 'duel', 'ja')).toBeUndefined();
+    s.best.duel.ja = 10;
+    s.best.clears['duel.hard.en'] = 1;
+    const again = migrate(JSON.parse(JSON.stringify(s)), 3000);
+    expect(again.best.clears).toEqual({ 'duel.normal.en': 1, 'duel.hard.en': 1 });
+    expect(topClear(again.best.clears, 'duel', 'en')).toBe('hard');
   });
 
   it('舊存檔沒有新遊戲的紀錄：讀進來時補上預設值', () => {
@@ -212,6 +254,57 @@ async function device(storage: MemoryStorage) {
   const cloud = await import('../src/core/cloud');
   return { store, cloud, use: () => vi.stubGlobal('localStorage', storage) };
 }
+
+describe('讀不了的存檔', () => {
+  const KEY = 'trilingo.save.v1';
+  const KEPT = 'trilingo.save.unreadable';
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.doUnmock('../src/core/save');
+  });
+
+  it('程式讀檔出錯時不會蓋掉進度：修好的版本會把舊進度和後來的進度合併', async () => {
+    const disk = new MemoryStorage();
+    const first = await device(disk);
+    first.store.finishGame({ lang: 'ja', game: 'listen', parts: [['test', 40]] });
+    first.store.recordAnswer('ja.n5.place:学校', true, 'learn');
+    first.store.importSave(first.store.exportSave()); // 馬上寫進裝置
+    const good = disk.getItem(KEY)!;
+    expect(good).toContain('学校');
+
+    // 有錯的版本：migrate 一定會丟出錯誤
+    vi.doMock('../src/core/save', async (real) => ({
+      ...(await real<typeof import('../src/core/save')>()),
+      migrate: () => {
+        throw new Error('這一版寫錯了');
+      },
+    }));
+    const broken = await device(disk);
+    expect(broken.store.getSave().xp.ja).toBe(0);
+    expect(disk.getItem(KEPT)).toBe(good);
+    // 這段期間又學了一點，寫進裝置
+    broken.store.finishGame({ lang: 'ko', game: 'listen', parts: [['test', 25]] });
+    disk.setItem(KEY, broken.store.exportSave());
+
+    vi.doUnmock('../src/core/save');
+    const fixed = await device(disk);
+    expect(fixed.store.getSave().xp).toMatchObject({ ja: 40, ko: 25 });
+    expect(fixed.store.getSave().items['ja.n5.place:学校']).toBeTruthy();
+    expect(disk.getItem(KEPT)).toBeNull();
+    expect(disk.getItem(KEY)).toContain('学校');
+  });
+
+  it('內容真的壞掉：從頭開始，原文留著，之後照常存檔', async () => {
+    const disk = new MemoryStorage();
+    disk.setItem(KEY, '{"v":1,"xp":{"ja":4');
+    for (let again = 0; again < 2; again++) {
+      const { store } = await device(disk);
+      expect(store.getSave().xp).toEqual({ en: 0, ja: 0, ko: 0 });
+      expect(disk.getItem(KEPT)).toBe('{"v":1,"xp":{"ja":4');
+      disk.setItem(KEY, store.exportSave());
+    }
+  });
+});
 
 describe('雲端同步（兩台裝置）', () => {
   let gh: ReturnType<typeof fakeGitHub>;

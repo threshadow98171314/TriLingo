@@ -1,29 +1,24 @@
 // 大老二：和三位電腦（Emma、さくら、민준）比誰先出完。規則在 engine/bigtwo.ts。
 // 學語言的玩法：你每次出牌前要先答對一題（學過的字）；跟牌時答錯就算過，自己起手時答錯只能出最小的一張。
+// 難度的數字和獎勵在 core/gameRules.ts。
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Hand, PlayingCard, Seats } from '../components/CardTable';
+import { Leveled, type Play, type StartUi } from '../components/Levels';
 import { ResultScreen, type ResultData } from '../components/Result';
 import { Modal } from '../components/ui';
 import { QuizPanel, randomQuiz, useWords, wordsOk, type Quiz } from '../components/WordQuiz';
 import { META } from '../content';
+import { LEVEL_INFO } from '../core/gameLevels';
+import { bigtwoReward, TABLE_SECONDS } from '../core/gameRules';
 import { learnedVocab, UNLOCK } from '../core/progress';
 import { sfx } from '../core/sfx';
-import { finishGame, getSave, recordAnswer, useSave, type Part } from '../core/store';
+import { finishGame, getSave, recordAnswer, useSave } from '../core/store';
 import type { LangId } from '../core/types';
 import { cx } from '../core/util';
 import * as B from '../engine/bigtwo';
 import { cardKey, SEATS, SUITS, type Card } from '../engine/cards';
 import { nav } from '../router';
 import { Blocked } from './Practice';
-
-const LEVELS: [B.BigTwoLevel, string, string][] = [
-  ['easy', '簡單', '電腦常常亂出、會放水，答題 20 秒'],
-  ['normal', '普通', '電腦會留大牌、不拆對子，答題 15 秒'],
-  ['hard', '困難', '電腦會先出五張、有人快出完就用大牌擋，答題 10 秒'],
-];
-const SECONDS: Record<B.BigTwoLevel, number> = { easy: 20, normal: 15, hard: 10 };
-const WIN_COINS: Record<B.BigTwoLevel, number> = { easy: 15, normal: 20, hard: 30 };
-const RANK_XP = [20, 10, 5, 2];
 
 export function BigTwoPage({ lang }: { lang: LangId }) {
   const n = learnedVocab(getSave(), lang).filter(wordsOk).length;
@@ -34,7 +29,11 @@ export function BigTwoPage({ lang }: { lang: LangId }) {
       </Blocked>
     );
   }
-  return <BigTwoGame lang={lang} />;
+  return (
+    <Leveled lang={lang} game="bigtwo" screen={(ui) => <Start lang={lang} {...ui} />}>
+      {(play) => <BigTwoGame lang={lang} play={play} />}
+    </Leveled>
+  );
 }
 
 export function BigTwoRules() {
@@ -49,12 +48,46 @@ export function BigTwoRules() {
   );
 }
 
-function BigTwoGame({ lang }: { lang: LangId }) {
+function Start({ lang, pick, begin }: { lang: LangId } & StartUi) {
   const s = useSave();
+  return (
+    <div className="game-page cards-start" style={{ '--lang': META[lang].color } as CSSProperties}>
+      <header className="session-top">
+        <button type="button" className="icon-btn" aria-label="離開" onClick={() => nav(`/l/${lang}/arcade`)}>
+          ✕
+        </button>
+        <div className="session-progress">
+          <small>大老二</small>
+        </div>
+      </header>
+      <main className="session-body">
+        <section className="card cards-intro">
+          <div className="cards-hero" aria-hidden>
+            {[{ s: 'D', r: 2 }, { s: 'S', r: 2 }, { s: 'C', r: 3 }].map((c) => (
+              <PlayingCard key={`${c.s}${c.r}`} c={c as Card} />
+            ))}
+          </div>
+          <h1>大老二</h1>
+          <p className="muted">和 Emma、さくら、민준 比誰先出完。每次出牌前要先答對一個你學過的字。</p>
+          <BigTwoRules />
+          {pick}
+          <p className="muted small">
+            已玩 {s.stats.bigtwo} 局・第一名 {s.stats.bigtwoWins} 次
+          </p>
+          <button type="button" className="btn primary wide" onClick={() => begin()}>
+            開始發牌
+          </button>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+function BigTwoGame({ lang, play: flow }: { lang: LangId; play: Play }) {
+  const { level } = flow;
   const words = useWords(lang);
   const back = `/l/${lang}/arcade`;
-  const [level, setLevel] = useState<B.BigTwoLevel>('normal');
-  const [st, setSt] = useState<B.BigTwoState | null>(null);
+  const [st, setSt] = useState(() => B.newBigTwo(Math.random));
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [bySuit, setBySuit] = useState(false);
   const [hintAt, setHintAt] = useState(0);
@@ -65,18 +98,8 @@ function BigTwoGame({ lang }: { lang: LangId }) {
   const [result, setResult] = useState<ResultData | null>(null);
   const recent = useRef<string[]>([]);
 
-  const begin = () => {
-    sfx.tap();
-    setSt(B.newBigTwo(Math.random));
-    setSel(new Set());
-    setScore({ correct: 0, answered: 0, streak: 0 });
-    setMsg('');
-    setResult(null);
-  };
-
   const apply = (fn: (d: B.BigTwoState) => void) =>
     setSt((cur) => {
-      if (!cur) return cur;
       const d = structuredClone(cur);
       fn(d);
       return d;
@@ -84,7 +107,7 @@ function BigTwoGame({ lang }: { lang: LangId }) {
 
   // 電腦的回合
   useEffect(() => {
-    if (!st || st.winner !== null || st.turn === 0 || quiz) return;
+    if (st.winner !== null || st.turn === 0 || quiz) return;
     const t = setTimeout(() => {
       sfx.tap();
       apply((d) => {
@@ -98,81 +121,36 @@ function BigTwoGame({ lang }: { lang: LangId }) {
   }, [st, quiz, level]);
 
   // 又輪到自己時，清掉上一輪的提示訊息
-  const turn = st?.turn;
+  const { turn } = st;
   useEffect(() => {
     if (turn === 0) setMsg('');
   }, [turn]);
 
   // 結算
   useEffect(() => {
-    if (!st || st.winner === null || result) return;
+    if (st.winner === null || result) return;
     const res = B.results(st);
     const me = res.find((r) => r.p === 0)!;
     const win = st.winner === 0;
     if (win) sfx.complete();
     else sfx.fail();
-    const parts: Part[] = [
-      ['答對出牌', score.correct],
-      [`第 ${me.rank + 1} 名`, RANK_XP[me.rank]],
-    ];
+    const outcome = finishGame({ lang, game: 'bigtwo', level, ...bigtwoReward(level, { rank: me.rank, correct: score.correct }), win });
     setResult({
       emoji: win ? '👑' : '🂢',
       headline: win ? '大老二，你先出完了！' : `第 ${me.rank + 1} 名`,
       sub: win ? '牌出得漂亮，單字也答得好！' : `${SEATS[st.winner]} 先出完了。試著把對子和五張牌型留著，一次出掉很多張。`,
-      outcome: finishGame({ lang, game: 'bigtwo', parts, coins: win ? WIN_COINS[level] : 0, win }),
+      outcome,
       lines: [
         ...res.map((r): [string, string] => [`${['🥇', '🥈', '🥉', '4️⃣'][r.rank]} ${SEATS[r.p]}`, r.left ? `剩 ${r.left} 張` : '出完！']),
         [`答對率（${score.correct} / ${score.answered}）`, `${score.answered ? Math.round((score.correct / score.answered) * 100) : 0}%`],
       ],
       back,
       backLabel: '回到遊樂場',
-      again: { label: '再玩一局', run: () => setResult(null) },
+      ...flow.end(outcome, '再玩一局'),
     });
-    setSt(null);
-  }, [st, result, score, level, lang, back]);
+  }, [st, result, score, level, lang, back, flow]);
 
   if (result) return <ResultScreen data={result} lang={lang} />;
-
-  if (!st) {
-    return (
-      <div className="game-page cards-start" style={{ '--lang': META[lang].color } as CSSProperties}>
-        <header className="session-top">
-          <button type="button" className="icon-btn" aria-label="離開" onClick={() => nav(back)}>
-            ✕
-          </button>
-          <div className="session-progress">
-            <small>大老二</small>
-          </div>
-        </header>
-        <main className="session-body">
-          <section className="card cards-intro">
-            <div className="cards-hero" aria-hidden>
-              {[{ s: 'D', r: 2 }, { s: 'S', r: 2 }, { s: 'C', r: 3 }].map((c) => (
-                <PlayingCard key={`${c.s}${c.r}`} c={c as Card} />
-              ))}
-            </div>
-            <h1>大老二</h1>
-            <p className="muted">和 Emma、さくら、민준 比誰先出完。每次出牌前要先答對一個你學過的字。</p>
-            <BigTwoRules />
-            <div className="seg small level-pick" role="radiogroup" aria-label="難度">
-              {LEVELS.map(([id, name, desc]) => (
-                <button key={id} type="button" role="radio" aria-checked={level === id} className={cx(level === id && 'on')} onClick={() => setLevel(id)}>
-                  {name}
-                  <small>{desc}</small>
-                </button>
-              ))}
-            </div>
-            <p className="muted small">
-              已玩 {s.stats.bigtwo} 局・第一名 {s.stats.bigtwoWins} 次
-            </p>
-            <button type="button" className="btn primary wide" onClick={begin}>
-              開始發牌
-            </button>
-          </section>
-        </main>
-      </div>
-    );
-  }
 
   const myTurn = st.winner === null && st.turn === 0;
   const handRaw = st.hands[0];
@@ -211,7 +189,7 @@ function BigTwoGame({ lang }: { lang: LangId }) {
 
   const play = () => {
     if (!myTurn || quiz || why || !chosen.length) return;
-    const q = randomQuiz(words, lang, recent.current, SECONDS[level]);
+    const q = randomQuiz(words, lang, recent.current, TABLE_SECONDS[level]);
     if (!q) return;
     sfx.tap();
     setMsg('');
@@ -269,7 +247,7 @@ function BigTwoGame({ lang }: { lang: LangId }) {
         </button>
         <div className="session-progress">
           <small>
-            大老二・{LEVELS.find((l) => l[0] === level)![1]}・答對 {score.correct} / {score.answered}
+            大老二・{LEVEL_INFO[level].name}・答對 {score.correct} / {score.answered}
           </small>
         </div>
         <button type="button" className="icon-btn" aria-label="規則" title="規則" onClick={() => setRules(true)}>

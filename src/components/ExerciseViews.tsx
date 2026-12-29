@@ -5,7 +5,7 @@ import { sfx } from '../core/sfx';
 import { speak } from '../core/tts';
 import type { LangId, Syn } from '../core/types';
 import { cx } from '../core/util';
-import type { ChoiceEx, MatchEx, NoteEx, TeachEx, TilesEx, TypeEx, TypeWordEx } from '../engine/exercises';
+import type { ChoiceEx, MatchEx, NoteEx, Speak, TeachEx, TilesEx, TypeEx, TypeWordEx } from '../engine/exercises';
 import { isVocab, optLetter, sayOf } from '../engine/exercises';
 import { normJa } from '../engine/jaInput';
 import { checkTyped, diagnose, firstHint, keyGuide, normKo } from '../engine/typing';
@@ -20,6 +20,46 @@ function useLatest<T>(v: T) {
   const ref = useRef(v);
   ref.current = v;
   return ref;
+}
+
+// ───────── 題目的聲音 ─────────
+
+/**
+ * 出題時唸一次，之後可以重播。有設重播次數（聽力特訓的困難難度）的話，作答前用完就不能再聽；作答後不限。
+ * left：還能重播幾次，undefined＝不限。
+ */
+function useAudio(audio: Speak | undefined, done: boolean) {
+  const [left, setLeft] = useState(audio?.replays);
+  useEffect(() => {
+    if (audio) speak(audio.text, audio.lang, { rate: audio.rate });
+  }, [audio]);
+  const limit = done ? undefined : left;
+  const replay = () => {
+    if (!audio || limit === 0) return;
+    if (limit !== undefined) setLeft(limit - 1);
+    speak(audio.text, audio.lang, { rate: audio.rate });
+  };
+  return { left: limit, replay };
+}
+
+function AudioPrompt({ audio, left, replay }: { audio: Speak; left: number | undefined; replay: () => void }) {
+  return (
+    <div className="audio-prompt">
+      {left === undefined ? (
+        <>
+          <SpeakBtn text={audio.text} lang={audio.lang} rate={audio.rate} size="lg" />
+          <SpeakBtn text={audio.text} lang={audio.lang} slow />
+        </>
+      ) : (
+        <>
+          <button type="button" className={cx('speak lg', left === 0 && 'off')} disabled={left === 0} aria-label="播放發音" title="播放發音" onClick={replay}>
+            🔊
+          </button>
+          <small className="muted">{left > 0 ? `還能重播 ${left} 次` : '不能再重播了'}</small>
+        </>
+      )}
+    </div>
+  );
 }
 
 // ───────── 選擇題 ─────────
@@ -39,10 +79,8 @@ export function ChoiceView({
   onMute?: () => void;
 }) {
   const pick = useLatest(onPick);
-
-  useEffect(() => {
-    if (ex.audio) speak(ex.audio.text, ex.audio.lang);
-  }, [ex]);
+  const sound = useAudio(ex.audio, done);
+  const replay = useLatest(sound.replay);
 
   useEffect(() => {
     if (done) return;
@@ -54,12 +92,12 @@ export function ChoiceView({
         pick.current(n - 1);
       } else if (e.key === ' ' && ex.audio) {
         e.preventDefault();
-        speak(ex.audio.text, ex.audio.lang);
+        replay.current();
       }
     };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
-  }, [ex, done, pick]);
+  }, [ex, done, pick, replay]);
 
   const showPrompt = !!ex.prompt && (!ex.hidePrompt || done);
   const talk = ex.reveal.item.kind === 'qa' && !!ex.reveal.item.ask;
@@ -80,12 +118,7 @@ export function ChoiceView({
           </div>
         )}
         {ex.photo && <Photo id={ex.photo} />}
-        {ex.audio && (
-          <div className="audio-prompt">
-            <SpeakBtn text={ex.audio.text} lang={ex.audio.lang} size="lg" />
-            <SpeakBtn text={ex.audio.text} lang={ex.audio.lang} slow />
-          </div>
-        )}
+        {ex.audio && <AudioPrompt audio={ex.audio} {...sound} />}
         {ex.audio && (ex.hidePrompt || talk || ex.sayOpts) && onMute && !done && (
           <button type="button" className="link-btn mute-btn" onClick={onMute}>
             🔇 現在不方便聽
@@ -192,6 +225,11 @@ export function TilesView({ ex, done, onSubmit }: { ex: TilesEx; done: boolean; 
     <div className="ex ex-tiles">
       <p className="ex-label">{ex.label}</p>
       <div className="ex-prompt">
+        {ex.pic && (
+          <div className="pic-prompt">
+            <PictureArt id={ex.pic} size={120} />
+          </div>
+        )}
         <Tx className="prompt-text" s={ex.prompt.s} lang={ex.prompt.lang} />
       </div>
       <div className={cx('slots', ex.mode, done && (correct ? 'right' : 'wrong'))}>
@@ -283,6 +321,7 @@ const TYPE_PLACEHOLDER = { ja: '用日文輸入法作答（假名、漢字都可
 /**
  * 打字題可以打兩次：第一次打錯會說明差在哪裡、給第一個字的提示，再試一次；
  * 第二次還是錯（或按「看答案」）才算答錯，並在回饋裡教怎麼打。
+ * strict（打字特訓的困難難度）：沒有提示，打錯一次就算答錯。
  */
 export function TypeWordView({
   ex,
@@ -312,9 +351,10 @@ export function TypeWordView({
   // Safari 會先結束選字再送出 Enter，所以剛結束選字的一瞬間也不算。
   const ime = useRef({ on: false, endedAt: 0 });
 
+  const sound = useAudio(ex.audio, done);
+
   useEffect(() => {
     input.current?.focus();
-    if (ex.audio) speak(ex.audio.text, ex.audio.lang);
   }, [ex]);
 
   const norm = ex.lang === 'ja' ? normJa(v) : normKo(v);
@@ -330,6 +370,10 @@ export function TypeWordView({
     const alt = ex.mode === 'm2w' ? ex.also?.find((a) => checkTyped(ex.lang, v, a.w).ok) : undefined;
     if (alt) {
       onSubmit({ correct: true, typed: v.trim(), helped: hint || !!miss, exact: true, alt });
+      return;
+    }
+    if (ex.strict) {
+      onSubmit({ correct: false, typed: v.trim(), helped: false, exact: false });
       return;
     }
     if (!miss) {
@@ -353,12 +397,7 @@ export function TypeWordView({
     >
       <p className="ex-label">{ex.label}</p>
       <div className="ex-prompt">
-        {ex.audio && (
-          <div className="audio-prompt">
-            <SpeakBtn text={ex.audio.text} lang={ex.audio.lang} size="lg" />
-            <SpeakBtn text={ex.audio.text} lang={ex.audio.lang} slow />
-          </div>
-        )}
+        {ex.audio && <AudioPrompt audio={ex.audio} {...sound} />}
         {ex.audio && onMute && !done && (
           <button type="button" className="link-btn mute-btn" onClick={onMute}>
             🔇 現在不方便聽
@@ -403,7 +442,7 @@ export function TypeWordView({
             {miss ? '再試一次' : '檢查'}
           </button>
           <div className="type-tools">
-            {!hint ? (
+            {!hint && !ex.strict ? (
               <button type="button" className="link-btn" onClick={() => setHint(true)}>
                 💡 提示
               </button>
@@ -415,9 +454,11 @@ export function TypeWordView({
             <button type="button" className="link-btn" onClick={() => setHelp(true)}>
               📖 怎麼打？
             </button>
-            <button type="button" className="link-btn" onClick={onFallback}>
-              ⌨️ 現在不方便打字
-            </button>
+            {!ex.strict && (
+              <button type="button" className="link-btn" onClick={onFallback}>
+                ⌨️ 現在不方便打字
+              </button>
+            )}
           </div>
         </>
       )}

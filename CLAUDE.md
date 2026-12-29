@@ -21,9 +21,11 @@
   - `src/content/gen/` 是產生的檔案，不要手改；改了題目要讓它重新產生（`npm test`、`npm run build` 會自動跑，開發伺服器開著時也會自動更新），並一起提交。
   - 頁面元件在 `App.tsx` 用 `lazy` 載入；語言頁的分頁在 `pages/tabs/`。
 - 導覽列分成今天／學習／練功／查詢／我的五個區域（`core/nav.ts`）：新增頁面時要讓 `sectionOf` 認得它的網址（導覽列才會亮對），換語言時去哪一頁寫在 `switchLangPath`，並補 `tests/nav.test.ts`。目前的語言存在這台裝置（`core/currentLang.ts`）。
+- 遊樂場的難度與獎勵：時間、題數、XP、金幣的數字都寫在 `core/gameRules.ts`（越難要拿越多，`tests/levels.test.ts` 會檢查）；有難度的遊戲用 `components/Levels.tsx` 的 `<Leveled>` 包起來，結束時呼叫 `play.end()`。
+- 同一題、同一個盤面不能有兩個都對的答案：錯誤選項用 `exercises.ts` 的 `others()` 挑（會排除 `engine/sameMeaning.ts` 裡意思一樣的說法）；分類大挑戰的主題在 `engine/topics.ts`。新增常用單字時，順便看這兩張表要不要加。
 - 插畫：貼紙的資料在 `art/stickerData.ts`、插畫在 `art/stickers.tsx`（會動的在 `stickersAnim.tsx`），用 id 對應。`core/` 的程式（存檔、商店、成就）只能引用 `stickerData.ts`，不要 import 插畫檔（會把插畫打包回主程式）；新增貼紙兩邊都要加，`tests/shop.test.ts` 會檢查。
 - 學習進度以「單元 id＋原文」當 key 儲存：已上線項目的原文不要改，否則該字的進度會歸零。
-- 朗讀：`speak()`、`SpeakBtn` 的日文一律傳標了讀音的「漢字[よみ]」（單字用 `sayOf(item)`，例句用 `ex.furi ?? ex.s`），不要只傳漢字或只傳假名。新增日文內容後跑 `npm run check:speech -- --fix`（要在有日文語音的 Windows 上），它會把 Windows 語音唸錯的字收進 `core/jaSpeech.ts`；有兩種常用唸法的字自己加進 `ALWAYS` 清單。新增拼法不同、聽起來一樣的英文、韓文單字時，加進 `exercises.ts` 的 `SAME_SOUND`。
+- 朗讀：`speak()`、`SpeakBtn` 的日文一律傳標了讀音的「漢字[よみ]」（單字用 `sayOf(item)`，例句用 `ex.furi ?? ex.s`），不要只傳漢字或只傳假名。新增日文內容後跑 `npm run check:speech -- --fix`（要在有日文語音的 Windows 上），它會把 Windows 語音唸錯的字收進 `core/jaSpeech.ts`；有兩種常用唸法的字自己加進 `ALWAYS` 清單。新增拼法不同、聽起來一樣的英文、韓文單字時，加進 `engine/item.ts` 的 `SAME_SOUND`。
 - 新增內容後一定要跑 `npm test`，`tests/content.test.ts` 會抓 id 重複、振假名漏標、選項重複等筆誤。
 - `tsconfig.json` 開了 `noUnusedLocals`、`noUnusedParameters`：用不到的變數、匯入要刪掉，不然 `npm run build` 會失敗。
 

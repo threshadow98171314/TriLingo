@@ -1,4 +1,5 @@
 // 存檔的資料結構。整份存檔放在 localStorage，可以從設定頁匯出／匯入。
+import { levelKey } from './gameLevels';
 import type { ItemProg, StreakState } from './logic';
 import { rankOf } from './ranks';
 import type { CosmeticKind, MysteryOffer } from './shop';
@@ -271,6 +272,10 @@ export interface Save {
     chain: Record<LangId, number>;
     /** 語言專屬特訓的最高分，key 是「特訓 id.語言」（例如 conj.ja） */
     drill: Record<string, number>;
+    /** 遊樂場各難度的過關次數，key 是「遊戲.難度.語言」（gameLevels.ts 的 levelKey） */
+    clears: Record<string, number>;
+    /** 簡單、困難的配對與翻牌，以及假名對對碰的最短秒數，key 同上（普通難度記在 match、memory） */
+    times: Record<string, number>;
   };
   /** 各語言上次停留的關卡 */
   stage: Partial<Record<LangId, string>>;
@@ -379,7 +384,7 @@ export function defaultSave(now: number): Save {
       promos: 0,
       promoPerfect: 0,
     },
-    best: { blitz: { en: 0, ja: 0, ko: 0 }, match: {}, memory: {}, tf: { en: 0, ja: 0, ko: 0 }, duel: { en: 0, ja: 0, ko: 0 }, chain: { en: 0, ja: 0, ko: 0 }, drill: {} },
+    best: { blitz: { en: 0, ja: 0, ko: 0 }, match: {}, memory: {}, tf: { en: 0, ja: 0, ko: 0 }, duel: { en: 0, ja: 0, ko: 0 }, chain: { en: 0, ja: 0, ko: 0 }, drill: {}, clears: {}, times: {} },
     stage: {},
     prefsAt: 0,
     coinsAt: 0,
@@ -410,6 +415,16 @@ function migratePromo(raw: unknown, xp: Record<LangId, number>): Record<LangId, 
   return out;
 }
 
+/**
+ * 過關紀錄是加入難度時才有的：以前打倒過大魔王的，補記一次「普通」過關。
+ * 那時通關次數沒有分語言，所以看哪些語言到過第 10 層。
+ */
+function migrateClears(x: Partial<Save>): Record<string, number> {
+  if (x.best?.clears) return { ...x.best.clears };
+  const won = x.stats?.duelWins ? LANGS.filter((l) => (x.best?.duel?.[l] ?? 0) >= 10) : [];
+  return Object.fromEntries(won.map((l) => [levelKey('duel', 'normal', l), 1]));
+}
+
 /** 讀取舊存檔時補上後來新增的欄位 */
 export function migrate(raw: unknown, now: number): Save {
   const d = defaultSave(now);
@@ -437,6 +452,8 @@ export function migrate(raw: unknown, now: number): Save {
       duel: { ...d.best.duel, ...x.best?.duel },
       chain: { ...d.best.chain, ...x.best?.chain },
       drill: { ...x.best?.drill },
+      clears: migrateClears(x),
+      times: { ...x.best?.times },
     },
     days: x.days ?? {},
     lessons: x.lessons ?? {},

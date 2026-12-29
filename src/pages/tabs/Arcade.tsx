@@ -5,6 +5,7 @@ import { pictureOf } from '../../engine/pictures';
 import { drillsFor } from '../../engine/drills';
 import { today } from '../../core/date';
 import { weakCount } from '../../core/dictMemory';
+import { GAME_LEVELS, LEVEL_INFO, levelKey, topClear } from '../../core/gameLevels';
 import { mistakesOf } from '../../core/mistakes';
 import { crosswordPool, dueItems, learnedItems, learnedVocab, UNLOCK } from '../../core/progress';
 import type { Save } from '../../core/save';
@@ -36,8 +37,25 @@ interface Game {
   have: number;
   badge?: string;
   hot?: boolean;
+  /** 有簡單、普通、困難：過關紀錄用的名字 */
+  levels?: string;
   /** 無法遊玩的原因（例如沒有語音） */
   blocked?: string;
+}
+
+/** 三個難度的過關標記：過關的亮著，還沒過關的是灰的 */
+function ClearMarks({ id, lang, clears }: { id: string; lang: LangId; clears: Record<string, number> }) {
+  const marks = GAME_LEVELS.map((l) => ({ ...LEVEL_INFO[l], n: clears[levelKey(id, l, lang)] ?? 0 }));
+  const label = marks.map((m) => `${m.name}${m.n ? `過關 ${m.n} 次` : '還沒過關'}`).join('、');
+  return (
+    <span className="game-levels" role="img" aria-label={label} title={label}>
+      {marks.map((m) => (
+        <i key={m.name} className={cx(m.n > 0 && 'on')}>
+          {m.icon}
+        </i>
+      ))}
+    </span>
+  );
 }
 
 export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
@@ -54,6 +72,7 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
   const dailyDone = !!s.days[today()]?.dailyCw?.[lang];
   const bestMatch = s.best.match[lang];
   const bestBlitz = s.best.blitz[lang];
+  const duelWon = topClear(s.best.clears, 'duel', lang);
 
   const games: Game[] = [
     {
@@ -73,9 +92,11 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       title: '單字卡牌對決',
       desc: '回合制卡牌冒險：用學過的單字組牌組、一路打上 10 層。出牌前要答對牌上的字，連對 3 題會心一擊；看怪物的意圖決定攻守，挑牌、升級、收集遺物。',
       to: `/l/${lang}/play/duel`,
+      levels: 'duel',
       need: UNLOCK.duel,
       have: words,
-      badge: (s.best.duel?.[lang] ?? 0) >= 10 ? '已通關 👑' : (s.best.duel?.[lang] ?? 0) > 0 ? `最高第 ${s.best.duel[lang]} 層` : '新・挑戰',
+      // 倒在第 10 層也會記成「最高第 10 層」，所以通關要看過關紀錄
+      badge: duelWon ? `${LEVEL_INFO[duelWon].name}通關 👑` : (s.best.duel?.[lang] ?? 0) > 0 ? `最高第 ${s.best.duel[lang]} 層` : '新・挑戰',
       hot: s.stats.duels === 0 && words >= UNLOCK.duel,
     },
     {
@@ -84,6 +105,7 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       title: '排七',
       desc: '和 Emma、さくら、민준 四人接龍：每種花色從 7 往上下接，沒牌能接就要蓋牌罰分，罰分最少的贏。每出一張牌前要先答對一個學過的字。',
       to: `/l/${lang}/play/sevens`,
+      levels: 'sevens',
       need: UNLOCK.sevens,
       have: words,
       badge: s.stats.sevens > 0 ? `第一名 ${s.stats.sevensWins} 次` : '新・牌桌',
@@ -95,6 +117,7 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       title: '大老二',
       desc: '四人比誰先出完：單張、對子、順子、葫蘆、鐵支、同花順，2 最大、黑桃最大。每次出牌前要先答對一個學過的字，答錯就只能過。',
       to: `/l/${lang}/play/bigtwo`,
+      levels: 'bigtwo',
       need: UNLOCK.bigtwo,
       have: words,
       badge: s.stats.bigtwo > 0 ? `第一名 ${s.stats.bigtwoWins} 次` : '新・牌桌',
@@ -106,11 +129,12 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       title: lang === 'ja' ? '接龍對戰（しりとり）' : lang === 'ko' ? '接龍對戰（끝말잇기）' : '接龍對戰（Word Chain）',
       desc:
         lang === 'ja'
-          ? '和電腦輪流用最後一個假名接字，「ん」結尾就輸！考驗字彙量和臨場反應，難度越高電腦越會出難接的字。'
+          ? '和電腦輪流用最後一個假名接字（不能用「ん」結尾的字），先把對方的命扣光就贏。難度越高，電腦越會出難接的字。'
           : lang === 'ko'
-            ? '和電腦輪流用最後一個字接字，可以用頭音法則（력→역）。考驗字彙量和臨場反應。'
-            : '和電腦輪流用最後一個字母接單字，考驗字彙量和臨場反應；困難模式電腦會故意出難接的字。',
+            ? '和電腦輪流用最後一個字接字（可以用頭音法則：력→역），先把對方的命扣光就贏。難度越高，電腦越會出難接的字。'
+            : '和電腦輪流用最後一個字母接單字，先把對方的命扣光就贏。難度越高，電腦越會出難接的字。',
       to: `/l/${lang}/play/chain`,
+      levels: 'chain',
       need: UNLOCK.chain,
       have: words,
       badge: (s.best.chain?.[lang] ?? 0) > 0 ? `最高 ${s.best.chain[lang]} 分` : '新・挑戰',
@@ -121,11 +145,12 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       title: '猜詞',
       desc:
         lang === 'en'
-          ? '六次機會猜出 5 個字母的英文單字：綠色＝位置對、黃色＝有這個字母但位置不對。靠推理和字彙量取勝。'
+          ? '在次數內猜出 5 個字母的英文單字：綠色＝位置對、黃色＝有這個字母但位置不對。靠推理和字彙量取勝。'
           : lang === 'ja'
-            ? '六次機會猜出 4 個假名的日文單字（用讀音猜）：綠色＝位置對、黃色＝有這個假名但位置不對。'
-            : '六次機會猜出韓文單字：每個字拆成子音和母音共 6 格，綠色＝位置對、黃色＝有但位置不對。',
+            ? '在次數內猜出 4 個假名的日文單字（用讀音猜）：綠色＝位置對、黃色＝有這個假名但位置不對。'
+            : '在次數內猜出韓文單字：每個字拆成子音和母音共 6 格，綠色＝位置對、黃色＝有但位置不對。',
       to: `/l/${lang}/play/wordle`,
+      levels: 'wordle',
       need: UNLOCK.wordle,
       have: words,
       badge: s.stats.wordles > 0 ? `猜中 ${s.stats.wordles} 次` : '新・挑戰',
@@ -147,6 +172,7 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       title: '填字遊戲',
       desc: '看中文提示，把學過的單字填進交叉的格子裡。每次都是新的盤面。',
       to: `/l/${lang}/play/crossword`,
+      levels: 'crossword',
       need: UNLOCK.crossword,
       have: cw,
     },
@@ -165,8 +191,9 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       icon: '🃏',
       cat: 'words',
       title: '配對消消樂',
-      desc: '和時間賽跑，把單字和意思配成一對消掉。三回合計時。',
+      desc: '和時間賽跑，把單字和意思配成一對消掉。三回合計時，越難一次要配的組數越多。',
       to: `/l/${lang}/play/match`,
+      levels: 'match',
       need: UNLOCK.match,
       have: vocab,
       badge: bestMatch !== undefined ? `最佳 ${fmtTime(bestMatch)}` : undefined,
@@ -177,6 +204,7 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       title: '限時快答',
       desc: '60 秒內能答對幾題？連擊越高，每題分數越多；答錯會扣時間。',
       to: `/l/${lang}/play/blitz`,
+      levels: 'blitz',
       need: UNLOCK.blitz,
       have: vocab,
       badge: bestBlitz > 0 ? `最高 ${bestBlitz} 分` : undefined,
@@ -187,6 +215,7 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       title: '聽力特訓',
       desc: '不看字，只聽聲音選意思。朝「不用字幕」的目標前進。',
       to: `/l/${lang}/play/listen`,
+      levels: 'listen',
       need: UNLOCK.listen,
       have: vocab,
       blocked: canSpeak(lang) ? undefined : `這個瀏覽器沒有${LANG_NAME[lang]}語音，請改用 Chrome 或 Edge。`,
@@ -195,7 +224,7 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       icon: '✍️',
       cat: 'skills',
       title: '真人聽寫',
-      desc: `聽${LANG_NAME[lang]}母語者的真人錄音，把聽到的句子打出來，對照原文找出聽漏的地方。`,
+      desc: `聽${LANG_NAME[lang]}母語者的真人錄音，把聽到的句子打出來，對照原文找出聽漏的地方。句子越長獎勵越多。`,
       to: `/l/${lang}/play/dictation`,
       need: 0,
       have: 0,
@@ -209,6 +238,7 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       title: '看圖猜字',
       desc: '看可愛的插圖選出單字，或看單字選出插圖。動物、食物、地點、日用品…學過的字越多，圖越多。',
       to: `/l/${lang}/play/pics`,
+      levels: 'pics',
       need: UNLOCK.pics,
       have: pictured,
       badge: s.stats.pics > 0 ? `已完成 ${s.stats.pics} 次` : '新遊戲',
@@ -220,6 +250,7 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       title: '分類大挑戰',
       desc: lang === 'en' ? '把單字放進正確的主題，還有一回合要分詞性（名詞、動詞、形容詞），多益文法題最愛考。' : '把學過的單字放進正確的主題分類，用情境把字串起來，記得更牢。',
       to: `/l/${lang}/play/sort`,
+      levels: 'sort',
       need: UNLOCK.sort,
       have: words,
       badge: s.stats.sorts > 0 ? `已完成 ${s.stats.sorts} 次` : '新遊戲',
@@ -230,6 +261,7 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       title: '真假快判',
       desc: '字和意思配對正確嗎？45 秒內憑直覺按 ✓ 或 ✗，連擊越高分數越多。',
       to: `/l/${lang}/play/truefalse`,
+      levels: 'truefalse',
       need: UNLOCK.truefalse,
       have: vocab,
       badge: (s.best.tf?.[lang] ?? 0) > 0 ? `最高 ${s.best.tf[lang]} 分` : '新遊戲',
@@ -238,8 +270,9 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       icon: '🃏',
       cat: 'words',
       title: '記憶翻牌',
-      desc: '12 張蓋著的牌，一次翻兩張，把字和意思配成一對。考驗記憶力也複習單字。',
+      desc: '牌都蓋著，一次翻兩張，把字和意思配成一對。考驗記憶力也複習單字。',
       to: `/l/${lang}/play/memory`,
+      levels: 'memory',
       need: UNLOCK.memory,
       have: vocab,
       badge: s.best.memory?.[lang] !== undefined ? `最快 ${fmtTime(s.best.memory[lang]!)}` : '新遊戲',
@@ -252,6 +285,7 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       title: '假名對對碰',
       desc: '翻牌找出平假名和對應的片假名（あ↔ア），兩種假名一起記熟。',
       to: `/l/${lang}/play/memory?kana=1`,
+      levels: 'kana',
       need: 6,
       have: kanaPairs(learnedItems(s, lang).filter(isVocab)).length,
     });
@@ -267,6 +301,7 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
             ? '看中文或聽發音，用日文鍵盤把單字、短句打出來。假名、漢字、混著打都可以；打錯一次會告訴你差在哪裡。'
             : '看中文或聽發音，用韓文鍵盤把單字、短句打出來；打錯一次會告訴你差在哪個字母。',
         to: `/l/${lang}/play/typing`,
+        levels: 'typing',
         need: UNLOCK.typing,
         have: words,
         badge: s.stats.typings > 0 ? `已完成 ${s.stats.typings} 次` : '新遊戲',
@@ -293,6 +328,7 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
       title: d.title,
       desc: d.desc,
       to: `/l/${lang}/play/${d.id}`,
+      levels: d.id,
       need: d.need,
       have: words,
       badge: best > 0 ? `最高 ${best} 分` : '新遊戲',
@@ -333,6 +369,9 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
           );
         })}
       </div>
+      <p className="arcade-levels muted">
+        {GAME_LEVELS.map((l) => `${LEVEL_INFO[l].icon} ${LEVEL_INFO[l].name}`).join('　')}：越難獎勵越多，過關的難度會在卡片上亮起來。
+      </p>
       {shown.map((c) => {
         const list = games.filter((g) => g.cat === c);
         if (!list.length) return null;
@@ -366,9 +405,12 @@ export function ArcadeTab({ lang, s }: { lang: LangId; s: Save }) {
                       ) : g.blocked ? (
                         <small className="warn-text">{g.blocked}</small>
                       ) : (
-                        <a className="btn primary small" href={href(g.to)}>
-                          開始
-                        </a>
+                        <div className="game-go">
+                          <a className="btn primary small" href={href(g.to)}>
+                            開始
+                          </a>
+                          {g.levels && <ClearMarks id={g.levels} lang={lang} clears={s.best.clears} />}
+                        </div>
                       )}
                     </div>
                   </article>

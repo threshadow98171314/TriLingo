@@ -1,12 +1,15 @@
-// 猜詞（類似 Wordle）：六次機會猜出一個字，規則在 engine/wordle.ts。
-// 練習模式從學過的字出題；每日猜詞從整個課程出題（同一天每個人都一樣）。
+// 猜詞（類似 Wordle）：在次數內猜出一個字。規則在 engine/wordle.ts，難度的數字在 core/gameRules.ts。
+// 練習模式從學過的字出題、可以選難度；每日猜詞從整個課程出題（同一天每個人都一樣），固定是普通難度。
 // 整個課程的候選字只存 id（gen/wordle-*.json），挑好題目再下載那個字所在的那一包。
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { CourseGate } from '../components/CourseGate';
+import { Leveled, type Play } from '../components/Levels';
 import { ResultScreen, type ResultData } from '../components/Result';
 import { ExampleBox, SpeakBtn, Tx } from '../components/ui';
 import { courseIndex, META, requireExtra } from '../content';
 import { today } from '../core/date';
+import { LEVEL_INFO } from '../core/gameLevels';
+import { WORDLE, wordleReward } from '../core/gameRules';
 import { learnedVocab, UNLOCK } from '../core/progress';
 import { pick } from '../core/rng';
 import { sfx } from '../core/sfx';
@@ -40,7 +43,6 @@ function targetOf(lang: LangId, id: string): { item: VocabItem; learned: boolean
 
 export function WordlePage({ lang, daily }: { lang: LangId; daily: boolean }) {
   const n = learnedVocab(getSave(), lang).filter((i) => i.kind !== 'char').length;
-  const [run, setRun] = useState(0);
   const recent = useRef<string[]>([]);
   if (n < UNLOCK.wordle) {
     return (
@@ -49,11 +51,28 @@ export function WordlePage({ lang, daily }: { lang: LangId; daily: boolean }) {
       </Blocked>
     );
   }
-  return <Round key={run} lang={lang} daily={daily} recent={recent.current} onAgain={() => setRun((x) => x + 1)} />;
+  if (daily) return <Round lang={lang} recent={recent.current} />;
+  const unit = `${W.WORD_LEN[lang]} 個${lang === 'ja' ? '假名' : '字母'}`;
+  return (
+    <Leveled
+      lang={lang}
+      game="wordle"
+      icon="🔠"
+      title="猜詞"
+      rules={[
+        lang === 'en' ? `猜一個 ${unit}的英文單字。` : lang === 'ja' ? `用讀音猜一個 ${unit}的日文單字，小字、長音也算一格。` : `猜一個韓文單字：每個字拆成子音和母音，一共 ${unit}。`,
+        '猜完一次，格子會變色：綠色＝位置對，黃色＝有這個字但位置不對，灰色＝沒有。',
+        '題目來自你學過的字；越早猜中，獎勵越多。',
+      ]}
+    >
+      {(play) => <Round lang={lang} recent={recent.current} play={play} />}
+    </Leveled>
+  );
 }
 
-function Round({ lang, daily, recent, onAgain }: { lang: LangId; daily: boolean; recent: string[]; onAgain: () => void }) {
-  const [id] = useState(() => pickTargetId(lang, daily, recent));
+/** 沒有 play 就是每日猜詞 */
+function Round({ lang, recent, play }: { lang: LangId; recent: string[]; play?: Play }) {
+  const [id] = useState(() => pickTargetId(lang, !play, recent));
   if (!id) {
     return (
       <Blocked lang={lang} icon="🔠" title="找不到適合的題目" back={`/l/${lang}/arcade`}>
@@ -63,12 +82,15 @@ function Round({ lang, daily, recent, onAgain }: { lang: LangId; daily: boolean;
   }
   return (
     <CourseGate lang={lang} need={{ units: [id] }}>
-      <Game lang={lang} daily={daily} recent={recent} id={id} onAgain={onAgain} />
+      <Game lang={lang} recent={recent} id={id} play={play} />
     </CourseGate>
   );
 }
 
-function Game({ lang, daily, recent, id, onAgain }: { lang: LangId; daily: boolean; recent: string[]; id: string; onAgain: () => void }) {
+function Game({ lang, recent, id, play }: { lang: LangId; recent: string[]; id: string; play?: Play }) {
+  const daily = !play;
+  const level = play?.level ?? 'normal';
+  const rule = WORDLE[level];
   const s = useSave();
   const back = `/l/${lang}/arcade`;
   const [target] = useState(() => targetOf(lang, id));
@@ -111,7 +133,7 @@ function Game({ lang, daily, recent, id, onAgain }: { lang: LangId; daily: boole
       setDone('win');
       sfx.complete();
       if (target!.learned) recordAnswer(target!.item.id, true, 'game');
-    } else if (nextRows.length >= W.TRIES) {
+    } else if (nextRows.length >= rule.tries) {
       setDone('lose');
       sfx.fail();
       if (target!.learned) recordAnswer(target!.item.id, false, 'game');
@@ -150,12 +172,13 @@ function Game({ lang, daily, recent, id, onAgain }: { lang: LangId; daily: boole
   const finish = () => {
     if (!target) return;
     const solved = done === 'win';
-    const xp = W.wordleXp(rows.length, solved, hint);
+    const reward = wordleReward(level, { guesses: rows.length, solved, hinted: hint });
+    const outcome = finishGame({ lang, game: 'wordle', ...reward, level: play?.level, daily, win: solved });
     setResult({
       emoji: solved ? '🔠' : '🤔',
       headline: !solved ? '這次沒猜到' : rows.length <= 3 ? `${rows.length} 次就猜中了！` : `猜中了！（${rows.length} 次）`,
       sub: daily ? (solved ? '每日猜詞完成！明天還有新的題目。' : '明天再挑戰新的題目吧。') : undefined,
-      outcome: finishGame({ lang, game: 'wordle', parts: [[solved ? '猜中' : '挑戰猜詞', xp]], daily, win: solved }),
+      outcome,
       lines: [
         ['答案', target.item.w],
         ['意思', target.item.m],
@@ -163,8 +186,7 @@ function Game({ lang, daily, recent, id, onAgain }: { lang: LangId; daily: boole
       ],
       back,
       backLabel: '回到遊樂場',
-      again: daily ? undefined : { label: '再猜一題', run: onAgain },
-      next: daily ? { label: '去玩練習模式', to: `/l/${lang}/play/wordle` } : undefined,
+      ...(play ? play.end(outcome, '再猜一題') : { next: { label: '去玩練習模式', to: `/l/${lang}/play/wordle` } }),
     });
   };
 
@@ -177,7 +199,7 @@ function Game({ lang, daily, recent, id, onAgain }: { lang: LangId; daily: boole
     );
   }
 
-  const shownRows = Array.from({ length: W.TRIES }, (_, r) => (r < rows.length ? rows[r] : r === rows.length ? cur : []));
+  const shownRows = Array.from({ length: rule.tries }, (_, r) => (r < rows.length ? rows[r] : r === rows.length ? cur : []));
   const it = target.item;
 
   return (
@@ -188,14 +210,14 @@ function Game({ lang, daily, recent, id, onAgain }: { lang: LangId; daily: boole
         </button>
         <div className="session-progress">
           <small>
-            {daily ? `每日猜詞・${today()}` : '猜詞・練習'}・{len} 個{lang === 'ja' ? '假名' : '字母'}
+            {daily ? `每日猜詞・${today()}` : `猜詞・${LEVEL_INFO[level].name}`}・{len} 個{lang === 'ja' ? '假名' : '字母'}
           </small>
           <div className="bar">
-            <i style={{ width: `${(rows.length / W.TRIES) * 100}%`, background: 'var(--lang)' }} />
+            <i style={{ width: `${(rows.length / rule.tries) * 100}%`, background: 'var(--lang)' }} />
           </div>
         </div>
         <div className="combo on">
-          {rows.length} / {W.TRIES}
+          {rows.length} / {rule.tries}
         </div>
       </header>
       <main className="session-body wordle-body">
@@ -204,7 +226,7 @@ function Game({ lang, daily, recent, id, onAgain }: { lang: LangId; daily: boole
           {lang === 'en' ? '猜一個 5 個字母的英文單字' : lang === 'ja' ? '猜一個 4 個假名的日文單字（用讀音猜，小字、長音也算一格）' : '猜一個韓文單字：拆成 6 個字母（子音、母音）'}
           {!target.learned && <small className="muted">（題目可能是還沒學過的字）</small>}
         </p>
-        <div className={cx('wgrid', `len-${len}`)}>
+        <div className={cx('wgrid', `len-${len}`, rule.tries > 6 && 'tall')}>
           {shownRows.map((row, r) => (
             <div key={r} className={cx('wrow', r === rows.length && shakeRow && 'shake')}>
               {Array.from({ length: len }, (_, i) => {
@@ -222,15 +244,17 @@ function Game({ lang, daily, recent, id, onAgain }: { lang: LangId; daily: boole
 
         {!done ? (
           <>
-            <div className="wordle-tools">
-              {hint ? (
-                <span className="chip">💡 意思：{it.m}</span>
-              ) : (
-                <button type="button" className="link-btn" onClick={() => setHint(true)}>
-                  💡 看中文意思（獎勵少一點）
-                </button>
-              )}
-            </div>
+            {(rule.meaning || rule.hint) && (
+              <div className="wordle-tools">
+                {hint || rule.meaning ? (
+                  <span className="chip">💡 意思：{it.m}</span>
+                ) : (
+                  <button type="button" className="link-btn" onClick={() => setHint(true)}>
+                    💡 看中文意思（獎勵少一點）
+                  </button>
+                )}
+              </div>
+            )}
             {lang === 'ja' && (
               <form
                 className="wordle-ime"

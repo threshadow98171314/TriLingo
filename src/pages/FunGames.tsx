@@ -1,78 +1,99 @@
-// 遊樂場的兩個小遊戲：看圖猜字（圖片題），分類大挑戰（把字放進正確的主題／詞性）。
+// 遊樂場的兩個小遊戲：看圖猜字（圖片題），分類大挑戰（把字放進正確的主題／詞性）。難度的數字在 core/gameRules.ts。
 import { useState, type CSSProperties } from 'react';
+import { Leveled, type Locked, type Play } from '../components/Levels';
 import { ResultScreen, type ResultData } from '../components/Result';
 import { Session } from '../components/Session';
 import { Bar, SpeakBtn, Tx } from '../components/ui';
 import { courseIndex, META } from '../content';
+import { LEVEL_INFO, type GameLevel } from '../core/gameLevels';
+import { picsReward, SORT, sortReward } from '../core/gameRules';
 import { learnedVocab, UNLOCK } from '../core/progress';
-import { sample, shuffle } from '../core/rng';
+import { shuffle } from '../core/rng';
 import { sfx } from '../core/sfx';
 import { finishGame, getSave, recordAnswer, type SessionStats } from '../core/store';
 import { useVoices } from '../core/tts';
 import type { LangId, VocabItem } from '../core/types';
 import { cx } from '../core/util';
-import { front, isVocab, picEx, sayOf, type Exercise } from '../engine/exercises';
+import { front, isVocab, LANG_NAME, picEx, sayOf, spellEx, type Exercise } from '../engine/exercises';
 import { pictureOf } from '../engine/pictures';
+import { pickPos, topicSorter, type SortGroup } from '../engine/topics';
 import { nav } from '../router';
 import { Blocked, ctxOf, statLines } from './Practice';
 
 // ───────── 看圖猜字 ─────────
 
+/** 困難（看圖拼字）至少要有幾個拼得出來的字 */
+const HARD_PICS = 8;
+
+/** 學過、有插圖的字 */
+const picWords = (lang: LangId) => learnedVocab(getSave(), lang).filter((i) => i.kind !== 'char' && pictureOf(i.m));
+
+/** 看圖拼字：用字卡把圖片的單字拼出來 */
+function picSpell(i: VocabItem, lang: LangId): Exercise | null {
+  const ex = spellEx(i, courseIndex(lang).items.get(i.id)!.unit.items.filter(isVocab), ctxOf(lang));
+  return ex && { ...ex, pic: pictureOf(i.m), label: `看圖，拼出這個${LANG_NAME[lang]}單字` };
+}
+
+function buildPics(lang: LangId, level: GameLevel): Exercise[] {
+  const idx = courseIndex(lang).items;
+  const out: Exercise[] = [];
+  const ctx = { ...ctxOf(lang), wrong: level === 'easy' ? 2 : 3 };
+  for (const i of shuffle(picWords(lang))) {
+    if (out.length >= 10) break;
+    const pool = idx.get(i.id)!.unit.items.filter(isVocab);
+    const ex = level === 'hard' ? picSpell(i, lang) : (out.length % 2 === 1 && picEx(i, pool, ctx, 'pic2w')) || picEx(i, pool, ctx, 'w2pic');
+    if (ex) out.push(ex);
+  }
+  return out;
+}
+
 export function PicturesPage({ lang }: { lang: LangId }) {
   useVoices();
-  const build = (): Exercise[] => {
-    const idx = courseIndex(lang).items;
-    const words = learnedVocab(getSave(), lang).filter((i) => i.kind !== 'char' && pictureOf(i.m));
-    if (words.length < UNLOCK.pics) return [];
-    const ctx = ctxOf(lang);
-    return sample(words, 10)
-      .map((i, k) => {
-        const pool = idx.get(i.id)!.unit.items.filter(isVocab);
-        return (k % 2 === 1 && picEx(i, pool, ctx, 'pic2w')) || picEx(i, pool, ctx, 'w2pic');
-      })
-      .filter((e): e is NonNullable<typeof e> => !!e);
-  };
-  const [{ run, exercises }, setGame] = useState(() => ({ run: 0, exercises: build() }));
-  const restart = () => setGame((g) => ({ run: g.run + 1, exercises: build() }));
-  const back = `/l/${lang}/arcade`;
-
-  if (!exercises.length) {
+  const [words] = useState(() => picWords(lang));
+  const [spellable] = useState(() => words.filter((i) => picSpell(i, lang)).length);
+  if (words.length < UNLOCK.pics) {
     return (
       <Blocked lang={lang} icon="🖼️" title="看圖猜字尚未解鎖" back={`/l/${lang}`}>
         學會 {UNLOCK.pics} 個有插圖的字（動物、食物、地點、日用品…）之後就能開始。
       </Blocked>
     );
   }
+  const locked: Locked = spellable < HARD_PICS ? { hard: `再學會 ${HARD_PICS - spellable} 個有插圖的字就能挑戰` } : {};
+  return (
+    <Leveled
+      lang={lang}
+      game="pics"
+      icon="🖼️"
+      title="看圖猜字"
+      rules={['看插圖選出單字，或看單字選出插圖；困難要把單字拼出來。', '一場 10 題（有插圖的字還不多時會少一點），答錯的會再考一次。']}
+      locked={locked}
+    >
+      {(play) => <PicturesGame lang={lang} play={play} />}
+    </Leveled>
+  );
+}
 
-  const onFinish = (stats: SessionStats): ResultData => ({
-    emoji: '🖼️',
-    headline: '看圖猜字完成！',
-    sub: stats.correct === stats.graded ? '每一張圖都認得，太厲害了！' : '答錯的字已經排進複習。',
-    outcome: finishGame({
-      lang,
-      game: 'pics',
-      parts: [
-        ['完成看圖猜字', 5],
-        ['答對題數', stats.correct],
-      ],
-      maxCombo: stats.maxCombo,
-    }),
-    lines: statLines(stats),
-    back,
-    backLabel: '回到遊樂場',
-    again: { label: '再玩一輪', run: restart },
-  });
-
-  return <Session key={run} lang={lang} title="看圖猜字" exercises={exercises} mode="game" exitTo={back} onFinish={onFinish} />;
+function PicturesGame({ lang, play }: { lang: LangId; play: Play }) {
+  const { level } = play;
+  const [exercises] = useState(() => buildPics(lang, level));
+  const back = `/l/${lang}/arcade`;
+  const onFinish = (stats: SessionStats): ResultData => {
+    const outcome = finishGame({ lang, game: 'pics', level, ...picsReward(level, { correct: stats.correct, total: stats.graded }), maxCombo: stats.maxCombo });
+    return {
+      emoji: '🖼️',
+      headline: '看圖猜字完成！',
+      sub: stats.correct === stats.graded ? '每一張圖都認得，太厲害了！' : '答錯的字已經排進複習。',
+      outcome,
+      lines: statLines(stats),
+      back,
+      backLabel: '回到遊樂場',
+      ...play.end(outcome, '再玩一輪'),
+    };
+  };
+  return <Session lang={lang} title={`看圖猜字・${LEVEL_INFO[level].name}`} exercises={exercises} mode="game" exitTo={back} onFinish={onFinish} />;
 }
 
 // ───────── 分類大挑戰 ─────────
-
-interface Bucket {
-  id: string;
-  icon: string;
-  title: string;
-}
 
 interface Chip {
   item: VocabItem;
@@ -80,88 +101,77 @@ interface Chip {
 }
 
 interface Round {
-  buckets: Bucket[];
+  buckets: SortGroup[];
   chips: Chip[];
   /** 這一回合在分什麼 */
   kind: 'topic' | 'pos';
 }
 
-const POS_NAME: Record<string, string> = { 'n.': '名詞', 'v.': '動詞', 'adj.': '形容詞', 'adv.': '副詞' };
-const POS_ICON: Record<string, string> = { 'n.': '📦', 'v.': '🏃', 'adj.': '🎨', 'adv.': '⚡' };
-
-/** 主題分類：學過至少 3 個字的單元（或單字庫的組） */
-function topicGroups(lang: LangId, words: VocabItem[]): Map<string, { bucket: Bucket; items: VocabItem[] }> {
-  const idx = courseIndex(lang).items;
-  const groups = new Map<string, { bucket: Bucket; items: VocabItem[] }>();
-  for (const w of words) {
-    const u = idx.get(w.id)?.unit;
-    if (!u) continue;
-    const g = groups.get(u.title) ?? { bucket: { id: u.id, icon: u.icon, title: u.title }, items: [] };
-    g.items.push(w);
-    groups.set(u.title, g);
-  }
-  for (const [k, g] of groups) if (g.items.length < 3) groups.delete(k);
-  return groups;
+/** 主題和詞性從哪裡挑字：見 engine/topics.ts（每個字在同一回合只有一個正確答案） */
+function sorterOf(lang: LangId) {
+  const learned = learnedVocab(getSave(), lang).filter((i) => i.kind !== 'char');
+  const known = [...courseIndex(lang).items.values()].map((x) => x.item).filter(isVocab);
+  return { learned, topics: topicSorter(lang, learned, known) };
 }
 
-/** 英文詞性分類 */
-function posGroups(words: VocabItem[]): Map<string, { bucket: Bucket; items: VocabItem[] }> {
-  const groups = new Map<string, { bucket: Bucket; items: VocabItem[] }>();
-  for (const w of words) {
-    const p = w.pos?.split('/')[0].trim();
-    if (!p || !POS_NAME[p] || w.kind !== 'word') continue;
-    const g = groups.get(p) ?? { bucket: { id: p, icon: POS_ICON[p], title: POS_NAME[p] }, items: [] };
-    g.items.push(w);
-    groups.set(p, g);
-  }
-  for (const [k, g] of groups) if (g.items.length < 3) groups.delete(k);
-  return groups;
-}
-
-function makeRounds(lang: LangId): Round[] {
-  const words = learnedVocab(getSave(), lang).filter((i) => i.kind !== 'char');
-  const topics = topicGroups(lang, words);
-  const pos: ReturnType<typeof posGroups> = lang === 'en' ? posGroups(words) : new Map();
-  if (topics.size < 2 && pos.size < 2) return [];
+function makeRounds(lang: LangId, level: GameLevel): Round[] {
+  const { learned, topics } = sorterOf(lang);
   const rounds: Round[] = [];
-  for (let r = 0; r < 3; r++) {
+  const used = new Set<string>();
+  for (const [r, want] of SORT[level].groups.entries()) {
     // 英文第二回合改分詞性（多益 Part 5 最常考的就是詞性）
-    const usePos = lang === 'en' && r === 1 && pos.size >= 2;
-    const src = usePos ? pos : topics.size >= 2 ? topics : pos;
-    const n = r === 2 && src.size >= 3 ? 3 : 2;
-    const picked = sample([...src.values()], n);
-    const chips: Chip[] = [];
-    const seen = new Set<string>();
-    for (const g of picked) {
-      for (const it of shuffle(g.items)) {
-        // 同一個原文只出現一次，免得兩個分類都對
-        const key = front(it, lang);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        chips.push({ item: it, bucket: g.bucket.id });
-        if (chips.filter((c) => c.bucket === g.bucket.id).length >= 3) break;
-      }
+    const byPos = lang === 'en' && r === 1;
+    // 學過的主題還不夠多時，少分一類
+    let picked: SortGroup[] | null = null;
+    let kind: Round['kind'] = 'topic';
+    for (let n = want; n >= 2 && !picked; n--) {
+      const pos = byPos ? pickPos(learned, n) : null;
+      picked = pos ?? topics.pick(n, undefined, used);
+      kind = pos ? 'pos' : 'topic';
     }
-    rounds.push({ buckets: picked.map((g) => g.bucket), chips: shuffle(chips), kind: usePos ? 'pos' : 'topic' });
+    if (!picked) return [];
+    for (const g of picked) used.add(g.id);
+    rounds.push({ buckets: picked, chips: shuffle(picked.flatMap((g) => g.items.map((item) => ({ item, bucket: g.id })))), kind });
   }
   return rounds;
 }
 
+/** 困難最後一回合要分成 4 類 */
+const HARD_TOPICS = 4;
+
 export function SortPage({ lang }: { lang: LangId }) {
   useVoices();
-  const [game, setGame] = useState(() => ({ run: 0, rounds: makeRounds(lang) }));
-  const back = `/l/${lang}/arcade`;
-  if (!game.rounds.length) {
+  const [hard] = useState(() => !!sorterOf(lang).topics.pick(HARD_TOPICS));
+  const [playable] = useState(() => makeRounds(lang, 'easy').length > 0);
+  if (!playable) {
     return (
       <Blocked lang={lang} icon="🗂️" title="分類大挑戰尚未解鎖" back={`/l/${lang}`}>
-        至少要在兩個單元各學會 3 個字，才分得出類別。
+        至少要有兩個主題各學會 3 個字，才分得出類別，例如數字、家人、食物、交通。
       </Blocked>
     );
   }
-  return <SortGame key={game.run} lang={lang} rounds={game.rounds} back={back} onAgain={() => setGame((g) => ({ run: g.run + 1, rounds: makeRounds(lang) }))} />;
+  const locked: Locked = hard ? {} : { hard: `有 ${HARD_TOPICS} 個不同的主題（食物、交通、動物…）各學會 3 個字，就能挑戰` };
+  return (
+    <Leveled
+      lang={lang}
+      game="sort"
+      icon="🗂️"
+      title="分類大挑戰"
+      rules={[
+        '一共 3 回合：先點一個字，再點它的分類，全部放好後按「檢查」。',
+        lang === 'en' ? '第二回合分的是詞性：名詞、動詞、形容詞、副詞。' : '每個字都是你學過的字，想想它的意思和哪個主題有關。',
+      ]}
+      locked={locked}
+    >
+      {(play) => <SortGame lang={lang} play={play} />}
+    </Leveled>
+  );
 }
 
-function SortGame({ lang, rounds, back, onAgain }: { lang: LangId; rounds: Round[]; back: string; onAgain: () => void }) {
+function SortGame({ lang, play }: { lang: LangId; play: Play }) {
+  const { level } = play;
+  const back = `/l/${lang}/arcade`;
+  const [rounds] = useState(() => makeRounds(lang, level));
   const [ri, setRi] = useState(0);
   /** 每個字目前放在哪一個分類（還沒放是 undefined） */
   const [placed, setPlaced] = useState<Record<string, string>>({});
@@ -200,22 +210,17 @@ function SortGame({ lang, rounds, back, onAgain }: { lang: LangId; rounds: Round
       return;
     }
     const stats: SessionStats = { graded: score.total, correct: score.right, maxCombo: 0, seconds: Math.round((Date.now() - score.start) / 1000) };
+    const outcome = finishGame({ lang, game: 'sort', level, ...sortReward(level, { right: score.right, total: score.total }) });
     setResult({
       emoji: '🗂️',
       headline: score.right === score.total ? '全部分對了！' : '分類大挑戰完成！',
       sub: '分錯的字已經排進複習。分類記憶法：把字和情境綁在一起，記得更牢。',
-      outcome: finishGame({
-        lang,
-        game: 'sort',
-        parts: [
-          ['完成分類大挑戰', 5],
-          ['分對的字', score.right],
-        ],
-      }),
-      lines: statLines(stats),
+      outcome,
+      // 分類沒有連擊
+      lines: statLines(stats).filter(([label]) => label !== '最高連擊'),
       back,
       backLabel: '回到遊樂場',
-      again: { label: '再玩一次', run: onAgain },
+      ...play.end(outcome, '再玩一次'),
     });
   };
 
@@ -230,7 +235,7 @@ function SortGame({ lang, rounds, back, onAgain }: { lang: LangId; rounds: Round
         </button>
         <div className="session-progress">
           <small>
-            分類大挑戰・第 {ri + 1} / {rounds.length} 回合
+            分類大挑戰・{LEVEL_INFO[level].name}・第 {ri + 1} / {rounds.length} 回合
           </small>
           <Bar v={(ri + (checked ? 1 : 0)) / rounds.length} color="var(--lang)" />
         </div>
@@ -250,7 +255,18 @@ function SortGame({ lang, rounds, back, onAgain }: { lang: LangId; rounds: Round
         </div>
         <div className={cx('sort-buckets', round.buckets.length === 3 && 'three')}>
           {round.buckets.map((b) => (
-            <div key={b.id} className={cx('sort-bucket card', sel && !checked && 'ready')} onClick={() => put(b.id)} role="button" tabIndex={0}>
+            <div
+              key={b.id}
+              className={cx('sort-bucket card', sel && !checked && 'ready')}
+              onClick={() => put(b.id)}
+              onKeyDown={(e) => {
+                if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+                e.preventDefault();
+                put(b.id);
+              }}
+              role="button"
+              tabIndex={0}
+            >
               <header>
                 <span className="sort-icon">{b.icon}</span>
                 <b>{b.title}</b>
@@ -260,27 +276,35 @@ function SortGame({ lang, rounds, back, onAgain }: { lang: LangId; rounds: Round
                   .filter((c) => placed[c.item.id] === b.id)
                   .map((c) => {
                     const ok = c.bucket === b.id;
+                    const word = <Tx s={front(c.item, lang)} lang={lang} />;
+                    // 對過答案的字卡裡有喇叭按鈕，所以字卡本身不能再是按鈕
+                    if (checked) {
+                      return (
+                        <span key={c.item.id} className={cx('sort-chip in', ok ? 'right' : 'wrong')}>
+                          {word}
+                          <small>
+                            {c.item.m}
+                            {!ok && `（→ ${round.buckets.find((x) => x.id === c.bucket)?.title}）`}
+                          </small>
+                          <SpeakBtn text={sayOf(c.item)} lang={lang} size="sm" />
+                        </span>
+                      );
+                    }
                     return (
                       <button
                         key={c.item.id}
                         type="button"
-                        className={cx('sort-chip in', checked && (ok ? 'right' : 'wrong'))}
+                        className="sort-chip in"
+                        title="放回去"
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (!checked) setPlaced((p) => {
+                          setPlaced((p) => {
                             const { [c.item.id]: _, ...rest } = p;
                             return rest;
                           });
                         }}
                       >
-                        <Tx s={front(c.item, lang)} lang={lang} />
-                        {checked && (
-                          <small>
-                            {c.item.m}
-                            {!ok && `（→ ${round.buckets.find((x) => x.id === c.bucket)?.title}）`}
-                          </small>
-                        )}
-                        {checked && <SpeakBtn text={sayOf(c.item)} lang={lang} size="sm" />}
+                        {word}
                       </button>
                     );
                   })}

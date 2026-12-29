@@ -1,5 +1,6 @@
 // 單字卡牌對決的規則
 import { describe, expect, it } from 'vitest';
+import { GAME_LEVELS } from '../src/core/gameLevels';
 import { mulberry32 } from '../src/core/rng';
 import * as D from '../src/engine/duel';
 
@@ -7,7 +8,7 @@ const rng = () => mulberry32(7);
 
 /** 一場只有一隻史萊姆的戰鬥，手牌換成指定的牌 */
 function setup(hand: D.CardId[], opts: { hard?: boolean; enemies?: D.EnemyId[] } = {}) {
-  const run = D.newRun(!!opts.hard);
+  const run = D.newRun(opts.hard ? 'hard' : 'normal');
   const r = rng();
   D.startBattle(run, 'battle', r, opts.enemies ?? ['slime']);
   const b = run.battle!;
@@ -20,7 +21,7 @@ function setup(hand: D.CardId[], opts: { hard?: boolean; enemies?: D.EnemyId[] }
 
 describe('單字卡牌對決', () => {
   it('新的冒險：10 張起始牌組、第 1 層只能打一般戰鬥', () => {
-    const run = D.newRun(false);
+    const run = D.newRun('normal');
     expect(run.deck).toHaveLength(10);
     expect(run.stage).toBe('map');
     expect(run.options).toEqual(['battle']);
@@ -140,7 +141,7 @@ describe('單字卡牌對決', () => {
   });
 
   it('精英給遺物；大魔王打倒就通關', () => {
-    const run = D.newRun(false);
+    const run = D.newRun('normal');
     const r = rng();
     D.startBattle(run, 'elite', r, ['golem']);
     run.battle!.hand = [{ uid: 1, id: 'finisher', word: 'x' }];
@@ -159,7 +160,7 @@ describe('單字卡牌對決', () => {
     D.playCard(run, 0, undefined, true, r);
     expect(run.stage).toBe('over');
     expect(run.result).toBe('win');
-    expect(D.runReward(run).coins).toBeGreaterThan(0);
+    expect(D.floorsDone(run)).toBe(D.FLOORS);
   });
 
   it('生命歸零就結束，紀錄抵達的層數', () => {
@@ -171,6 +172,28 @@ describe('單字卡牌對決', () => {
     expect(t.run.stage).toBe('over');
     expect(t.run.result).toBe('lose');
     expect(t.run.stats.best).toBe(4);
+    expect(D.floorsDone(t.run)).toBe(3);
+  });
+
+  it('難度：越難生命越少、答題越趕、怪物越強；答錯只有困難會完全失手', () => {
+    const [easy, normal, hard] = GAME_LEVELS.map((l) => D.newRun(l));
+    expect(easy.maxHp).toBeGreaterThan(normal.maxHp);
+    expect(normal.maxHp).toBeGreaterThan(hard.maxHp);
+    expect(D.answerSeconds(easy)).toBeGreaterThan(D.answerSeconds(normal));
+    expect(D.answerSeconds(normal)).toBeGreaterThan(D.answerSeconds(hard));
+    expect([easy, normal, hard].map((r) => D.powerOf(r, 'miss'))).toEqual([0.5, 0.5, 0]);
+    const foes = [easy, normal, hard].map((r) => D.startBattle(r, 'boss', rng()).enemies[0].maxHp);
+    expect(foes[0]).toBeLessThan(foes[1]);
+    expect(foes[1]).toBeLessThan(foes[2]);
+  });
+
+  it('接著玩：以前存的冒險（只有普通、困難）也讀得回來；結束的、看不懂的不要', () => {
+    const { level: _, ...rest } = D.newRun('normal');
+    expect(D.reviveRun({ ...rest, hard: true })).toMatchObject({ level: 'hard', floor: 1 });
+    expect(D.reviveRun({ ...rest, hard: false })).toMatchObject({ level: 'normal' });
+    expect(D.reviveRun({ ...rest, hard: true })).not.toHaveProperty('hard');
+    expect(D.reviveRun(JSON.parse(JSON.stringify(D.newRun('easy'))))).toEqual(D.newRun('easy'));
+    for (const bad of [null, 'x', { v: 2 }, { ...rest, stage: 'over' }, { ...rest, deck: undefined }]) expect(D.reviveRun(bad)).toBeNull();
   });
 
   it('手牌綁的字不重複，也盡量避開剛出過的字', () => {
@@ -183,7 +206,7 @@ describe('單字卡牌對決', () => {
   });
 
   it('遺物：辭典護符開場給格擋、加油旗讓連對 2 題就會心', () => {
-    const run = D.newRun(false);
+    const run = D.newRun('normal');
     run.relics.push('dict', 'flag');
     D.startBattle(run, 'battle', rng(), ['slime']);
     expect(run.battle!.player.block).toBe(8);

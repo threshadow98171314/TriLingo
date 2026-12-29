@@ -66,6 +66,7 @@ export function Session({
   exitTo,
   retry = true,
   record = true,
+  canMute = true,
   onFinish,
 }: {
   lang: LangId;
@@ -77,6 +78,8 @@ export function Session({
   retry?: boolean;
   /** 要不要把對錯記進單字熟練度（觀念講堂的小測驗不記） */
   record?: boolean;
+  /** 可不可以按「現在不方便聽」改成看文字（專門考聽力的困難難度不行） */
+  canMute?: boolean;
   onFinish: (stats: SessionStats) => ResultData;
 }) {
   const course = META[lang];
@@ -101,11 +104,13 @@ export function Session({
     const e = cur.ex.t === 'typeword' && noTyping ? cur.ex.fallback : cur.ex;
     return noListen ? unlisten(e) : e;
   }, [cur, noTyping, noListen]);
-  const mute = () => {
-    stopSpeaking();
-    muteListening();
-    setNoListen(true);
-  };
+  const mute = canMute
+    ? () => {
+        stopSpeaking();
+        muteListening();
+        setNoListen(true);
+      }
+    : undefined;
   const passive = ex.t === 'teach' || ex.t === 'note';
 
   /** 回傳這次是不是用掉了連擊護符 */

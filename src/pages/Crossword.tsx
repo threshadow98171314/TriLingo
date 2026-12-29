@@ -1,10 +1,14 @@
 // 填字遊戲：看中文提示，把學過的單字填進交叉的格子。
 // 英文可以直接用鍵盤打字；日文、韓文用畫面上的字卡輸入（不需要安裝輸入法）。
+// 練習可以選難度（數字在 core/gameRules.ts）；每日填字固定是普通難度。
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Leveled, type Locked, type Play } from '../components/Levels';
 import { ResultScreen, type ResultData } from '../components/Result';
 import { Coin, Modal, Tx } from '../components/ui';
 import { META } from '../content';
 import { today } from '../core/date';
+import { LEVEL_INFO, type GameLevel } from '../core/gameLevels';
+import { CROSSWORD, crosswordReward } from '../core/gameRules';
 import { crosswordPool, UNLOCK } from '../core/progress';
 import { hashStr, mulberry32, shuffle } from '../core/rng';
 import { sfx } from '../core/sfx';
@@ -13,16 +17,12 @@ import { finishGame, getSave, recordAnswer, spendCoins, useSave } from '../core/
 import type { LangId } from '../core/types';
 import { cx, fmtTime } from '../core/util';
 import { cellsOfWord, generateCrossword, type Crossword, type CwEntry } from '../engine/crossword';
-import { cellsOf, LANG_NAME } from '../engine/exercises';
+import { cellsOf, LANG_NAME, sharesSense } from '../engine/exercises';
 import { nav } from '../router';
 import { Blocked } from './Practice';
 
-const FREE_HINTS = 3;
-const SIZE: Record<LangId, { target: number; maxRows: number; maxCols: number }> = {
-  en: { target: 8, maxRows: 12, maxCols: 11 },
-  ja: { target: 7, maxRows: 10, maxCols: 9 },
-  ko: { target: 6, maxRows: 9, maxCols: 8 },
-};
+/** 困難的盤面比較大：學過的字要夠多才排得滿 */
+const HARD_WORDS = 30;
 const QWERTY = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 
 interface Puzzle {
@@ -31,7 +31,10 @@ interface Puzzle {
   keys: string[];
 }
 
-function makePuzzle(lang: LangId, daily: boolean): Puzzle | null {
+/** 提示一樣（或意思分不出來）、格數也一樣的兩個字放在同一個盤面，會不知道該填哪一個 */
+const clash = (a: CwEntry, b: CwEntry) => a.cells.length === b.cells.length && sharesSense(a.clue, b.clue);
+
+function makePuzzle(lang: LangId, daily: boolean, level: GameLevel): Puzzle | null {
   const pool = crosswordPool(getSave(), lang);
   if (pool.length < UNLOCK.crossword) return null;
   // 每日填字用日期當亂數種子：同一天重新整理還是同一題
@@ -42,7 +45,7 @@ function makePuzzle(lang: LangId, daily: boolean): Puzzle | null {
     clue: i.m,
     solved: lang === 'ja' ? (i.furi ?? i.w) : i.w,
   }));
-  const cw = generateCrossword(entries, { rng, ...SIZE[lang], attempts: 60 });
+  const cw = generateCrossword(entries, { rng, ...CROSSWORD[level].size[lang], attempts: 60, clash });
   if (!cw) return null;
   const used = new Set(cw.words.flatMap((w) => w.cells));
   const extra = shuffle([...new Set(entries.flatMap((e) => e.cells))].filter((c) => !used.has(c)), rng).slice(0, Math.max(4, 18 - used.size));
@@ -74,7 +77,11 @@ function initCells(cw: Crossword): Record<string, Cell> {
   return cells;
 }
 
-function Game({ lang, daily, puzzle, onAgain }: { lang: LangId; daily: boolean; puzzle: Puzzle; onAgain: () => void }) {
+/** 沒有 play 就是每日填字 */
+function Game({ lang, puzzle, play }: { lang: LangId; puzzle: Puzzle; play?: Play }) {
+  const daily = !play;
+  const level = play?.level ?? 'normal';
+  const rule = CROSSWORD[level];
   const { cw, keys } = puzzle;
   const words = cw.words;
   const coins = useSave().coins;
@@ -105,12 +112,7 @@ function Game({ lang, daily, puzzle, onAgain }: { lang: LangId; daily: boolean; 
       else clean++;
     });
     const done = clean + helped;
-    const parts: [string, number][] = [];
-    if (clean) parts.push([`自己解開 ${clean} 個字`, clean * 4]);
-    if (helped) parts.push([`靠提示解開 ${helped} 個字`, helped * 2]);
-    if (!gaveUp) parts.push(['完成盤面', 10]);
-    if (!parts.length) parts.push(['參加獎', 2]);
-    const outcome = finishGame({ lang, game: 'crossword', parts, daily: daily && !gaveUp });
+    const outcome = finishGame({ lang, game: 'crossword', ...crosswordReward(level, { clean, helped, done: !gaveUp }), level: play?.level, daily: daily && !gaveUp });
     outcome.passed = !gaveUp;
     setResult({
       emoji: gaveUp ? '📖' : '🧩',
@@ -124,7 +126,7 @@ function Game({ lang, daily, puzzle, onAgain }: { lang: LangId; daily: boolean; 
       ],
       back,
       backLabel: '回到遊樂場',
-      again: daily ? undefined : { label: '再來一題', run: onAgain },
+      ...play?.end(outcome, '再來一題'),
     });
   };
 
@@ -187,7 +189,7 @@ function Game({ lang, daily, puzzle, onAgain }: { lang: LangId; daily: boolean; 
     }
     setCells(cs);
     if (solvedNow) sfx.correct(solvedCount);
-    else if (wrongNow) {
+    else if (wrongNow && rule.showWrong) {
       sfx.wrong();
       setShake(at.w);
       setTimeout(() => setShake(null), 500);
@@ -225,7 +227,7 @@ function Game({ lang, daily, puzzle, onAgain }: { lang: LangId; daily: boolean; 
 
   const selectWord = (wi: number) => setSel({ w: wi, k: entryOf(cells, wi) });
 
-  const hintCost = hints >= FREE_HINTS ? CROSSWORD_HINT_COST : 0;
+  const hintCost = hints >= rule.hints ? CROSSWORD_HINT_COST : 0;
   /** 提示要揭曉的格子：游標那一格還沒對就揭曉它，否則找這個字裡第一個還沒對的格子 */
   const needs = (j: number) => {
     const c = cells[keyOf(coords[sel.w][j])];
@@ -239,9 +241,9 @@ function Game({ lang, daily, puzzle, onAgain }: { lang: LangId; daily: boolean; 
     place(cells[keyOf(coords[sel.w][hintAt])].ch, true, { w: sel.w, k: hintAt });
   };
 
-  // 整個字填滿卻不對時，把填錯的格子標出來
+  // 整個字填滿卻不對時，把填錯的格子標出來（困難不標：填滿了卻沒有變色，就是有錯）
   const badKeys = new Set<string>();
-  words.forEach((_, wi) => {
+  if (rule.showWrong) words.forEach((_, wi) => {
     const ps = coords[wi].map((p) => cells[keyOf(p)]);
     if (ps.every((c) => c.fill) && !ps.every((c) => c.lock)) {
       coords[wi].forEach((p) => {
@@ -321,7 +323,7 @@ function Game({ lang, daily, puzzle, onAgain }: { lang: LangId; daily: boolean; 
         </button>
         <div className="session-progress">
           <small>
-            {daily ? '每日填字' : '填字遊戲'}・{LANG_NAME[lang]}
+            {daily ? '每日填字' : `填字遊戲・${LEVEL_INFO[level].name}`}・{LANG_NAME[lang]}
           </small>
           <div className="bar">
             <i style={{ width: `${(solvedCount / words.length) * 100}%`, background: 'var(--lang)' }} />
@@ -405,7 +407,7 @@ function Game({ lang, daily, puzzle, onAgain }: { lang: LangId; daily: boolean; 
           <div className="cw-tools">
             <button type="button" className="btn small" onClick={hint} disabled={hintAt < 0 || (!!hintCost && coins < hintCost)}>
               💡 提示這一格
-              {hintCost ? <Coin n={`-${hintCost}`} /> : <small>（免費 {FREE_HINTS - hints} 次）</small>}
+              {hintCost ? <Coin n={`-${hintCost}`} /> : <small>（免費 {rule.hints - hints} 次）</small>}
             </button>
             <button type="button" className="btn small ghost" onClick={() => setAsking(true)}>
               看答案
@@ -440,26 +442,38 @@ function Game({ lang, daily, puzzle, onAgain }: { lang: LangId; daily: boolean; 
   );
 }
 
-export function CrosswordPage({ lang, daily }: { lang: LangId; daily: boolean }) {
-  // 盤面是隨機產生的，要放在 state 裡：重新渲染時才不會換成另一題
-  const [{ run, puzzle }, setGame] = useState(() => ({ run: 0, puzzle: makePuzzle(lang, daily) }));
-  if (!puzzle) {
-    const have = crosswordPool(getSave(), lang).length;
-    return (
-      <Blocked lang={lang} icon="🧩" title="填字遊戲尚未解鎖" back={`/l/${lang}`}>
-        {have < UNLOCK.crossword
-          ? `填字遊戲用你學過的單字出題，還需要再學會 ${UNLOCK.crossword - have} 個單字（目前 ${have} / ${UNLOCK.crossword}）。`
-          : '目前學過的單字還湊不出交叉的盤面，再多學幾個單字就可以了。'}
-      </Blocked>
-    );
-  }
+function NoPuzzle({ lang }: { lang: LangId }) {
+  const have = crosswordPool(getSave(), lang).length;
   return (
-    <Game
-      key={run}
+    <Blocked lang={lang} icon="🧩" title="填字遊戲尚未解鎖" back={`/l/${lang}`}>
+      {have < UNLOCK.crossword
+        ? `填字遊戲用你學過的單字出題，還需要再學會 ${UNLOCK.crossword - have} 個單字（目前 ${have} / ${UNLOCK.crossword}）。`
+        : '目前學過的單字還湊不出交叉的盤面，再多學幾個單字就可以了。'}
+    </Blocked>
+  );
+}
+
+function Round({ lang, play }: { lang: LangId; play?: Play }) {
+  // 盤面是隨機產生的，要放在 state 裡：重新渲染時才不會換成另一題
+  const [puzzle] = useState(() => makePuzzle(lang, !play, play?.level ?? 'normal'));
+  return puzzle ? <Game lang={lang} puzzle={puzzle} play={play} /> : <NoPuzzle lang={lang} />;
+}
+
+export function CrosswordPage({ lang, daily }: { lang: LangId; daily: boolean }) {
+  if (daily) return <Round lang={lang} />;
+  const have = crosswordPool(getSave(), lang).length;
+  if (have < UNLOCK.crossword) return <NoPuzzle lang={lang} />;
+  const locked: Locked = have < HARD_WORDS ? { hard: `再學會 ${HARD_WORDS - have} 個單字就能挑戰` } : {};
+  return (
+    <Leveled
       lang={lang}
-      daily={daily}
-      puzzle={puzzle}
-      onAgain={() => setGame((g) => ({ run: g.run + 1, puzzle: makePuzzle(lang, daily) }))}
-    />
+      game="crossword"
+      icon="🧩"
+      title="填字遊戲"
+      rules={['看中文提示，把學過的單字填進交叉的格子裡，每次都是新的盤面。', `填對的字會變色鎖住。免費提示用完後，每次 ${CROSSWORD_HINT_COST} 金幣。`]}
+      locked={locked}
+    >
+      {(play) => <Round lang={lang} play={play} />}
+    </Leveled>
   );
 }

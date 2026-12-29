@@ -6,7 +6,9 @@ import { celebrate, type Celebration } from './celebrate';
 import { dayNum, nowMs, today } from './date';
 import { DATE_EGGS, EGG_BY_ID, EGGS } from './eggData';
 import { setFxEnabled } from './fx';
+import { levelKey, type GameLevel } from './gameLevels';
 import { newProg, rolloverStreak, srsReview, srsTouch, touchStreak } from './logic';
+import { mergeSaves } from './merge';
 import { CHEST_COINS, questsFor } from './quests';
 import { PROMO_PASS } from './promo';
 import { rankOf } from './ranks';
@@ -47,15 +49,39 @@ import { LANGS, type LangId, type Lesson, type Unit } from './types';
 import { sum } from './util';
 
 const KEY = 'trilingo.save.v1';
+/** 讀不了的存檔原文：留著等讀得懂的版本，不能讓新的存檔蓋掉 */
+const UNREADABLE_KEY = 'trilingo.save.unreadable';
+
+function readSave(key: string): Save | null {
+  const raw = localStorage.getItem(key);
+  return raw ? migrate(JSON.parse(raw), nowMs()) : null;
+}
 
 function load(): Save {
+  let now: Save | null = null;
   try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) return migrate(JSON.parse(raw), nowMs());
+    now = readSave(KEY);
   } catch {
-    /* 存檔損毀或無法讀取：從頭開始 */
+    // 資料壞了，或這一版的程式有錯：先把原文留一份再從頭開始，不然下次存檔就把進度蓋掉了
+    try {
+      localStorage.setItem(UNREADABLE_KEY, localStorage.getItem(KEY)!);
+    } catch {
+      /* 無痕模式或容量已滿：留不了 */
+    }
+    return defaultSave(nowMs());
   }
-  return defaultSave(nowMs());
+  try {
+    // 之前讀不了的存檔現在讀得懂了：和後來的進度合併
+    const old = readSave(UNREADABLE_KEY);
+    if (old) {
+      now = now ? mergeSaves(now, old) : old;
+      localStorage.setItem(KEY, JSON.stringify(now));
+      localStorage.removeItem(UNREADABLE_KEY);
+    }
+  } catch {
+    /* 還是讀不了：繼續留著 */
+  }
+  return now ?? defaultSave(nowMs());
 }
 
 let save: Save = load();
@@ -270,6 +296,9 @@ export interface Outcome {
   lucky: boolean;
   /** 開出黃金寶箱 */
   golden: boolean;
+  /** 遊樂場：這一場的難度、有沒有過關（沒有難度的遊戲不會有） */
+  level?: GameLevel;
+  clear?: boolean;
 }
 
 const STREAK_MILESTONES = [3, 7, 14, 30, 50, 100, 200, 365];
@@ -518,20 +547,37 @@ export function finishGame(a: {
   count?: number;
   /** 限時快答：分數 */
   score?: number;
-  /** 配對：秒數 */
+  /** 配對、翻牌：秒數 */
   seconds?: number;
   maxCombo?: number;
   daily?: boolean;
-  /** 額外給的金幣（卡牌對決通關等） */
+  /** 過關的金幣、卡牌對決一路上拿到的金幣 */
   coins?: number;
   /** 卡牌對決通關、接龍對戰獲勝、猜詞猜中 */
   win?: boolean;
+  /** 難度與有沒有過關（規則和獎勵的數字在 gameRules.ts） */
+  level?: GameLevel;
+  clear?: boolean;
+  /** 假名對對碰和記憶翻牌是同一個遊戲，紀錄要分開記 */
+  variant?: 'kana';
 }): Outcome {
   let out!: Outcome;
   mutate((d) => {
     const log = dayLog(d);
     const parts = [...a.parts];
     let record = false;
+    /** 最短時間：普通難度記在 normal（原本就有的欄位），其他難度和假名對對碰記在 times */
+    const race = (normal: Partial<Record<LangId, number>>) => {
+      if (a.seconds === undefined) return;
+      const level = a.level ?? 'normal';
+      const own = level === 'normal' && !a.variant;
+      const rec: Partial<Record<string, number>> = own ? normal : d.best.times;
+      const key = own ? a.lang : levelKey(a.variant ?? a.game, level, a.lang);
+      const best = rec[key];
+      if (best !== undefined && a.seconds >= best) return;
+      rec[key] = a.seconds;
+      record = best !== undefined;
+    };
     if (a.game === 'review') {
       log.reviews += a.count ?? 0;
       d.stats.reviews += a.count ?? 0;
@@ -546,11 +592,7 @@ export function finishGame(a: {
     } else if (a.game === 'match') {
       log.match++;
       d.stats.matches++;
-      const best = d.best.match[a.lang];
-      if (a.seconds !== undefined && (best === undefined || a.seconds < best)) {
-        d.best.match[a.lang] = a.seconds;
-        record = best !== undefined;
-      }
+      race(d.best.match);
     } else if (a.game === 'blitz') {
       const score = a.score ?? 0;
       log.blitz = Math.max(log.blitz, score);
@@ -610,13 +652,13 @@ export function finishGame(a: {
       }
     } else if (a.game === 'memory') {
       d.stats.memories++;
-      const best = d.best.memory[a.lang];
-      if (a.seconds !== undefined && (best === undefined || a.seconds < best)) {
-        d.best.memory[a.lang] = a.seconds;
-        record = best !== undefined;
-      }
+      race(d.best.memory);
     } else {
       d.stats.listens++;
+    }
+    if (a.level && a.clear) {
+      const key = levelKey(a.variant ?? a.game, a.level, a.lang);
+      d.best.clears[key] = (d.best.clears[key] ?? 0) + 1;
     }
     if (a.maxCombo) {
       log.combo = Math.max(log.combo, a.maxCombo);
@@ -627,7 +669,7 @@ export function finishGame(a: {
       addCoins(d, a.coins);
       reward.coins += a.coins;
     }
-    out = { reward, parts, stars: 0, passed: true, first: false, chest: 0, record, perfect: false, lucky: false, golden: false };
+    out = { reward, parts, stars: 0, passed: true, first: false, chest: 0, record, perfect: false, lucky: false, golden: false, level: a.level, clear: a.clear };
   });
   return out;
 }

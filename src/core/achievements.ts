@@ -1,6 +1,7 @@
 // 成就：value(存檔) 達到 goal 就解鎖，同時可以拿來畫進度條。
 import { STICKER_LIST } from '../art/stickerData';
 import { EGGS } from './eggData';
+import { hardClears, hardGames } from './gameLevels';
 import { rankIn, TIERS } from './ranks';
 import type { Save } from './save';
 import { LANGS } from './types';
@@ -103,6 +104,9 @@ export const ACHIEVEMENTS: Achievement[] = [
   a('遊戲', 'blitz_500', '🚀', '快答之神', '限時快答拿到 500 分', 500, bestBlitz, 80),
   a('遊戲', 'cards_1', '🂡', '牌桌初體驗', '排七或大老二拿到第一名', 1, (s) => s.stats.sevensWins + s.stats.bigtwoWins, 20),
   a('遊戲', 'cards_10', '🎴', '牌桌常勝軍', '排七、大老二合計拿到 10 次第一名', 10, (s) => s.stats.sevensWins + s.stats.bigtwoWins, 80),
+  a('遊戲', 'hard_1', '🔥', '挑戰自我', '任一個遊戲在「困難」難度過關', 1, (s) => hardClears(s.best.clears), 20),
+  a('遊戲', 'hard_30', '🌋', '越難越愛', '在「困難」難度過關 30 次', 30, (s) => hardClears(s.best.clears), 80),
+  a('遊戲', 'hard_all', '👹', '全能高手', '8 種遊戲都在「困難」難度過關', 8, (s) => hardGames(s.best.clears), 120),
   a('遊戲', 'coins_500', '💰', '小富翁', '累計獲得 500 金幣', 500, (s) => s.coinsEarned, 50),
   a('收藏', 'sticker_1', '🎴', '第一張貼紙', '從扭蛋機抽到第一張貼紙', 1, stickers, 10),
   a('收藏', 'sticker_12', '📒', '貼紙收藏家', '收集 12 種貼紙', 12, stickers, 60),

@@ -1,12 +1,15 @@
-// 單字卡牌對決：回合制卡牌冒險（規則在 engine/duel.ts）。
+// 單字卡牌對決：回合制卡牌冒險（規則在 engine/duel.ts，難度的數字在 core/gameRules.ts）。
 // 每張牌都綁著一個學過的字，出牌前要答題：答對全力發動、連對 3 題變會心一擊、答錯威力減半。
 // 冒險進度存在這台裝置的 localStorage，離開再回來可以接著玩。
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { MonsterArt } from '../art/monsters';
+import { Leveled, type Play, type StartUi } from '../components/Levels';
 import { ResultScreen, type ResultData } from '../components/Result';
 import { Modal, Tx } from '../components/ui';
 import { buildQuiz, QuizPanel, useWords, wordsOk, type QMode, type Quiz, type Words } from '../components/WordQuiz';
 import { META } from '../content';
+import { LEVEL_INFO, topClear } from '../core/gameLevels';
+import { duelReward } from '../core/gameRules';
 import { learnedVocab, UNLOCK } from '../core/progress';
 import { sample } from '../core/rng';
 import { sfx } from '../core/sfx';
@@ -23,10 +26,7 @@ const storeKey = (lang: LangId) => `trilingo.duel.${lang}`;
 
 function loadRun(lang: LangId): D.Run | null {
   try {
-    const raw = localStorage.getItem(storeKey(lang));
-    if (!raw) return null;
-    const r = JSON.parse(raw) as D.Run;
-    return r?.v === 1 && r.stage !== 'over' && Array.isArray(r.deck) ? r : null;
+    return D.reviveRun(JSON.parse(localStorage.getItem(storeKey(lang)) ?? 'null'));
   } catch {
     return null;
   }
@@ -175,15 +175,18 @@ export function CardDuelPage({ lang }: { lang: LangId }) {
       </Blocked>
     );
   }
-  return <Duel lang={lang} />;
+  return (
+    <Leveled lang={lang} game="duel" screen={(ui) => <StartScreen lang={lang} {...ui} />}>
+      {(play) => <Duel lang={lang} play={play} />}
+    </Leveled>
+  );
 }
 
-function Duel({ lang }: { lang: LangId }) {
-  const s = useSave();
+function Duel({ lang, play }: { lang: LangId; play: Play }) {
   const words = useWords(lang);
   const back = `/l/${lang}/arcade`;
-  const [run, setRun] = useState<D.Run | null>(() => loadRun(lang));
-  const [playing, setPlaying] = useState(false);
+  // 有存下來的冒險就接著玩（選「新的冒險」時，開始畫面會先把舊的清掉）
+  const [run, setRun] = useState(() => loadRun(lang) ?? D.newRun(play.level));
   const runRef = useRef(run);
   const recent = useRef<string[]>([]);
   const [floats, setFloats] = useState<Float[]>([]);
@@ -195,7 +198,7 @@ function Duel({ lang }: { lang: LangId }) {
   const [result, setResult] = useState<ResultData | null>(null);
   const [shake, setShake] = useState<number | null>(null);
 
-  const commit = (d: D.Run | null) => {
+  const commit = (d: D.Run) => {
     runRef.current = d;
     storeRun(lang, d);
     setRun(d);
@@ -212,61 +215,42 @@ function Duel({ lang }: { lang: LangId }) {
 
   /** 在 run 的副本上做事，存檔並更新畫面 */
   const act = (fn: (d: D.Run) => D.Fx[] | null | void) => {
-    const cur = runRef.current;
-    if (!cur) return;
-    const d = structuredClone(cur);
+    const d = structuredClone(runRef.current);
     const fx = fn(d) ?? [];
     if (d.battle && !d.battle.over) D.assignWords(d.battle, words.ids, Math.random, recent.current);
     commit(d);
     showFx(fx);
   };
 
-  const begin = (hard: boolean) => {
-    const r = D.newRun(hard);
-    commit(r);
-    setPlaying(true);
-    setResult(null);
-    sfx.tap();
-  };
-
   // 冒險結束：結算一次
   useEffect(() => {
-    if (!run || run.stage !== 'over' || result) return;
-    const { parts, coins } = D.runReward(run);
+    if (run.stage !== 'over' || result) return;
+    const { level, stats } = run;
     const win = run.result === 'win';
+    const reward = duelReward(level, { floors: D.floorsDone(run), correct: stats.correct, elites: stats.elites, win });
+    const outcome = finishGame({ lang, game: 'duel', level, ...reward, score: win ? D.FLOORS : run.floor, win });
     if (win) sfx.complete();
     else sfx.fail();
-    const accuracy = run.stats.answered ? Math.round((run.stats.correct / run.stats.answered) * 100) : 0;
+    const accuracy = stats.answered ? Math.round((stats.correct / stats.answered) * 100) : 0;
     setResult({
       emoji: win ? '👑' : '🃏',
       headline: win ? '打倒考試大魔王！' : `在第 ${run.floor} 層倒下了…`,
-      sub: win ? (run.hard ? '困難模式通關，真正的單字戰士！' : '下次挑戰困難模式吧！') : '答錯的字已經排進複習，下一次一定走得更遠。',
-      outcome: finishGame({ lang, game: 'duel', parts, coins, score: win ? D.FLOORS : run.floor, win }),
+      sub: !win ? '答錯的字已經排進複習，下一次一定走得更遠。' : level === 'hard' ? '困難也通關了，真正的單字戰士！' : `下次挑戰「${level === 'easy' ? '普通' : '困難'}」吧！`,
+      outcome,
       lines: [
         ['抵達', win ? '全部 10 層' : `第 ${run.floor} 層`],
-        ['答對率', `${accuracy}%（${run.stats.correct} / ${run.stats.answered}）`],
+        ['答對率', `${accuracy}%（${stats.correct} / ${stats.answered}）`],
         ['牌組', `${run.deck.length} 張`],
         ['遺物', run.relics.map((r) => D.RELICS[r].icon).join(' ') || '—'],
       ],
       back,
       backLabel: '回到遊樂場',
-      again: {
-        label: '再冒險一次',
-        run: () => {
-          commit(null);
-          setResult(null);
-          setPlaying(false);
-        },
-      },
+      ...play.end(outcome, '再冒險一次'),
     });
     storeRun(lang, null);
-  }, [run, result, lang, back]);
+  }, [run, result, lang, back, play]);
 
   if (result) return <ResultScreen data={result} lang={lang} />;
-
-  if (!run || !playing) {
-    return <StartScreen lang={lang} saved={run} best={s.best.duel?.[lang] ?? 0} wins={s.stats.duelWins} onBegin={begin} onContinue={() => setPlaying(true)} onExit={() => nav(back)} />;
-  }
 
   const b = run.battle;
 
@@ -328,7 +312,7 @@ function Duel({ lang }: { lang: LangId }) {
         </button>
         <div className="session-progress">
           <small>
-            單字卡牌對決{run.hard && '・困難'}・第 {run.floor} / {D.FLOORS} 層
+            單字卡牌對決・{LEVEL_INFO[run.level].name}・第 {run.floor} / {D.FLOORS} 層
           </small>
           <FloorTrack run={run} />
         </div>
@@ -453,26 +437,20 @@ function Duel({ lang }: { lang: LangId }) {
   );
 }
 
-function StartScreen({
-  lang,
-  saved,
-  best,
-  wins,
-  onBegin,
-  onContinue,
-  onExit,
-}: {
-  lang: LangId;
-  saved: D.Run | null;
-  best: number;
-  wins: number;
-  onBegin: (hard: boolean) => void;
-  onContinue: () => void;
-  onExit: () => void;
-}) {
+function StartScreen({ lang, pick, begin }: { lang: LangId } & StartUi) {
+  const s = useSave();
+  const [saved] = useState(() => loadRun(lang));
+  const best = s.best.duel?.[lang] ?? 0;
+  const won = topClear(s.best.clears, 'duel', lang);
+  const wins = s.stats.duelWins;
+  const fresh = () => {
+    if (saved && !confirm('要放棄目前的冒險，重新開始嗎？')) return;
+    storeRun(lang, null);
+    begin();
+  };
   return (
     <div className="page narrow duel-start" style={{ '--lang': META[lang].color } as CSSProperties}>
-      <button type="button" className="back-link link-btn" onClick={onExit}>
+      <button type="button" className="back-link link-btn" onClick={() => nav(`/l/${lang}/arcade`)}>
         ← 遊樂場
       </button>
       <section className="card duel-hero">
@@ -486,38 +464,28 @@ function StartScreen({
         <ul className="duel-rules">
           <li>每回合 3 點能量、抽 5 張牌。出牌前要回答牌上的單字：攻擊牌考「意思」、防禦牌考「怎麼說」、技能牌{lang === 'ja' ? '考漢字讀音' : '考意思'}。</li>
           <li>
-            答對全力發動；<b>連續答對 3 題</b>以上變成「會心一擊」，威力 1.5 倍。答錯威力減半，連對歸零。
+            答對全力發動；<b>連續答對 3 題</b>以上變成「會心一擊」，威力 1.5 倍。答錯威力減半（困難會直接失手），連對歸零。
           </li>
           <li>看清楚怪物頭上的意圖（⚔️ 攻擊、🛡️ 防禦、💪 變強、☠️ 負面狀態），決定要進攻還是擋。</li>
           <li>打贏可以挑新牌、在營火升級牌、在精英和寶箱拿遺物。路線怎麼走也是策略！</li>
         </ul>
         <div className="duel-start-btns">
           {saved && (
-            <button type="button" className="btn primary wide" onClick={onContinue}>
-              ▶ 繼續冒險（第 {saved.floor} 層・❤️ {saved.battle ? saved.battle.player.hp : saved.hp}）
+            <button type="button" className="btn primary wide" onClick={() => begin(saved.level)}>
+              ▶ 繼續冒險
+              <small>
+                {LEVEL_INFO[saved.level].name}・第 {saved.floor} 層・❤️ {saved.battle ? saved.battle.player.hp : saved.hp}
+              </small>
             </button>
           )}
-          <button
-            type="button"
-            className={cx('btn wide', saved ? 'ghost' : 'primary')}
-            onClick={() => {
-              if (!saved || confirm('要放棄目前的冒險，重新開始嗎？')) onBegin(false);
-            }}
-          >
-            新的冒險・普通
-          </button>
-          <button
-            type="button"
-            className="btn wide danger"
-            onClick={() => {
-              if (!saved || confirm('要放棄目前的冒險，重新開始嗎？')) onBegin(true);
-            }}
-          >
-            新的冒險・困難（答題 8 秒、答錯直接失手、怪物更強）
+          {saved && <p className="muted small">或是選難度，重新開始：</p>}
+          {pick}
+          <button type="button" className={cx('btn wide', saved ? 'ghost' : 'primary')} onClick={fresh}>
+            {saved ? '放棄，開始新的冒險' : '開始冒險'}
           </button>
         </div>
         <p className="muted small">
-          最高紀錄：{best >= D.FLOORS ? '已通關 👑' : best > 0 ? `第 ${best} 層` : '還沒挑戰過'}
+          最高紀錄：{won ? `${LEVEL_INFO[won].name}通關 👑` : best > 0 ? `第 ${best} 層` : '還沒挑戰過'}
           {wins > 0 && `・通關 ${wins} 次`}
         </p>
       </section>

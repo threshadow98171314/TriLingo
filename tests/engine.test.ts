@@ -228,6 +228,22 @@ describe('填字遊戲產生器', () => {
     expect(assertValid(split!)).toBe(2);
   });
 
+  it('提示和格數都一樣的兩個字不會放在同一個盤面（不知道該填哪一個）', () => {
+    const clash = (a: CwEntry, b: CwEntry) => a.cells.length === b.cells.length && sharesSense(a.clue, b.clue);
+    for (const lang of ['en', 'ja', 'ko'] as const) {
+      const all = vocabOf(lang).flatMap((i): CwEntry[] => {
+        const cells = i.kind === 'word' ? cellsOf(i, lang) : null;
+        return cells ? [{ id: i.id, cells, clue: i.m, solved: i.w }] : [];
+      });
+      for (let seed = 1; seed <= 20; seed++) {
+        const rng = mulberry32(seed);
+        const start = Math.floor(rng() * 400);
+        const cw = generateCrossword(all.slice(start, start + 60), { rng, target: 9, attempts: 20, clash })!;
+        for (const a of cw.words) for (const b of cw.words) ok(a === b || !clash(a, b), `${lang}：${a.solved}、${b.solved} 都是「${a.clue}」`);
+      }
+    }
+  });
+
   it('同一個種子產生同一個盤面（每日填字）', () => {
     const entries = entriesOf('en');
     const a = generateCrossword(entries, { rng: mulberry32(42) });

@@ -1,21 +1,25 @@
 // 用 Session 流程跑的練習：課程（含單元測驗）、今天的學習、複習、弱點特訓、聽力特訓、打字特訓、段位晉級賽
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { Leveled, type Locked, type Play } from '../components/Levels';
 import { RankEmblem } from '../components/RankEmblem';
 import type { ResultData } from '../components/Result';
 import { Session } from '../components/Session';
 import { Empty } from '../components/ui';
 import { courseIndex, META, stageOutline } from '../content';
+import { LEVEL_INFO, type GameLevel } from '../core/gameLevels';
+import { LISTEN, listenReward, TYPING, typingReward } from '../core/gameRules';
 import { mistakesOf, WEAK_BATCH } from '../core/mistakes';
 import { dueItems, learnedItems, learnedVocab, nextBankLesson, stageState, UNLOCK, weakestItems } from '../core/progress';
 import { pickPromo, PROMO_RETRY_XP, promoNeed, promoSize, promoState } from '../core/promo';
 import { rankIn, TIERS, TOP_TIER } from '../core/ranks';
-import { sample, shuffle } from '../core/rng';
+import { shuffle } from '../core/rng';
 import { BOSS_PASS, finishGame, finishLesson, finishPromo, getSave, markCert, useSave, type SessionStats } from '../core/store';
 import { TODAY_REVIEW, todayLesson } from '../core/today';
 import { canSpeak, listenMuted, unmuteListening, useVoices } from '../core/tts';
 import type { Item, LangId, VocabItem } from '../core/types';
 import { fmtTime } from '../core/util';
-import { buildLesson, buildListening, buildReview, isVocab, LANG_NAME, typeWordEx, type Ctx, type Exercise } from '../engine/exercises';
+import { buildLesson, buildListening, buildReview, isVocab, LANG_NAME, typedAnswer, typeWordEx, type Ctx, type Exercise } from '../engine/exercises';
+import { lookAlikes } from '../engine/likeness';
 import { href, lessonPath, nav, stagePath } from '../router';
 
 // 「現在不方便聽」期間不出聽力題
@@ -25,7 +29,17 @@ function typingOn(lang: LangId): boolean {
   return lang === 'ja' ? s.jaTyping : lang === 'ko' ? s.koTyping : false;
 }
 
-export const ctxOf = (lang: LangId): Ctx => ({ lang, rng: Math.random, canListen: canSpeak(lang) && !listenMuted(), typing: typingOn(lang) });
+export function ctxOf(lang: LangId): Ctx {
+  let spare: VocabItem[][] | undefined;
+  return {
+    lang,
+    rng: Math.random,
+    canListen: canSpeak(lang) && !listenMuted(),
+    typing: typingOn(lang),
+    // 同一個單元湊不滿錯的選項時：先用學過的字，再用已經下載的其他字
+    spare: () => (spare ??= [learnedVocab(getSave(), lang), [...courseIndex(lang).items.values()].map((r) => r.item).filter(isVocab)]),
+  };
+}
 
 export const statLines = (st: SessionStats): [string, string][] => [
   ['答對率', `${st.graded ? Math.round((st.correct / st.graded) * 100) : 100}%`],
@@ -324,116 +338,184 @@ export function WeakPage({ lang }: { lang: LangId }) {
 
 // ───────── 聽力特訓 ─────────
 
-export function ListenPage({ lang }: { lang: LangId }) {
-  useVoices();
-  const speakable = canSpeak(lang);
-  const build = () => {
-    const vocab = learnedVocab(getSave(), lang);
-    if (vocab.length < UNLOCK.listen || !canSpeak(lang)) return [];
-    // 單字、短句夠多之後就不再考單一字母，專心練聽懂「話」
-    const words = vocab.filter((i) => i.kind !== 'char');
-    const idx = courseIndex(lang).items;
-    return buildListening(words.length >= UNLOCK.listen ? words : vocab, (i) => idx.get(i.id)!.unit.items.filter(isVocab), ctxOf(lang), 10);
-  };
-  const [{ run, exercises }, setGame] = useState(() => {
+/** 困難多半考句子：要有這麼多個有例句的字 */
+const HARD_LISTEN = 30;
+
+/** 聽力特訓用的字：單字、短句夠多之後就不再考單一字母，專心練聽懂「話」 */
+function listenWords(lang: LangId): VocabItem[] {
+  const vocab = learnedVocab(getSave(), lang);
+  const words = vocab.filter((i) => i.kind !== 'char');
+  return words.length >= UNLOCK.listen ? words : vocab;
+}
+
+function ListenGame({ lang, play }: { lang: LangId; play: Play }) {
+  const { level } = play;
+  const back = `/l/${lang}/arcade`;
+  const [exercises] = useState(() => {
     // 主動打開聽力特訓，代表現在可以聽：解除「現在不方便聽」
     unmuteListening();
-    return { run: 0, exercises: build() };
+    const { sentences, rate, replays, wrong, near } = LISTEN[level];
+    const words = listenWords(lang);
+    const idx = courseIndex(lang).items;
+    const pool = (i: VocabItem) => (near ? lookAlikes(i, words, lang, 6) : idx.get(i.id)!.unit.items.filter(isVocab));
+    return buildListening(words, pool, { ...ctxOf(lang), wrong }, 10, { sentences, rate, replays: replays < 0 ? undefined : replays });
   });
-  const restart = () => setGame((g) => ({ run: g.run + 1, exercises: build() }));
-  // 語音清單是非同步載入的：直接開這一頁時，等語音載入後再出題
-  useEffect(() => {
-    if (speakable && !exercises.length) restart();
-    // 只在語音從「沒有」變成「有」的時候重新出題（restart 每次畫面更新都是新的函式）
-  }, [speakable]);
 
+  const onFinish = (stats: SessionStats): ResultData => {
+    const outcome = finishGame({ lang, game: 'listen', level, ...listenReward(level, { correct: stats.correct, total: stats.graded }), maxCombo: stats.maxCombo });
+    return {
+      emoji: '🎧',
+      headline: '聽力特訓完成！',
+      sub: stats.correct === stats.graded ? '全部聽懂了，耳朵越來越靈。' : '聽不出來的字已經排進複習。',
+      outcome,
+      lines: statLines(stats),
+      back,
+      backLabel: '回到遊樂場',
+      ...play.end(outcome, '再聽一輪'),
+    };
+  };
+
+  return (
+    <Session
+      lang={lang}
+      title={`聽力特訓・${LEVEL_INFO[level].name}`}
+      exercises={exercises}
+      mode="game"
+      exitTo={back}
+      retry={false}
+      // 困難的獎勵比較多：不能改成看文字作答
+      canMute={level !== 'hard'}
+      onFinish={onFinish}
+    />
+  );
+}
+
+export function ListenPage({ lang }: { lang: LangId }) {
+  useVoices();
   const back = `/l/${lang}/arcade`;
-  if (!speakable) {
+  if (!canSpeak(lang)) {
     return (
       <Blocked lang={lang} icon="🔇" title={`找不到${LANG_NAME[lang]}語音`} back={back}>
         聽力特訓需要瀏覽器內建的語音。建議改用 Chrome 或 Edge 開啟，它們內建{LANG_NAME[lang]}語音。
       </Blocked>
     );
   }
-  if (!exercises.length) {
+  const words = listenWords(lang);
+  if (words.length < UNLOCK.listen) {
     return (
       <Blocked lang={lang} icon="🎧" title="聽力特訓尚未解鎖" back={`/l/${lang}`}>
         學會 {UNLOCK.listen} 個字詞之後就能開始。
       </Blocked>
     );
   }
-
-  const onFinish = (stats: SessionStats): ResultData => ({
-    emoji: '🎧',
-    headline: '聽力特訓完成！',
-    sub: stats.correct === stats.graded ? '全部聽懂了，耳朵越來越靈。' : '聽不出來的字已經排進複習。',
-    outcome: finishGame({
-      lang,
-      game: 'listen',
-      parts: [
-        ['完成聽力特訓', 5],
-        ['聽懂的題數 ×2', stats.correct * 2],
-      ],
-      maxCombo: stats.maxCombo,
-    }),
-    lines: statLines(stats),
-    back,
-    backLabel: '回到遊樂場',
-    again: { label: '再聽一輪', run: restart },
-  });
-
-  return <Session key={run} lang={lang} title="聽力特訓" exercises={exercises} mode="game" exitTo={back} retry={false} onFinish={onFinish} />;
+  const withEx = words.filter((i) => i.ex).length;
+  const locked: Locked = withEx < HARD_LISTEN ? { hard: `再學會 ${HARD_LISTEN - withEx} 個有例句的字就能挑戰` } : {};
+  return (
+    <Leveled
+      lang={lang}
+      game="listen"
+      icon="🎧"
+      title="聽力特訓"
+      rules={['不看字，只聽聲音選意思，一場 10 題。', '可以按空白鍵重播、用鍵盤 1–4 作答。聽不出來的字會排進複習。']}
+      locked={locked}
+    >
+      {(play) => <ListenGame lang={lang} play={play} />}
+    </Leveled>
+  );
 }
 
 // ───────── 打字特訓（日文、韓文） ─────────
 
+type TypingLang = 'ja' | 'ko';
+
+/** 困難考比較長的字：要有這麼多個夠長的字 */
+const HARD_TYPING = 20;
+
+/** 打出來有多長：日文算假名、韓文算字，標點和空格不算 */
+const typedLength = (i: VocabItem, lang: TypingLang) => Array.from((lang === 'ja' ? (i.r ?? i.w) : i.w).replace(/[\s。、？！?!・…~～]/g, '')).length;
+
+/** 打得出來的字（韓文只算韓文字的單字、短句） */
+const typingWords = (lang: TypingLang) => learnedVocab(getSave(), lang).filter((i) => typedAnswer(i, lang));
+
+function buildTyping(lang: TypingLang, level: GameLevel): Exercise[] {
+  const { listen, len, strict } = TYPING[level];
+  const [min, max] = len[lang];
+  const idx = courseIndex(lang).items;
+  const ctx = { ...ctxOf(lang), typing: true };
+  const out = (i: VocabItem) => Math.max(0, min - typedLength(i, lang), typedLength(i, lang) - max);
+  // 長度剛好的字優先；不夠 10 個時，用最接近的補
+  const words = shuffle(typingWords(lang)).sort((a, b) => out(a) - out(b));
+  return shuffle(words.slice(0, 10))
+    .map((i, k) => {
+      const pool = idx.get(i.id)!.unit.items.filter(isVocab);
+      // 看中文打、聽發音打交錯出題（沒有語音時全部看中文）
+      const ex = typeWordEx(i, pool, ctx, listen >= 1 || (listen > 0 && k % 2 === 1) ? 'listen' : 'm2w');
+      return ex && strict ? { ...ex, strict } : ex;
+    })
+    .filter((e): e is NonNullable<typeof e> => !!e);
+}
+
+function TypingGame({ lang, play }: { lang: TypingLang; play: Play }) {
+  const { level } = play;
+  const back = `/l/${lang}/arcade`;
+  const [exercises] = useState(() => {
+    // 困難全部是聽打：解除「現在不方便聽」
+    if (level === 'hard') unmuteListening();
+    return buildTyping(lang, level);
+  });
+
+  const onFinish = (stats: SessionStats): ResultData => {
+    const outcome = finishGame({ lang, game: 'typing', level, ...typingReward(level, { correct: stats.correct, total: stats.graded }), maxCombo: stats.maxCombo });
+    return {
+      emoji: '⌨️',
+      headline: '打字特訓完成！',
+      sub:
+        stats.correct === stats.graded
+          ? `全部打對了，手指也記住${LANG_NAME[lang]}了。`
+          : `打錯的字已經排進複習。卡住時可以按${level === 'hard' ? '' : '「💡 提示」或'}「📖 怎麼打？」。`,
+      outcome,
+      lines: statLines(stats),
+      back,
+      backLabel: '回到遊樂場',
+      ...play.end(outcome, '再打一輪'),
+    };
+  };
+
+  return <Session lang={lang} title={`打字特訓・${LEVEL_INFO[level].name}`} exercises={exercises} mode="game" exitTo={back} canMute={level !== 'hard'} onFinish={onFinish} />;
+}
+
 export function TypingPage({ lang }: { lang: LangId }) {
   useVoices();
-  const build = (): Exercise[] => {
-    if (lang !== 'ja' && lang !== 'ko') return [];
-    const idx = courseIndex(lang).items;
-    const ctx = { ...ctxOf(lang), typing: true };
-    const pool = (i: VocabItem) => idx.get(i.id)!.unit.items.filter(isVocab);
-    // 打得出來的字才算（韓文只算韓文字的單字、短句）
-    const words = learnedVocab(getSave(), lang).filter((i) => i.kind !== 'char' && typeWordEx(i, pool(i), ctx));
-    if (words.length < UNLOCK.typing) return [];
-    // 看中文打、聽發音打交錯出題（沒有語音時全部看中文）
-    return sample(words, 10)
-      .map((i, k) => typeWordEx(i, pool(i), ctx, k % 2 === 1 ? 'listen' : 'm2w'))
-      .filter((e): e is NonNullable<typeof e> => !!e);
-  };
-  const [{ run, exercises }, setGame] = useState(() => ({ run: 0, exercises: build() }));
-  const restart = () => setGame((g) => ({ run: g.run + 1, exercises: build() }));
-
-  const back = `/l/${lang}/arcade`;
-  if (!exercises.length) {
+  const words = lang === 'en' ? [] : typingWords(lang);
+  if (lang === 'en' || words.length < UNLOCK.typing) {
     return (
       <Blocked lang={lang} icon="⌨️" title="打字特訓尚未解鎖" back={`/l/${lang}`}>
         學會 {UNLOCK.typing} 個{LANG_NAME[lang]}單字或短句（不含{lang === 'ja' ? '五十音' : '字母'}）之後就能開始。
       </Blocked>
     );
   }
-
-  const onFinish = (stats: SessionStats): ResultData => ({
-    emoji: '⌨️',
-    headline: '打字特訓完成！',
-    sub: stats.correct === stats.graded ? `全部打對了，手指也記住${LANG_NAME[lang]}了。` : '打錯的字已經排進複習。卡住時可以按「💡 提示」或「📖 怎麼打？」。',
-    outcome: finishGame({
-      lang,
-      game: 'typing',
-      parts: [
-        ['完成打字特訓', 5],
-        ['打對的題數 ×2', stats.correct * 2],
-      ],
-      maxCombo: stats.maxCombo,
-    }),
-    lines: statLines(stats),
-    back,
-    backLabel: '回到遊樂場',
-    again: { label: '再打一輪', run: restart },
-  });
-
-  return <Session key={run} lang={lang} title="打字特訓" exercises={exercises} mode="game" exitTo={back} onFinish={onFinish} />;
+  const [min, max] = TYPING.hard.len[lang];
+  const long = words.filter((i) => typedLength(i, lang) >= min && typedLength(i, lang) <= max).length;
+  const locked: Locked = !canSpeak(lang)
+    ? { hard: `要聽發音打，這個瀏覽器沒有${LANG_NAME[lang]}語音` }
+    : long < HARD_TYPING
+      ? { hard: `再學會 ${HARD_TYPING - long} 個 ${min} ${lang === 'ja' ? '個假名' : '個字'}以上的字就能挑戰` }
+      : {};
+  return (
+    <Leveled
+      lang={lang}
+      game="typing"
+      icon="⌨️"
+      title="打字特訓"
+      rules={[
+        `用${LANG_NAME[lang]}鍵盤把單字、短句打出來，一場 10 題。${lang === 'ja' ? '假名、漢字、混著打都可以。' : ''}`,
+        '簡單、普通打錯時會告訴你差在哪裡，還能再試一次。',
+      ]}
+      locked={locked}
+    >
+      {(play) => <TypingGame lang={lang} play={play} />}
+    </Leveled>
+  );
 }
 
 // ───────── 段位晉級賽 ─────────

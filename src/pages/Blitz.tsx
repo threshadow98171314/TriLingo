@@ -1,95 +1,95 @@
-// 限時快答：60 秒內盡量答對，連擊越高每題分數越多，答錯扣 3 秒。
+// 限時快答：60 秒內盡量答對，連擊越高每題分數越多，答錯扣時間。難度的數字在 core/gameRules.ts。
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ChoiceView } from '../components/ExerciseViews';
+import { Leveled, type Locked, type Play } from '../components/Levels';
 import { ResultScreen, type ResultData } from '../components/Result';
 import { courseIndex, META } from '../content';
+import { LEVEL_INFO } from '../core/gameLevels';
+import { BLITZ, BLITZ_SECONDS, blitzReward, comboMult, POINTS } from '../core/gameRules';
 import { learnedVocab, UNLOCK } from '../core/progress';
 import { pick } from '../core/rng';
 import { sfx } from '../core/sfx';
 import { finishGame, getSave, recordAnswer, spendHourglass, useSave } from '../core/store';
 import type { LangId, VocabItem } from '../core/types';
-import { clamp, cx } from '../core/util';
+import { cx } from '../core/util';
 import { isVocab, recall, recog, type ChoiceEx } from '../engine/exercises';
+import { lookAlikes } from '../engine/likeness';
 import { nav } from '../router';
-import { Blocked } from './Practice';
+import { Blocked, ctxOf } from './Practice';
 
-const DURATION = 60_000;
-const PENALTY = 3_000;
+/** 困難要挑長得像的字當選項：學過的字夠多才挑得出來 */
+const HARD_WORDS = 40;
 
-/** 連擊倍率：每 3 連擊加 0.5 倍，最高 3 倍 */
-const multOf = (combo: number) => 1 + Math.min(4, Math.floor(combo / 3)) * 0.5;
-
-function Game({ lang, vocab, onAgain }: { lang: LangId; vocab: VocabItem[]; onAgain: () => void }) {
+function Game({ lang, vocab, play }: { lang: LangId; vocab: VocabItem[]; play: Play }) {
+  const { level } = play;
+  const rule = BLITZ[level];
   const save = useSave();
   const best = save.best.blitz[lang];
-  const hourglass = save.inv.hourglass;
   const back = `/l/${lang}/arcade`;
   const idx = courseIndex(lang).items;
   const last = useRef('');
+  const [ctx] = useState(() => ({ ...ctxOf(lang), canListen: false, wrong: rule.wrong }));
 
   const nextQuestion = (): ChoiceEx => {
     let item = pick(vocab);
     for (let i = 0; i < 5 && item.id === last.current; i++) item = pick(vocab);
     last.current = item.id;
-    const pool = idx.get(item.id)!.unit.items.filter(isVocab);
-    const ctx = { lang, rng: Math.random, canListen: false };
+    // 選項先從長得像的字（困難）或同一個單元挑，湊不滿再用其他學過的字
+    const pool = rule.near ? lookAlikes(item, vocab, lang, 6) : idx.get(item.id)!.unit.items.filter(isVocab);
     return Math.random() < 0.5 ? recog(item, pool, ctx) : recall(item, pool, ctx);
   };
 
-  const [phase, setPhase] = useState<'ready' | 'play'>('ready');
   const [q, setQ] = useState<ChoiceEx>(nextQuestion);
   const [n, setN] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
-  const [left, setLeft] = useState(DURATION);
   const [result, setResult] = useState<ResultData | null>(null);
-  const endAt = useRef(0);
+  /** 時光沙漏：開場自動用掉一個，多 15 秒 */
+  const [bonus, setBonus] = useState(0);
+  const [left, setLeft] = useState(BLITZ_SECONDS * 1000);
+  const clock = useRef({ endAt: 0, total: BLITZ_SECONDS * 1000 });
   const st = useRef({ score: 0, right: 0, total: 0, maxCombo: 0, done: false });
+
+  useEffect(() => {
+    const extra = spendHourglass();
+    const total = BLITZ_SECONDS * 1000 + extra;
+    clock.current = { endAt: Date.now() + total, total };
+    setBonus(extra);
+    setLeft(total);
+  }, []);
 
   const finish = () => {
     if (st.current.done) return;
     st.current.done = true;
     const { score, right, total, maxCombo } = st.current;
+    const outcome = finishGame({ lang, game: 'blitz', level, ...blitzReward(level, { score, right, total }), score, maxCombo });
     setResult({
       emoji: '⏱️',
       headline: `${score} 分！`,
       sub: score > best && best > 0 ? `超越了之前的 ${best} 分。` : best > score ? `個人最高紀錄是 ${best} 分，再試一次？` : undefined,
-      // 一分鐘的報酬和一堂短課差不多：300 分約 20 XP，上限 40
-      outcome: finishGame({ lang, game: 'blitz', parts: [['限時快答', clamp(Math.round(score / 15), 5, 40)]], score, maxCombo }),
+      outcome,
       lines: [
         ['答對', `${right} / ${total}`],
         ['最高連擊', String(maxCombo)],
       ],
       back,
       backLabel: '回到遊樂場',
-      again: { label: '再挑戰一次', run: onAgain },
+      ...play.end(outcome, '再挑戰一次'),
     });
   };
 
   const live = useRef(finish);
   live.current = finish;
   useEffect(() => {
-    if (phase !== 'play' || result) return;
+    if (result) return;
     const t = setInterval(() => {
-      const ms = endAt.current - Date.now();
+      const ms = clock.current.endAt - Date.now();
       setLeft(Math.max(0, ms));
       if (ms <= 0) live.current();
     }, 100);
     return () => clearInterval(t);
-  }, [phase, result]);
-
-  /** 這一場的總時間（用了時光沙漏會多 15 秒） */
-  const total = useRef(DURATION);
-  const [bonus, setBonus] = useState(0);
-  const start = () => {
-    sfx.pop();
-    const extra = spendHourglass();
-    total.current = DURATION + extra;
-    setBonus(extra);
-    endAt.current = Date.now() + total.current;
-    setPhase('play');
-  };
+  }, [result]);
 
   const answer = (i: number) => {
     if (picked !== null || st.current.done) return;
@@ -99,15 +99,14 @@ function Game({ lang, vocab, onAgain }: { lang: LangId; vocab: VocabItem[]; onAg
     st.current.total++;
     if (ok) {
       const c = combo + 1;
-      const gain = Math.round(10 * multOf(c));
-      st.current.score += gain;
+      st.current.score += Math.round(POINTS[level] * comboMult(c));
       st.current.right++;
       st.current.maxCombo = Math.max(st.current.maxCombo, c);
       setCombo(c);
       setScore(st.current.score);
       sfx.correct(c - 1);
     } else {
-      endAt.current -= PENALTY;
+      clock.current.endAt -= rule.penalty * 1000;
       setCombo(0);
       sfx.wrong();
     }
@@ -124,7 +123,7 @@ function Game({ lang, vocab, onAgain }: { lang: LangId; vocab: VocabItem[]; onAg
 
   if (result) return <ResultScreen data={result} lang={lang} />;
 
-  const mult = multOf(combo);
+  const mult = comboMult(combo);
   return (
     <div className="game-page" style={{ '--lang': META[lang].color } as CSSProperties}>
       <header className="session-top">
@@ -132,61 +131,44 @@ function Game({ lang, vocab, onAgain }: { lang: LangId; vocab: VocabItem[]; onAg
           ✕
         </button>
         <div className="session-progress">
-          <small>限時快答{best > 0 && `・個人最高 ${best} 分`}</small>
+          <small>
+            限時快答・{LEVEL_INFO[level].name}
+            {best > 0 && `・個人最高 ${best} 分`}
+          </small>
           <div className={cx('bar', left < 10_000 && 'danger')}>
-            <i style={{ width: `${Math.min(1, left / total.current) * 100}%`, background: left < 10_000 ? 'var(--bad)' : 'var(--lang)', transition: 'width .1s linear' }} />
+            <i style={{ width: `${Math.min(1, left / clock.current.total) * 100}%`, background: left < 10_000 ? 'var(--bad)' : 'var(--lang)', transition: 'width .1s linear' }} />
           </div>
         </div>
         <div className={cx('combo on', combo >= 3 && 'hot')}>{Math.ceil(left / 1000)} 秒</div>
       </header>
-
-      {phase === 'ready' ? (
-        <main className="session-body">
-          <div className="blitz-ready card">
-            <div className="empty-icon">⏱️</div>
-            <h1>限時快答</h1>
-            <ul>
-              <li>60 秒內盡量答對，題目來自你學過的字詞。</li>
-              <li>每 3 連擊倍率 +0.5，最高 ×3。</li>
-              <li>答錯扣 3 秒，連擊歸零。</li>
-              <li>可以用鍵盤 1–4 作答。</li>
-              {hourglass > 0 && <li>⏳ 你有 {hourglass} 個時光沙漏，這一場會自動用掉一個，多 15 秒！</li>}
-            </ul>
-            <button type="button" className="btn primary wide" autoFocus onClick={start}>
-              開始！
-            </button>
+      <main className="session-body">
+        {bonus > 0 && <p className="blitz-bonus">⏳ 時光沙漏：多 {bonus / 1000} 秒！</p>}
+        <div className="blitz-hud">
+          <div>
+            <small>分數</small>
+            <b key={score} className="bump">
+              {score}
+            </b>
           </div>
-        </main>
-      ) : (
-        <main className="session-body">
-          {bonus > 0 && <p className="blitz-bonus">⏳ 時光沙漏：多 {bonus / 1000} 秒！</p>}
-          <div className="blitz-hud">
-            <div>
-              <small>分數</small>
-              <b key={score} className="bump">
-                {score}
-              </b>
-            </div>
-            <div>
-              <small>連擊</small>
-              <b>🔥 {combo}</b>
-            </div>
-            <div>
-              <small>倍率</small>
-              <b className={cx(mult > 1 && 'hot')}>×{mult}</b>
-            </div>
+          <div>
+            <small>連擊</small>
+            <b>🔥 {combo}</b>
           </div>
-          <div key={n} className="blitz-q">
-            <ChoiceView ex={q} done={picked !== null} picked={picked} onPick={answer} />
+          <div>
+            <small>倍率</small>
+            <b className={cx(mult > 1 && 'hot')}>×{mult}</b>
           </div>
-        </main>
-      )}
+        </div>
+        <div key={n} className="blitz-q">
+          <ChoiceView ex={q} done={picked !== null} picked={picked} onPick={answer} />
+        </div>
+      </main>
     </div>
   );
 }
 
 export function BlitzPage({ lang }: { lang: LangId }) {
-  const [run, setRun] = useState(0);
+  const save = useSave();
   const vocab = learnedVocab(getSave(), lang);
   if (vocab.length < UNLOCK.blitz) {
     return (
@@ -195,5 +177,23 @@ export function BlitzPage({ lang }: { lang: LangId }) {
       </Blocked>
     );
   }
-  return <Game key={run} lang={lang} vocab={vocab} onAgain={() => setRun((n) => n + 1)} />;
+  const hourglass = save.inv.hourglass;
+  const locked: Locked = vocab.length < HARD_WORDS ? { hard: `再學會 ${HARD_WORDS - vocab.length} 個字詞就能挑戰` } : {};
+  return (
+    <Leveled
+      lang={lang}
+      game="blitz"
+      icon="⏱️"
+      title="限時快答"
+      rules={[
+        `${BLITZ_SECONDS} 秒內盡量答對，題目來自你學過的字詞。`,
+        `答對一題 ${POINTS.easy}／${POINTS.normal}／${POINTS.hard} 分（簡單／普通／困難）；每 3 連擊倍率 +0.5，最高 ×3。`,
+        '答錯扣時間，連擊歸零。可以用鍵盤 1–4 作答。',
+        ...(hourglass > 0 ? [`⏳ 你有 ${hourglass} 個時光沙漏，這一場會自動用掉一個，多 15 秒！`] : []),
+      ]}
+      locked={locked}
+    >
+      {(play) => <Game lang={lang} vocab={vocab} play={play} />}
+    </Leveled>
+  );
 }

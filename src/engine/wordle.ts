@@ -1,4 +1,4 @@
-// 猜詞（類似 Wordle）：六次機會猜出一個字。英文猜 5 個字母、日文猜 4 個假名、韓文猜 6 個字母（子音、母音拆開）。
+// 猜詞（類似 Wordle）：在次數內猜出一個字（幾次機會看難度，在 core/gameRules.ts）。英文猜 5 個字母、日文猜 4 個假名、韓文猜 6 個字母（子音、母音拆開）。
 // 每猜一次，格子會變色：綠色＝位置正確、黃色＝有這個字但位置不對、灰色＝沒有。
 import { hashStr, mulberry32 } from '../core/rng';
 import type { LangId, VocabItem } from '../core/types';
@@ -7,7 +7,6 @@ import { decompose } from './typing';
 
 export type Mark = 'hit' | 'near' | 'miss';
 
-export const TRIES = 6;
 export const WORD_LEN: Record<LangId, number> = { en: 5, ja: 4, ko: 6 };
 
 /** 鍵盤上沒有的複合母音、複合收尾音拆成兩個字母（和韓文鍵盤的打法一樣） */
@@ -107,12 +106,6 @@ export function keyMarks(rows: readonly string[][], marks: readonly Mark[][]): M
     }),
   );
   return out;
-}
-
-/** 猜中時的 XP：越早猜中越多；看過提示少一點 */
-export function wordleXp(guesses: number, solved: boolean, hinted: boolean): number {
-  if (!solved) return 3;
-  return 8 + (TRIES - guesses) * 3 - (hinted ? 4 : 0);
 }
 
 /** 日文鍵盤：五十音表（一欄一行），加上濁音、半濁音、小字與長音 */

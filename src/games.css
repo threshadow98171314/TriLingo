@@ -163,6 +163,14 @@
   gap: 8px;
   margin: 14px 0 10px;
 }
+.duel-start-btns > p {
+  margin: 6px 0 0;
+}
+.duel-start-btns .btn small {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
 
 /* 卡牌 */
 .dcard {
@@ -718,6 +726,17 @@ button.dcard:hover:not(.dim) {
   height: 46px;
   font-size: 1.4rem;
 }
+/* 簡單有 8 列：格子小一點，鍵盤才不會被推出畫面 */
+.wgrid.tall,
+.wgrid.tall .wrow {
+  gap: 5px;
+}
+.wgrid.tall .wtile {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  font-size: 1.2rem;
+}
 .wtile.filled {
   border-color: color-mix(in srgb, var(--text) 40%, var(--line));
   animation: pop 0.12s both;
@@ -763,6 +782,11 @@ button.dcard:hover:not(.dim) {
 .wordle-ime input {
   width: 100%;
   max-width: 360px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--text);
 }
 .wkeys {
   display: grid;
@@ -853,9 +877,23 @@ button.dcard:hover:not(.dim) {
     width: 40px;
     height: 40px;
   }
+  .wgrid.tall .wtile {
+    width: 34px;
+    height: 34px;
+  }
   .wkey {
     min-width: 28px;
     padding: 0 3px;
+  }
+  /* 一排 10 個鍵：螢幕很窄（320px）時跟著縮，最右邊的鍵才不會被切掉 */
+  .wkeys-row {
+    gap: 4px;
+    width: 100%;
+  }
+  .wkeys-row .wkey {
+    flex: 0 1 32px;
+    min-width: 0;
+    padding: 0;
   }
   .wkana .wkey {
     min-width: 26px;
@@ -870,6 +908,14 @@ button.dcard:hover:not(.dim) {
 }
 .wkeys.ja .wkeys-ctl {
   flex-basis: 100%;
+}
+/* 手機上兩塊假名疊在一起：濁音那一塊排成 3 橫排，送出鍵才不會離格子太遠 */
+@media (max-width: 560px) {
+  .wkana.small {
+    grid-auto-flow: row;
+    grid-template-rows: none;
+    grid-template-columns: repeat(10, auto);
+  }
 }
 
 /* ───────── 接龍對戰 ───────── */
@@ -886,6 +932,19 @@ button.dcard:hover:not(.dim) {
 .chain-body {
   justify-content: flex-start;
   gap: 12px;
+}
+/* 雙方還有幾條命 */
+.chain-lives {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+.chain-lives b {
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 .chain-list {
   list-style: none;
@@ -975,6 +1034,9 @@ button.dcard:hover:not(.dim) {
   color: var(--bad);
   font-weight: 700;
 }
+.chain-msg.ok {
+  color: var(--ok);
+}
 .chain-hint {
   margin: 0;
   color: var(--warn);
@@ -985,10 +1047,6 @@ button.dcard:hover:not(.dim) {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-}
-.chain-menu {
-  text-align: center;
-  margin: -8px 0 24px;
 }
 
 /* ───────── 撲克牌：排七、大老二 ───────── */
@@ -1324,18 +1382,74 @@ button.pcard {
   font-size: 0.88rem;
   line-height: 1.6;
 }
-.level-pick {
+
+/* ───────── 選難度（components/Levels.tsx） ───────── */
+.levels {
   width: 100%;
+  display: grid;
+  gap: 8px;
 }
-.seg.level-pick button {
+.level {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: var(--card-2);
+  color: inherit;
+  text-align: left;
+}
+.level.on {
+  border-color: var(--lang);
+  background: color-mix(in srgb, var(--lang) 16%, var(--card-2));
+}
+.level:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.level-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+  text-align: center;
+}
+.level-main {
+  display: grid;
   gap: 2px;
-  /* 說明文字要能換行，不然三個按鈕會把卡片撐出畫面 */
-  white-space: normal;
   min-width: 0;
 }
-.level-pick small {
-  font-size: 0.72rem;
-  font-weight: 600;
+.level-main b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+.level small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+.level small.level-done {
+  color: var(--ok);
+  font-weight: 700;
+}
+.level-gain {
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.levels-goal {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-align: center;
+}
+.result-goal {
+  font-size: 0.86rem;
+  color: var(--muted);
 }
 
 /* ───────── 遊樂場分類 ───────── */
@@ -1380,6 +1494,32 @@ button.pcard {
   height: 8px;
   border-radius: 50%;
   background: #ff6b6b;
+}
+.arcade-levels {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+}
+.game-go {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.game-levels {
+  display: inline-flex;
+  gap: 4px;
+}
+.game-levels i {
+  width: 22px;
+  font-style: normal;
+  font-size: 0.95rem;
+  line-height: 1;
+  text-align: center;
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+.game-levels i.on {
+  filter: none;
+  opacity: 1;
 }
 .arcade-group + .arcade-group {
   margin-top: 16px;

@@ -1,9 +1,12 @@
-// 接龍對戰：日文しりとり、韓文끝말잇기、英文 Word Chain，和電腦輪流接字（規則在 engine/chain.ts）。
+// 接龍對戰：日文しりとり、韓文끝말잇기、英文 Word Chain，和電腦輪流接字（規則在 engine/chain.ts，難度的數字在 core/gameRules.ts）。
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { CourseGate } from '../components/CourseGate';
+import { Leveled, type Play, type StartUi } from '../components/Levels';
 import { ResultScreen, type ResultData } from '../components/Result';
 import { SpeakBtn, Tx } from '../components/ui';
 import { courseIndex, META, prefetch } from '../content';
+import { LEVEL_INFO } from '../core/gameLevels';
+import { CHAIN, CHAIN_LIVES, chainReward } from '../core/gameRules';
 import { learnedVocab, UNLOCK } from '../core/progress';
 import { pick } from '../core/rng';
 import { sfx } from '../core/sfx';
@@ -17,12 +20,9 @@ import { nav } from '../router';
 import { Blocked } from './Practice';
 
 const GAME_NAME: Record<LangId, string> = { en: 'Word Chain 英文接龍', ja: 'しりとり 日文接龍', ko: '끝말잇기 韓文接龍' };
-const LIVES = 3;
 
 export function WordChainPage({ lang }: { lang: LangId }) {
   const n = learnedVocab(getSave(), lang).filter((i) => i.kind !== 'char').length;
-  const [level, setLevel] = useState<C.Level | null>(null);
-  const [run, setRun] = useState(0);
   if (n < UNLOCK.chain) {
     return (
       <Blocked lang={lang} icon="🔗" title="接龍對戰尚未解鎖" back={`/l/${lang}/arcade`}>
@@ -30,25 +30,19 @@ export function WordChainPage({ lang }: { lang: LangId }) {
       </Blocked>
     );
   }
-  if (!level) return <Start lang={lang} onPick={setLevel} />;
   // 字庫是整個課程的單字（玩家可以接任何課程裡學得到的字），所以要下載這個語言全部的題目
   return (
-    <CourseGate lang={lang} need="all">
-      <Game
-        key={run}
-        lang={lang}
-        level={level}
-        onAgain={() => setRun((x) => x + 1)}
-        onMenu={() => {
-          setLevel(null);
-          setRun((x) => x + 1);
-        }}
-      />
-    </CourseGate>
+    <Leveled lang={lang} game="chain" screen={(ui) => <Start lang={lang} {...ui} />}>
+      {(play) => (
+        <CourseGate lang={lang} need="all">
+          <Game lang={lang} play={play} />
+        </CourseGate>
+      )}
+    </Leveled>
   );
 }
 
-function Start({ lang, onPick }: { lang: LangId; onPick: (l: C.Level) => void }) {
+function Start({ lang, pick, begin }: { lang: LangId } & StartUi) {
   const s = useSave();
   const best = s.best.chain?.[lang] ?? 0;
   // 看規則的時候先在背景下載字庫
@@ -65,8 +59,8 @@ function Start({ lang, onPick }: { lang: LangId; onPick: (l: C.Level) => void })
         <ul className="duel-rules">
           {lang === 'ja' && (
             <>
-              <li>用讀音接：「りんご」→「ごはん」✗（ん結尾就輸了）→「ごりら」…</li>
-              <li>結尾是長音「ー」就看前一個假名（タクシー→し）；小字換成大字（おもちゃ→や）。</li>
+              <li>用讀音接：りんご → ごみ → みず …；不能用「ん」結尾的字（ごはん ✗），說了就扣一條命。</li>
+              <li>結尾是長音「ー」就看前一個假名（タクシー→し）；小字換成大字（でんしゃ→や）。</li>
               <li>可以打假名，也可以打漢字（例如「学校」或「がっこう」）。</li>
             </>
           )}
@@ -76,20 +70,29 @@ function Start({ lang, onPick }: { lang: LangId; onPick: (l: C.Level) => void })
               <li>可以套用頭音法則：最後一個字是「력」也可以用「역」開頭、「로」可以用「노」。</li>
             </>
           )}
-          {lang === 'en' && <li>接最後一個字母：apple → egg → good → …（單字至少 3 個字母）</li>}
+          {lang === 'en' && <li>接最後一個字母：apple → egg → garden → …（單字至少 3 個字母）</li>}
           <li>字庫是整個課程的單字；用過的字不能再用。每回合有時間限制，想不出來可以按提示。</li>
-          <li>時間到、或說了接不下去的字會扣一條命（共 {LIVES} 條）；電腦想不出字就是你贏！</li>
+          <li>你有 {CHAIN_LIVES} 條命：時間到、想不出來就扣一條。電腦想不出字也會扣命，把它的命扣光就贏了！</li>
         </ul>
-        <div className="duel-start-btns">
-          {(Object.keys(C.LEVELS) as C.Level[]).map((l) => (
-            <button key={l} type="button" className={cx('btn wide', l === 'normal' ? 'primary' : l === 'hard' ? 'danger' : '')} onClick={() => onPick(l)}>
-              {C.LEVELS[l].name}：{C.LEVELS[l].desc}
-            </button>
-          ))}
-        </div>
+        {pick}
+        <button type="button" className="btn primary wide" onClick={() => begin()}>
+          開始接龍
+        </button>
         <p className="muted small">最高分：{best > 0 ? best : '還沒挑戰過'}</p>
       </section>
     </div>
+  );
+}
+
+/** 讓電腦扣一條命加幾分 */
+const FOE_SCORE = 20;
+
+function Lives({ who, name, n, max }: { who: string; name: string; n: number; max: number }) {
+  return (
+    <span role="img" aria-label={`${name}還有 ${n} 條命`}>
+      {who} {'❤️'.repeat(Math.max(0, n))}
+      {'🤍'.repeat(max - Math.max(0, n))}
+    </span>
   );
 }
 
@@ -124,29 +127,34 @@ function WordView({ e, lang }: { e: Entry; lang: LangId }) {
   );
 }
 
-function Game({ lang, level, onAgain, onMenu }: { lang: LangId; level: C.Level; onAgain: () => void; onMenu: () => void }) {
+function Game({ lang, play }: { lang: LangId; play: Play }) {
+  const { level } = play;
+  const rule = CHAIN[level];
+  /** 玩家學過的字：簡單會挑這些字接得下去的 */
+  const [learned] = useState(() => new Set(learnedVocab(getSave(), lang).flatMap((i) => C.chainWordOf(i, lang)?.key ?? [])));
   const back = `/l/${lang}/arcade`;
   const dict = useMemo(() => C.buildDict([...courseIndex(lang).items.values()].map((x) => x.item).filter(isVocab), lang), [lang]);
-  // 電腦認得的字：輕鬆、普通只用前幾個關卡的字（加上你學過的字），困難用整個課程
+  // 電腦認得的字：簡單、普通只用前幾個關卡的字（加上你學過的字），困難用整個課程
   const [known] = useState(() => {
     const idx = courseIndex(lang).items;
     const order = META[lang].stages.map((st) => st.id);
-    const cap = level === 'easy' ? 2 : level === 'normal' ? 3 : Infinity;
     const s = getSave();
-    const pool = dict.filter((w) => s.items[w.id] || order.indexOf(idx.get(w.id)?.stage.id ?? '') <= cap);
-    return C.knownSet(pool, level, Math.random);
+    const pool = dict.filter((w) => s.items[w.id] || order.indexOf(idx.get(w.id)?.stage.id ?? '') < rule.stages);
+    return C.knownSet(pool, rule.know, Math.random);
   });
   const [entries, setEntries] = useState<Entry[]>([]);
   const [used, setUsed] = useState<Set<string>>(() => new Set());
   const [prev, setPrev] = useState<C.ChainWord | null>(null);
   const [turn, setTurn] = useState<'ai' | 'me'>('ai');
   const [fresh, setFresh] = useState(true);
-  const [lives, setLives] = useState(LIVES);
+  const [lives, setLives] = useState(CHAIN_LIVES);
+  /** 電腦還有幾條命 */
+  const [foe, setFoe] = useState(rule.lives);
   const [score, setScore] = useState(0);
   const [mine, setMine] = useState(0);
   const [hints, setHints] = useState(0);
   const [hint, setHint] = useState<string | null>(null);
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [input, setInput] = useState('');
   const [deadline, setDeadline] = useState(0);
   const [now, setNow] = useState(Date.now());
@@ -154,16 +162,26 @@ function Game({ lang, level, onAgain, onMenu }: { lang: LangId; level: C.Level; 
   const [result, setResult] = useState<ResultData | null>(null);
   const list = useRef<HTMLOListElement>(null);
   const field = useRef<HTMLInputElement>(null);
-  const seconds = C.LEVELS[level].seconds;
+  const { seconds } = rule;
 
   // 電腦的回合：想一下再出字
   useEffect(() => {
     if (turn !== 'ai' || ended) return;
     const t = setTimeout(() => {
-      const w = C.aiMove(dict, known, used, prev, lang, level, Math.random);
+      const w = C.aiMove(dict, known, used, prev, lang, rule, learned, Math.random);
       if (!w) {
-        setEnded('win');
-        sfx.complete();
+        // 電腦想不出來：扣它一條命，還有命就換它重新出一個字
+        setFoe(foe - 1);
+        if (foe <= 1) {
+          setEnded('win');
+          sfx.complete();
+          return;
+        }
+        setScore((x) => x + FOE_SCORE);
+        setMsg({ ok: true, text: `電腦想不出${prev ? `「${C.headsAfter(prev, lang).join('」或「')}」開頭的` : ''}字，扣它一條命！（+${FOE_SCORE} 分）` });
+        setPrev(null);
+        setFresh(true);
+        sfx.correct(2);
         return;
       }
       setEntries((e) => [...e, { w, by: 'ai', fresh: fresh && e.length > 0 }]);
@@ -176,7 +194,7 @@ function Game({ lang, level, onAgain, onMenu }: { lang: LangId; level: C.Level; 
       sfx.pop();
     }, 750);
     return () => clearTimeout(t);
-  }, [turn, ended, dict, known, used, prev, lang, level, fresh, seconds]);
+  }, [turn, ended, dict, known, learned, used, prev, lang, rule, foe, fresh, seconds]);
 
   useEffect(() => {
     list.current?.lastElementChild?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -193,7 +211,7 @@ function Game({ lang, level, onAgain, onMenu }: { lang: LangId; level: C.Level; 
   const loseLife = (why: string) => {
     const left = lives - 1;
     setLives(left);
-    setMsg(why);
+    setMsg({ ok: false, text: why });
     sfx.wrong();
     setInput('');
     if (left <= 0) {
@@ -218,7 +236,7 @@ function Game({ lang, level, onAgain, onMenu }: { lang: LangId; level: C.Level; 
     if (!v.ok) {
       if (v.lose) loseLife(v.reason);
       else {
-        setMsg(v.reason);
+        setMsg({ ok: false, text: v.reason });
         sfx.wrong();
       }
       return;
@@ -230,14 +248,16 @@ function Game({ lang, level, onAgain, onMenu }: { lang: LangId; level: C.Level; 
     setScore((x) => x + C.wordScore(w));
     setMine((x) => x + 1);
     setInput('');
-    setMsg('');
+    setMsg(null);
     setHint(null);
     setTurn('ai');
     sfx.correct(mine);
     if (getSave().items[w.id]) recordAnswer(w.id, true, 'game');
   };
 
+  const hintsLeft = rule.hints < 0 ? undefined : rule.hints - hints;
   const giveHint = () => {
+    if (hintsLeft !== undefined && hintsLeft <= 0) return;
     const opts = C.options(dict, used, prev, lang);
     if (!opts.length) return;
     // 優先提示學過的字，其次是電腦也認得的（比較基礎的）字
@@ -255,19 +275,13 @@ function Game({ lang, level, onAgain, onMenu }: { lang: LangId; level: C.Level; 
   useEffect(() => {
     if (!ended || result) return;
     const win = ended === 'win';
-    const bonus = win ? { easy: 10, normal: 20, hard: 30 }[level] : 0;
     const final = score + (win ? 50 : 0);
+    const outcome = finishGame({ lang, game: 'chain', level, ...chainReward(level, { words: mine, win }), score: final, win });
     setResult({
       emoji: win ? '🏆' : '🔗',
-      headline: win ? '電腦想不出字了，你贏了！' : '三條命都用完了',
-      sub: win ? `${C.LEVELS[level].name}模式獲勝，總分 ${final}。` : `接了 ${mine} 個字，總分 ${final}。`,
-      outcome: finishGame({
-        lang,
-        game: 'chain',
-        parts: [['接出的字', Math.min(40, mine * 2)], ...(bonus ? [[`${C.LEVELS[level].name}模式獲勝`, bonus] as [string, number]] : [])],
-        score: final,
-        win,
-      }),
+      headline: win ? '電腦的命扣光了，你贏了！' : `${CHAIN_LIVES} 條命都用完了`,
+      sub: `接了 ${mine} 個字，總分 ${final}。`,
+      outcome,
       lines: [
         ['總分', String(final)],
         ['你接的字', `${mine} 個`],
@@ -275,25 +289,15 @@ function Game({ lang, level, onAgain, onMenu }: { lang: LangId; level: C.Level; 
       ],
       back,
       backLabel: '回到遊樂場',
-      again: { label: '再玩一場', run: onAgain },
+      ...play.end(outcome, '再玩一場'),
     });
-  }, [ended, result, level, score, mine, hints, lang, back, onAgain]);
+  }, [ended, result, level, score, mine, hints, lang, back, play]);
 
-  if (result) {
-    return (
-      <>
-        <ResultScreen data={result} lang={lang} />
-        <p className="chain-menu">
-          <button type="button" className="link-btn" onClick={onMenu}>
-            換難度
-          </button>
-        </p>
-      </>
-    );
-  }
+  if (result) return <ResultScreen data={result} lang={lang} />;
 
   const heads = prev ? C.headsAfter(prev, lang) : [];
-  const left = Math.max(0, deadline - now);
+  // 畫面每 0.2 秒更新一次，剛開始倒數時會比規定的多出一點點
+  const left = Math.min(seconds * 1000, Math.max(0, deadline - now));
   return (
     <div className="game-page chain" style={{ '--lang': META[lang].color } as CSSProperties}>
       <header className="session-top">
@@ -302,8 +306,7 @@ function Game({ lang, level, onAgain, onMenu }: { lang: LangId; level: C.Level; 
         </button>
         <div className="session-progress">
           <small>
-            {GAME_NAME[lang]}・{C.LEVELS[level].name}・{'❤️'.repeat(lives)}
-            {'🤍'.repeat(LIVES - lives)}
+            {GAME_NAME[lang]}・{LEVEL_INFO[level].name}
           </small>
           <div className="bar">
             <i style={{ width: turn === 'me' ? `${(left / (seconds * 1000)) * 100}%` : '100%', background: left < 6000 && turn === 'me' ? 'var(--bad)' : 'var(--lang)' }} />
@@ -312,6 +315,11 @@ function Game({ lang, level, onAgain, onMenu }: { lang: LangId; level: C.Level; 
         <div className="combo on">{score} 分</div>
       </header>
       <main className="session-body chain-body">
+        <div className="chain-lives">
+          <Lives who="🙂" name="你" n={lives} max={CHAIN_LIVES} />
+          <b aria-hidden>VS</b>
+          <Lives who="🤖" name="電腦" n={foe} max={rule.lives} />
+        </div>
         <ol className="chain-list" ref={list}>
           {entries.map((e, i) => (
             <WordView key={i} e={e} lang={lang} />
@@ -346,11 +354,11 @@ function Game({ lang, level, onAgain, onMenu }: { lang: LangId; level: C.Level; 
                 送出
               </button>
             </div>
-            {msg && <p className="chain-msg">{msg}</p>}
+            {msg && <p className={cx('chain-msg', msg.ok && 'ok')}>{msg.text}</p>}
             {hint && <p className="chain-hint">💡 {hint}</p>}
             <div className="chain-tools">
-              <button type="button" className="link-btn" onClick={giveHint}>
-                💡 提示（-15 分）
+              <button type="button" className="link-btn" disabled={hintsLeft === 0} onClick={giveHint}>
+                💡 提示（{hintsLeft === undefined ? '-15 分' : hintsLeft > 0 ? `-15 分，剩 ${hintsLeft} 次` : '用完了'}）
               </button>
               <button type="button" className="link-btn" onClick={() => loseLife('跳過這一串，扣一條命。')}>
                 想不出來（-1 命）

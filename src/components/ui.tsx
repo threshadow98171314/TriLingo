@@ -7,7 +7,7 @@ import { useSave } from '../core/store';
 import { canSpeak, speak, useVoices } from '../core/tts';
 import type { CourseMeta, Item, LangId, VocabItem } from '../core/types';
 import { cx } from '../core/util';
-import { clozeSentence, headOf, isVocab, sayOf, transcriptOf } from '../engine/exercises';
+import { clozeSentence, headOf, isVocab, sayOf, transcriptOf } from '../engine/item';
 import { furiSegs, isKanaStr, toHiragana, toKatakana } from '../engine/furigana';
 import { romajiOf } from '../engine/romaji';
 import { Photo } from './Photo';
@@ -55,7 +55,7 @@ export function Tx({ s, lang, className }: { s: string; lang: LangId | 'zh'; cla
   );
 }
 
-export function SpeakBtn({ text, lang, size, slow }: { text: string; lang: LangId; size?: 'sm' | 'lg'; slow?: boolean }) {
+export function SpeakBtn({ text, lang, size, slow, rate = 1 }: { text: string; lang: LangId; size?: 'sm' | 'lg'; slow?: boolean; rate?: number }) {
   useVoices();
   const ok = canSpeak(lang);
   return (
@@ -66,7 +66,7 @@ export function SpeakBtn({ text, lang, size, slow }: { text: string; lang: LangI
       aria-label={slow ? '慢速播放' : '播放發音'}
       onClick={(e) => {
         e.stopPropagation();
-        speak(text, lang, { rate: slow ? 0.6 : 1 });
+        speak(text, lang, { rate: slow ? 0.6 : rate });
       }}
     >
       {slow ? '🐢' : '🔊'}

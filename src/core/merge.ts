@@ -109,10 +109,10 @@ export function mergeSaves(a: Save, b: Save): Save {
   const prefs = b.prefsAt > a.prefsAt ? b : a;
   const coins = b.coinsAt > a.coinsAt ? b : a;
   // 秒數類的紀錄取較短的
-  const fastest = (x: Partial<Record<string, number>>, y: Partial<Record<string, number>>) => {
-    const out = { ...x };
-    for (const [l, v] of Object.entries(y)) if (v !== undefined) out[l] = out[l] === undefined ? v : Math.min(out[l]!, v);
-    return out;
+  const fastest = <T extends Partial<Record<string, number>>>(x: T, y: T): T => {
+    const out: Partial<Record<string, number>> = { ...x };
+    for (const [l, v] of Object.entries(y)) if (v !== undefined) out[l] = Math.min(out[l] ?? Infinity, v);
+    return out as T;
   };
   return {
     v: 1,
@@ -149,6 +149,8 @@ export function mergeSaves(a: Save, b: Save): Save {
       duel: maxKeys(a.best.duel, b.best.duel),
       chain: maxKeys(a.best.chain, b.best.chain),
       drill: maxKeys(a.best.drill, b.best.drill),
+      clears: maxKeys(a.best.clears, b.best.clears),
+      times: fastest(a.best.times, b.best.times),
     },
     // 外觀只增不減；穿戴取最後修改設定的那份；道具和金幣一起取最後變動的那份；貼紙張數取較大值
     owned: union(a.owned, b.owned),

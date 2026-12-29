@@ -1,42 +1,52 @@
-// 配對消消樂：三回合，把單字和意思配成一對消掉，比速度。
+// 配對消消樂：三回合，把單字和意思配成一對消掉，比速度。難度的數字在 core/gameRules.ts。
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Leveled, type Locked, type Play } from '../components/Levels';
 import { ResultScreen, type ResultData } from '../components/Result';
 import { Tx } from '../components/ui';
 import { META } from '../content';
+import { LEVEL_INFO, levelKey, type GameLevel } from '../core/gameLevels';
+import { MATCH, matchReward, MATCH_ROUNDS } from '../core/gameRules';
 import { learnedVocab, UNLOCK } from '../core/progress';
 import { shuffle } from '../core/rng';
 import { sfx } from '../core/sfx';
-import { finishGame, getSave, recordAnswer } from '../core/store';
+import { finishGame, getSave, recordAnswer, useSave } from '../core/store';
 import type { LangId } from '../core/types';
 import { cx, fmtTime } from '../core/util';
 import { matchEx, type MatchEx, type Txt } from '../engine/exercises';
+import { pickBoard } from '../engine/likeness';
 import { nav } from '../router';
-import { Blocked } from './Practice';
+import { Blocked, ctxOf } from './Practice';
 
-const ROUNDS = 3;
-const PAIRS = 6;
+/** 困難一回合 8 組、還要混進長得像的字：學過的字要夠多 */
+const HARD_WORDS = 24;
 
 interface Card {
   pair: number;
   txt: Txt;
 }
 
-function makeRounds(lang: LangId): MatchEx['pairs'][] | null {
+function makeRounds(lang: LangId, level: GameLevel): MatchEx['pairs'][] {
   const vocab = learnedVocab(getSave(), lang);
-  if (vocab.length < UNLOCK.match) return null;
-  const ctx = { lang, rng: Math.random, canListen: false };
+  const { pairs, near } = MATCH[level];
+  const used = new Set<string>();
   const rounds: MatchEx['pairs'][] = [];
-  let deck = shuffle(vocab);
-  for (let r = 0; r < ROUNDS; r++) {
-    // 字不夠分三回合時，重新洗牌再抽
-    if (deck.length < PAIRS) deck = shuffle(vocab);
-    const m = matchEx(deck.splice(0, PAIRS + 3), ctx);
-    if (m) rounds.push(m.pairs.slice(0, PAIRS));
+  for (let r = 0; r < MATCH_ROUNDS; r++) {
+    // 先用這一場還沒出現過的字；不夠分三回合時，才從全部的字重新抽
+    let board = pickBoard(vocab.filter((i) => !used.has(i.id)), pairs, lang, Math.random, near);
+    if (board.length < pairs) board = pickBoard(vocab, pairs, lang, Math.random, near);
+    for (const i of board) used.add(i.id);
+    const m = matchEx(board, ctxOf(lang));
+    if (m) rounds.push(m.pairs);
   }
-  return rounds.length ? rounds : null;
+  return rounds;
 }
 
-function Game({ lang, rounds, onAgain }: { lang: LangId; rounds: MatchEx['pairs'][]; onAgain: () => void }) {
+function Game({ lang, play }: { lang: LangId; play: Play }) {
+  const { level } = play;
+  // 題目是隨機抽的，要放在 state 裡：重新渲染時才不會換一批
+  const [rounds] = useState(() => makeRounds(lang, level));
+  const { best } = useSave();
+  const fastest = level === 'normal' ? best.match[lang] : best.times[levelKey('match', level, lang)];
   const [round, setRound] = useState(0);
   const [sel, setSel] = useState<number | null>(null);
   const [matched, setMatched] = useState<number[]>([]);
@@ -62,21 +72,20 @@ function Game({ lang, rounds, onAgain }: { lang: LangId; rounds: MatchEx['pairs'
 
   const finish = (totalMistakes: number) => {
     const seconds = Math.round((Date.now() - start.current) / 1000);
-    const parts: [string, number][] = [['完成配對', 10]];
-    if (totalMistakes === 0) parts.push(['零失誤', 5]);
-    const fast = seconds <= rounds.length * 15 ? 5 : seconds <= rounds.length * 25 ? 3 : 0;
-    if (fast) parts.push(['速度獎勵', fast]);
+    const total = rounds.reduce((a, r) => a + r.length, 0);
+    const outcome = finishGame({ lang, game: 'match', level, ...matchReward(level, { pairs: total, mistakes: totalMistakes, seconds }), seconds });
     setResult({
       emoji: '🃏',
       headline: totalMistakes === 0 ? '完美配對！' : '配對完成！',
-      outcome: finishGame({ lang, game: 'match', parts, seconds }),
+      sub: fastest !== undefined && seconds < fastest ? `比之前最快的 ${fmtTime(fastest)} 還快。` : undefined,
+      outcome,
       lines: [
         ['用時', fmtTime(seconds)],
         ['配錯', `${totalMistakes} 次`],
       ],
       back,
       backLabel: '回到遊樂場',
-      again: { label: '再玩一次', run: onAgain },
+      ...play.end(outcome, '再玩一次'),
     });
   };
 
@@ -125,7 +134,7 @@ function Game({ lang, rounds, onAgain }: { lang: LangId; rounds: MatchEx['pairs'
         </button>
         <div className="session-progress">
           <small>
-            配對消消樂・第 {round + 1} / {rounds.length} 回合
+            配對消消樂・{LEVEL_INFO[level].name}・第 {round + 1} / {rounds.length} 回合
           </small>
           <div className="bar">
             <i style={{ width: `${((round + matched.length / cards.length) / rounds.length) * 100}%`, background: 'var(--lang)' }} />
@@ -154,14 +163,25 @@ function Game({ lang, rounds, onAgain }: { lang: LangId; rounds: MatchEx['pairs'
 }
 
 export function MatchPage({ lang }: { lang: LangId }) {
-  // 題目是隨機抽的，要放在 state 裡：重新渲染時才不會換一批
-  const [{ run, rounds }, setGame] = useState(() => ({ run: 0, rounds: makeRounds(lang) }));
-  if (!rounds) {
+  const have = learnedVocab(getSave(), lang).length;
+  if (have < UNLOCK.match) {
     return (
       <Blocked lang={lang} icon="🃏" title="配對消消樂尚未解鎖" back={`/l/${lang}`}>
         學會 {UNLOCK.match} 個字詞之後就能開始。
       </Blocked>
     );
   }
-  return <Game key={run} lang={lang} rounds={rounds} onAgain={() => setGame((g) => ({ run: g.run + 1, rounds: makeRounds(lang) }))} />;
+  const locked: Locked = have < HARD_WORDS ? { hard: `再學會 ${HARD_WORDS - have} 個字詞就能挑戰` } : {};
+  return (
+    <Leveled
+      lang={lang}
+      game="match"
+      icon="🃏"
+      title="配對消消樂"
+      rules={[`一共 ${MATCH_ROUNDS} 回合：先點一個字，再點它的意思，配對了就消掉。`, '按下開始就計時：越快、配錯越少，獎勵越多。']}
+      locked={locked}
+    >
+      {(play) => <Game lang={lang} play={play} />}
+    </Leveled>
+  );
 }

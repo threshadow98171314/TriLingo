@@ -2,7 +2,7 @@
 // - 日文：用讀音接（ー看前一個假名、小字看大字），用「ん」結尾的字會輸。
 // - 韓文：接最後一個字，可以套用頭音法則（력→역、로→노…）。
 // - 英文：接最後一個字母。
-// 字庫是整個課程的單字；電腦只「認得」其中一部分（難度越高認得越多），想不出字就認輸。
+// 字庫是整個課程的單字；電腦只「認得」其中一部分（難度越高認得越多），想不出字就扣一條命。
 import type { Rng } from '../core/rng';
 import type { LangId, VocabItem } from '../core/types';
 import { isKanaStr, toHiragana } from './furigana';
@@ -17,14 +17,6 @@ export interface ChainWord {
   head: string;
   tail: string;
 }
-
-export type Level = 'easy' | 'normal' | 'hard';
-
-export const LEVELS: Record<Level, { name: string; know: number; seconds: number; desc: string }> = {
-  easy: { name: '輕鬆', know: 0.35, seconds: 45, desc: '電腦認得的字比較少，每回合 45 秒。' },
-  normal: { name: '普通', know: 0.7, seconds: 30, desc: '電腦認得大部分的字，每回合 30 秒。' },
-  hard: { name: '困難', know: 1, seconds: 20, desc: '電腦認得所有的字，還會故意挑難接的字給你，每回合 20 秒。' },
-};
 
 const SMALL: Record<string, string> = { ぁ: 'あ', ぃ: 'い', ぅ: 'う', ぇ: 'え', ぉ: 'お', ゃ: 'や', ゅ: 'ゆ', ょ: 'よ', ゎ: 'わ' };
 
@@ -116,32 +108,56 @@ export function options(dict: ChainWord[], used: ReadonlySet<string>, prev: Chai
   return pool.filter((w) => !used.has(w.key) && !endsWithN(w, lang));
 }
 
+/** 電腦怎麼挑字（數字在 core/gameRules.ts 的 CHAIN） */
+export interface AiStyle {
+  /** 優先挑「玩家學過的字裡至少有幾個能接」的字（0＝不管） */
+  help: number;
+  /** 只從最難接的前幾成裡挑（1＝隨便挑） */
+  hardest: number;
+}
+
 /**
- * 電腦出字：只從自己認得的字裡挑，而且不會挑讓你完全接不下去的字（字庫有限，那樣太不公平）。
- * 困難模式挑「你能接的字最少」的那個。想不出來回傳 null（認輸）。
+ * 電腦出字：只從自己認得的字裡挑，而且不會挑讓你完全接不下去的字（字庫有限，那樣太不公平），
+ * 也盡量不挑只剩一個字能接的。想不出來回傳 null（扣一條命）。
  */
-export function aiMove(dict: ChainWord[], known: ReadonlySet<string>, used: ReadonlySet<string>, prev: ChainWord | null, lang: LangId, level: Level, rng: Rng): ChainWord | null {
+export function aiMove(
+  dict: ChainWord[],
+  known: ReadonlySet<string>,
+  used: ReadonlySet<string>,
+  prev: ChainWord | null,
+  lang: LangId,
+  style: AiStyle,
+  /** 玩家學過的字（ChainWord.key） */
+  learned: ReadonlySet<string>,
+  rng: Rng,
+): ChainWord | null {
   let mine = options(dict, used, prev, lang).filter((w) => known.has(w.key));
   // 第一個字可以挑的太多：隨機抽一部分來評估就好
   if (mine.length > 80) mine = mine.map((w) => ({ w, r: rng() })).sort((a, b) => a.r - b.r).slice(0, 80).map((x) => x.w);
-  const scored = mine
+  let scored = mine
     .map((w) => {
-      const after = new Set(used).add(w.key);
-      return { w, left: options(dict, after, w, lang).length };
+      const after = options(dict, new Set(used).add(w.key), w, lang);
+      return { w, left: after.length, mine: style.help ? after.filter((x) => learned.has(x.key)).length : 0 };
     })
     .filter((x) => x.left > 0);
   if (!scored.length) return null;
-  if (level === 'hard') {
-    scored.sort((a, b) => a.left - b.left || rng() - 0.5);
-    return scored[Math.floor(rng() * Math.min(3, scored.length))].w;
+  /** 有符合條件的就只留符合的，都不符合就維持原樣 */
+  const prefer = (ok: (x: (typeof scored)[number]) => boolean) => {
+    const good = scored.filter(ok);
+    if (good.length) scored = good;
+  };
+  prefer((x) => x.left >= 2);
+  if (style.help) prefer((x) => x.mine >= style.help);
+  if (style.hardest < 1) {
+    scored.sort((a, b) => a.left - b.left);
+    scored = scored.slice(0, Math.max(3, Math.ceil(scored.length * style.hardest)));
   }
   return scored[Math.floor(rng() * scored.length)].w;
 }
 
-/** 電腦認得的字：依難度隨機挑一部分 */
-export function knownSet(dict: ChainWord[], level: Level, rng: Rng): Set<string> {
-  const p = LEVELS[level].know;
-  return new Set(dict.filter(() => p >= 1 || rng() < p).map((w) => w.key));
+/** 電腦認得的字：隨機挑 share 比例（1＝全部） */
+export function knownSet(dict: ChainWord[], share: number, rng: Rng): Set<string> {
+  return new Set(dict.filter(() => share >= 1 || rng() < share).map((w) => w.key));
 }
 
 export type Verdict = { ok: true; word: ChainWord } | { ok: false; reason: string; lose?: boolean };

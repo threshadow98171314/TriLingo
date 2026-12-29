@@ -1,29 +1,24 @@
 // 排七：和三位電腦（Emma、さくら、민준）一起接龍。規則在 engine/sevens.ts。
 // 學語言的玩法：你每出一張牌都要先答對一題（學過的字），答錯這回合就跳過；沒牌能接時要蓋牌（罰分）。
+// 難度的數字和獎勵在 core/gameRules.ts。
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Hand, PlayingCard, Seats } from '../components/CardTable';
+import { Leveled, type Play, type StartUi } from '../components/Levels';
 import { ResultScreen, type ResultData } from '../components/Result';
 import { Modal } from '../components/ui';
 import { QuizPanel, randomQuiz, useWords, wordsOk, type Quiz } from '../components/WordQuiz';
 import { META } from '../content';
+import { LEVEL_INFO } from '../core/gameLevels';
+import { sevensReward, TABLE_SECONDS } from '../core/gameRules';
 import { learnedVocab, UNLOCK } from '../core/progress';
 import { sfx } from '../core/sfx';
-import { finishGame, getSave, recordAnswer, useSave, type Part } from '../core/store';
+import { finishGame, getSave, recordAnswer, useSave } from '../core/store';
 import type { LangId } from '../core/types';
 import { cx } from '../core/util';
 import { cardKey, cardName, RANK_LABEL, SEATS, SUIT_SYMBOL, SUITS, type Card } from '../engine/cards';
 import * as S from '../engine/sevens';
 import { nav } from '../router';
 import { Blocked } from './Practice';
-
-const LEVELS: [S.SevensLevel, string, string][] = [
-  ['easy', '簡單', '電腦隨便出牌，答題 20 秒'],
-  ['normal', '普通', '電腦會留牌卡人，答題 15 秒'],
-  ['hard', '困難', '電腦很會卡牌，答題 10 秒'],
-];
-const SECONDS: Record<S.SevensLevel, number> = { easy: 20, normal: 15, hard: 10 };
-const WIN_COINS: Record<S.SevensLevel, number> = { easy: 10, normal: 15, hard: 25 };
-const RANK_XP = [15, 8, 4, 2];
 
 export function SevensPage({ lang }: { lang: LangId }) {
   const n = learnedVocab(getSave(), lang).filter(wordsOk).length;
@@ -34,7 +29,11 @@ export function SevensPage({ lang }: { lang: LangId }) {
       </Blocked>
     );
   }
-  return <SevensGame lang={lang} />;
+  return (
+    <Leveled lang={lang} game="sevens" screen={(ui) => <Start lang={lang} {...ui} />}>
+      {(play) => <SevensGame lang={lang} play={play} />}
+    </Leveled>
+  );
 }
 
 export function SevensRules() {
@@ -49,12 +48,46 @@ export function SevensRules() {
   );
 }
 
-function SevensGame({ lang }: { lang: LangId }) {
+function Start({ lang, pick, begin }: { lang: LangId } & StartUi) {
   const s = useSave();
+  return (
+    <div className="game-page cards-start" style={{ '--lang': META[lang].color } as CSSProperties}>
+      <header className="session-top">
+        <button type="button" className="icon-btn" aria-label="離開" onClick={() => nav(`/l/${lang}/arcade`)}>
+          ✕
+        </button>
+        <div className="session-progress">
+          <small>排七</small>
+        </div>
+      </header>
+      <main className="session-body">
+        <section className="card cards-intro">
+          <div className="cards-hero" aria-hidden>
+            {[6, 7, 8].map((r) => (
+              <PlayingCard key={r} c={{ s: r === 7 ? 'S' : 'H', r }} />
+            ))}
+          </div>
+          <h1>排七</h1>
+          <p className="muted">和 Emma、さくら、민준 一起接龍。每出一張牌前要先答對一個你學過的字。</p>
+          <SevensRules />
+          {pick}
+          <p className="muted small">
+            已玩 {s.stats.sevens} 局・第一名 {s.stats.sevensWins} 次
+          </p>
+          <button type="button" className="btn primary wide" onClick={() => begin()}>
+            開始發牌
+          </button>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+function SevensGame({ lang, play }: { lang: LangId; play: Play }) {
+  const { level } = play;
   const words = useWords(lang);
   const back = `/l/${lang}/arcade`;
-  const [level, setLevel] = useState<S.SevensLevel>('normal');
-  const [st, setSt] = useState<S.SevensState | null>(null);
+  const [st, setSt] = useState(() => S.newSevens(Math.random));
   const [quiz, setQuiz] = useState<(Quiz & { card: Card }) | null>(null);
   const [score, setScore] = useState({ correct: 0, answered: 0, streak: 0 });
   const [coverSel, setCoverSel] = useState<Card | null>(null);
@@ -64,18 +97,8 @@ function SevensGame({ lang }: { lang: LangId }) {
   const [result, setResult] = useState<ResultData | null>(null);
   const recent = useRef<string[]>([]);
 
-  const begin = () => {
-    sfx.tap();
-    setSt(S.newSevens(Math.random));
-    setScore({ correct: 0, answered: 0, streak: 0 });
-    setMsg('');
-    setCoverSel(null);
-    setResult(null);
-  };
-
   const apply = (fn: (d: S.SevensState) => void) =>
     setSt((cur) => {
-      if (!cur) return cur;
       const d = structuredClone(cur);
       fn(d);
       return d;
@@ -83,7 +106,7 @@ function SevensGame({ lang }: { lang: LangId }) {
 
   // 電腦的回合：停一下再出牌，看得清楚誰出了什麼
   useEffect(() => {
-    if (!st || st.done || st.turn === 0 || quiz) return;
+    if (st.done || st.turn === 0 || quiz) return;
     const t = setTimeout(() => {
       sfx.tap();
       apply((d) => {
@@ -97,81 +120,36 @@ function SevensGame({ lang }: { lang: LangId }) {
   }, [st, quiz, level]);
 
   // 又輪到自己時，清掉上一輪的提示訊息
-  const turn = st?.turn;
+  const { turn } = st;
   useEffect(() => {
     if (turn === 0) setMsg('');
   }, [turn]);
 
   // 結算
   useEffect(() => {
-    if (!st?.done || result) return;
+    if (!st.done || result) return;
     const res = S.results(st);
     const me = res.find((r) => r.p === 0)!;
     const win = me.rank === 0;
     if (win) sfx.complete();
     else sfx.fail();
-    const parts: Part[] = [
-      ['答對出牌', score.correct],
-      [`第 ${me.rank + 1} 名`, RANK_XP[me.rank]],
-    ];
+    const outcome = finishGame({ lang, game: 'sevens', level, ...sevensReward(level, { rank: me.rank, correct: score.correct }), win });
     setResult({
       emoji: win ? '🏆' : '🂧',
       headline: win ? '排七第一名！' : `第 ${me.rank + 1} 名`,
       sub: win ? '牌卡得剛剛好，單字也答得漂亮！' : '下一局試著把 A、K 這種大點數的牌早點鋪路，就不會被迫蓋掉。',
-      outcome: finishGame({ lang, game: 'sevens', parts, coins: win ? WIN_COINS[level] : 0, win }),
+      outcome,
       lines: [
         ...res.map((r): [string, string] => [`${['🥇', '🥈', '🥉', '4️⃣'][r.rank]} ${SEATS[r.p]}・蓋 ${st.covered[r.p].length} 張`, `罰 ${r.points} 分`]),
         [`答對率（${score.correct} / ${score.answered}）`, `${score.answered ? Math.round((score.correct / score.answered) * 100) : 0}%`],
       ],
       back,
       backLabel: '回到遊樂場',
-      again: { label: '再玩一局', run: () => setResult(null) },
+      ...play.end(outcome, '再玩一局'),
     });
-    setSt(null);
-  }, [st, result, score, level, lang, back]);
+  }, [st, result, score, level, lang, back, play]);
 
   if (result) return <ResultScreen data={result} lang={lang} />;
-
-  if (!st) {
-    return (
-      <div className="game-page cards-start" style={{ '--lang': META[lang].color } as CSSProperties}>
-        <header className="session-top">
-          <button type="button" className="icon-btn" aria-label="離開" onClick={() => nav(back)}>
-            ✕
-          </button>
-          <div className="session-progress">
-            <small>排七</small>
-          </div>
-        </header>
-        <main className="session-body">
-          <section className="card cards-intro">
-            <div className="cards-hero" aria-hidden>
-              {[6, 7, 8].map((r) => (
-                <PlayingCard key={r} c={{ s: r === 7 ? 'S' : 'H', r }} />
-              ))}
-            </div>
-            <h1>排七</h1>
-            <p className="muted">和 Emma、さくら、민준 一起接龍。每出一張牌前要先答對一個你學過的字。</p>
-            <SevensRules />
-            <div className="seg small level-pick" role="radiogroup" aria-label="難度">
-              {LEVELS.map(([id, name, desc]) => (
-                <button key={id} type="button" role="radio" aria-checked={level === id} className={cx(level === id && 'on')} onClick={() => setLevel(id)}>
-                  {name}
-                  <small>{desc}</small>
-                </button>
-              ))}
-            </div>
-            <p className="muted small">
-              已玩 {s.stats.sevens} 局・第一名 {s.stats.sevensWins} 次
-            </p>
-            <button type="button" className="btn primary wide" onClick={begin}>
-              開始發牌
-            </button>
-          </section>
-        </main>
-      </div>
-    );
-  }
 
   const myTurn = !st.done && st.turn === 0;
   const playable = new Set(myTurn ? S.playable(st, 0).map(cardKey) : []);
@@ -192,7 +170,7 @@ function SevensGame({ lang }: { lang: LangId }) {
       sfx.wrong();
       return;
     }
-    const q = randomQuiz(words, lang, recent.current, SECONDS[level]);
+    const q = randomQuiz(words, lang, recent.current, TABLE_SECONDS[level]);
     if (!q) return;
     sfx.tap();
     setMsg('');
@@ -244,7 +222,7 @@ function SevensGame({ lang }: { lang: LangId }) {
         </button>
         <div className="session-progress">
           <small>
-            排七・{LEVELS.find((l) => l[0] === level)![1]}・答對 {score.correct} / {score.answered}
+            排七・{LEVEL_INFO[level].name}・答對 {score.correct} / {score.answered}
           </small>
         </div>
         <button type="button" className="icon-btn" aria-label="規則" title="規則" onClick={() => setRules(true)}>

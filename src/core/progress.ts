@@ -2,7 +2,7 @@
 // 「有哪些單元、幾課」看大綱（OUTLINE）就夠了，不用等題目下載；
 // 需要題目內容的（已學的字、今天要複習的字）只看已下載的那幾包，外層的 CourseGate 會先把需要的下載好。
 import { courseIndex, loadedCourse, OUTLINE, unitIdOf, unitRef, type Need } from '../content';
-import { cellsOf, isVocab } from '../engine/exercises';
+import { cellsOf, isVocab } from '../engine/item';
 import { dayNum, today } from './date';
 import { mastery } from './logic';
 import type { Save } from './save';

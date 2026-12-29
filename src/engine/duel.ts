@@ -3,11 +3,13 @@
 // 規則重點：
 // - 每回合 3 點能量、抽 5 張牌；出牌前要先回答這張牌上的單字題。
 // - 答對：全力發動；連續答對 3 題以上變成「會心一擊」（1.5 倍）。
-// - 答錯：威力減半（困難模式直接失手），連對歸零。
+// - 答錯：威力減半（困難直接失手），連對歸零。難度的數字（生命、秒數、怪物強度）在 core/gameRules.ts。
 // - 冒險共 10 層：每層從兩條路選一條（戰鬥、精英、營火、事件、寶箱），第 10 層是大魔王。
 // - 打贏戰鬥可以從 3 張牌裡挑 1 張加進牌組；精英和寶箱給遺物（被動能力）。
 //
 // 狀態是純 JSON（可以存進 localStorage 繼續玩）；所有函式都直接修改傳進來的 run。
+import type { GameLevel } from '../core/gameLevels';
+import { DUEL } from '../core/gameRules';
 import type { Rng } from '../core/rng';
 
 // ───────── 卡牌 ─────────
@@ -135,7 +137,7 @@ export const RELICS: Record<RelicId, RelicDef> = {
   watch: { id: 'watch', name: '懷錶', icon: '⏱️', desc: '答題時間多 5 秒。' },
   lamp: { id: 'lamp', name: '油燈', icon: '🪔', desc: '每場戰鬥的第一回合多 1 點能量。' },
   bookmark: { id: 'bookmark', name: '書籤', icon: '🔖', desc: '每回合多抽 1 張牌。' },
-  charm: { id: 'charm', name: '御守', icon: '🧧', desc: '答錯時威力從一半提高到 75%（困難模式從 0 提高到一半）。' },
+  charm: { id: 'charm', name: '御守', icon: '🧧', desc: '答錯時威力從一半提高到 75%（困難從 0 提高到一半）。' },
   scroll: { id: 'scroll', name: '卷軸', icon: '📜', desc: '每回合第一次會心一擊時，獲得 1 點能量。' },
   tea: { id: 'tea', name: '抹茶', icon: '🍵', desc: '戰鬥勝利後回復 6 點生命。' },
   kimchi: { id: 'kimchi', name: '泡菜罐', icon: '🫙', desc: '每場戰鬥開始時力量 +1。' },
@@ -289,7 +291,7 @@ export type Stage = 'map' | 'battle' | 'reward' | 'rest' | 'event' | 'treasure' 
 
 export interface Run {
   v: 1;
-  hard: boolean;
+  level: GameLevel;
   /** 目前在第幾層（1 起算） */
   floor: number;
   hp: number;
@@ -321,7 +323,7 @@ const START_DECK: CardId[] = ['strike', 'strike', 'strike', 'strike', 'strike', 
 export const HAND_SIZE = 5;
 export const MAX_ENERGY = 3;
 /** 答題秒數 */
-export const answerSeconds = (run: Run): number => (run.hard ? 8 : 12) + (run.relics.includes('watch') ? 5 : 0);
+export const answerSeconds = (run: Run): number => DUEL[run.level].seconds + (run.relics.includes('watch') ? 5 : 0);
 
 const rint = (lo: number, hi: number, rng: Rng) => lo + Math.floor(rng() * (hi - lo + 1));
 const pickOf = <T>(arr: readonly T[], rng: Rng): T => arr[Math.floor(rng() * arr.length)];
@@ -334,11 +336,11 @@ function shuffled<T>(arr: readonly T[], rng: Rng): T[] {
   return a;
 }
 
-export function newRun(hard: boolean): Run {
-  const hp = hard ? 55 : 65;
+export function newRun(level: GameLevel): Run {
+  const { hp } = DUEL[level];
   return {
     v: 1,
-    hard,
+    level,
     floor: 1,
     hp,
     maxHp: hp,
@@ -351,15 +353,27 @@ export function newRun(hard: boolean): Run {
   };
 }
 
+/** 讀回存下來的冒險（可以接著玩的才算）；以前只有普通、困難兩種，記在 hard */
+export function reviveRun(raw: unknown): Run | null {
+  const r = raw as (Run & { hard?: boolean }) | null;
+  if (r?.v !== 1 || r.stage === 'over' || !Array.isArray(r.deck)) return null;
+  const { hard, ...run } = r;
+  return { ...run, level: run.level ?? (hard ? 'hard' : 'normal') };
+}
+
+/** 走完幾層（通關＝全部） */
+export const floorsDone = (run: Run): number => (run.result === 'win' ? FLOORS : Math.max(0, run.floor - 1));
+
 const has = (run: Run, r: RelicId) => run.relics.includes(r);
 
 // ───────── 敵人 ─────────
 
 function makeEnemy(run: Run, id: EnemyId, uid: number, rng: Rng): Enemy {
   const d = ENEMIES[id];
-  const scale = (1 + 0.07 * (run.floor - 1)) * (run.hard ? 1.2 : 1);
-  const hp = Math.round(rint(d.hp[0], d.hp[1], rng) * (d.tier === 'boss' ? (run.hard ? 1.2 : 1) : scale));
-  const e: Enemy = { ...fighter(hp), uid, id, bonus: Math.floor((run.floor - 1) / 3) + (run.hard ? 1 : 0), step: 0, intent: d.moves[0] };
+  const { foe, bonus } = DUEL[run.level];
+  const scale = d.tier === 'boss' ? 1 : 1 + 0.07 * (run.floor - 1);
+  const hp = Math.round(rint(d.hp[0], d.hp[1], rng) * scale * foe);
+  const e: Enemy = { ...fighter(hp), uid, id, bonus: Math.floor((run.floor - 1) / 3) + bonus, step: 0, intent: d.moves[0] };
   e.intent = nextMove(e, rng, true);
   return e;
 }
@@ -460,8 +474,7 @@ export const canPlay = (b: Battle, c: CardInst): boolean => !b.over && b.energy 
 export function powerOf(run: Run, q: 'crit' | 'hit' | 'miss'): number {
   if (q === 'crit') return 1.5;
   if (q === 'hit') return 1;
-  if (run.hard) return has(run, 'charm') ? 0.5 : 0;
-  return has(run, 'charm') ? 0.75 : 0.5;
+  return DUEL[run.level].miss[has(run, 'charm') ? 1 : 0];
 }
 
 /** 答完題要出這張牌時的品質：答錯 miss；答對且連對達標 crit */
@@ -901,17 +914,4 @@ export function intentOf(e: Enemy, player: Fighter): { icon: string; text: strin
     case 'heal':
       return { icon: '💚', text: '', kind: 'heal' };
   }
-}
-
-/** 冒險結束的獎勵：XP 項目與金幣 */
-export function runReward(run: Run): { parts: [string, number][]; coins: number } {
-  const floors = run.result === 'win' ? FLOORS : Math.max(0, run.floor - 1);
-  const parts: [string, number][] = [
-    ['抵達的層數', floors * 3],
-    ['答對題數', Math.min(60, Math.floor(run.stats.correct / 2))],
-  ];
-  if (run.stats.elites) parts.push(['擊敗精英', run.stats.elites * 5]);
-  if (run.result === 'win') parts.push([run.hard ? '困難模式通關' : '打倒大魔王', run.hard ? 50 : 30]);
-  const coins = floors * 2 + run.stats.elites * 5 + (run.result === 'win' ? (run.hard ? 60 : 30) : 0);
-  return { parts, coins };
 }
