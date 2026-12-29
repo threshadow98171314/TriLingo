@@ -48,7 +48,7 @@ const inWord = (c, before, after) =>
     ? (!before && !after) || /^は(?:い(?:[、。！？!?\s]|$)|ず|じめ|っき|んこ|んです|がき|る[にかが]|ら[はし]|き(?:はき|と)|や(?:い|く|めに)|さみ|たら|な(?:$|[がを])|しか)/.test(c + after) ||
       (/お$/.test(before) && /^よ/.test(after)) || (/ご$/.test(before) && /^ん/.test(after)) || (/や$/.test(before) && /^り/.test(after)) || (/も$/.test(before) && /^や/.test(after)) ||
       (/て$/.test(before) && /^[まめ]/.test(after)) || (/ち$/.test(before) && /^だか/.test(after)) || (/おし$/.test(before) && /^らい/.test(after)) || (/き$/.test(before) && /^き/.test(after)) || (/^ら/.test(after) && /はら$/.test(before))
-    : (!before && !after) || /^(?:ん(?:$|[^ぁ-ゖ]|で|し|こ)|や(?:[、。にのをがは]|$))/.test(after);
+    : (!before && !after) || /^(?:ん(?:$|[^ぁ-ゖ]|で|し|こ)|や(?:[、。にのをがは]|$)|りくだ)/.test(after);
 
 /** 一段假名該有的音（正規表示式）。around：括號外面的假名要看前後文，分出助詞 */
 function soundOf(kana, around) {

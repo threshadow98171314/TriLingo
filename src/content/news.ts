@@ -18,6 +18,7 @@ export interface NewsItem {
 export const NEWS: { version: string; items: NewsItem[] } = {
   version: '0.18',
   items: [
+    { lang: 'ja', text: 'N1 單字庫新增 652 字，總共 1,059 字：形容詞、動詞、複合動詞、副詞、名詞、漢語共 27 組，每個字都有例句，容易搞混的附說明', to: '/l/ja/bank/ja.n1', cta: '去 N1 單字庫' },
     { icon: '🎯', text: '新題庫：日檢 409 題（助詞、N4～N1 文法、敬語、文脈規定、換句話說、聽解、讀解）和 TOPIK 408 題（文法、詞彙搭配、慣用語、聽力、閱讀），照考試題型分類，不用依序解鎖，每題都有解析', to: '/l/{lang}/s/{lang}.drill', cta: '去題庫' },
     { icon: '🎮', text: '遊樂場的遊戲都可以選 🌱 簡單、⭐ 普通、🔥 困難：越難獎勵越多，困難過關整場 XP ×1.5、金幣也更多。過關的難度會在卡片上亮起來', to: '/l/{lang}/arcade', cta: '去遊樂場' },
     { icon: '🔍', text: '題庫全面檢查：三種語言的題目、例句、翻譯和說明全部看過一遍，兩個答案都說得通的題目、寫反的規則、過時的資訊都改正了' },
