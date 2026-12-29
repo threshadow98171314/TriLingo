@@ -226,7 +226,7 @@ export const TOWN_UNITS: Unit[] = [
       appointment|n.|預約（看診、會面）|I have a doctor's appointment at ten.|我十點有看診預約。
       fever|n.|發燒|I have had a fever since yesterday.|我從昨天開始發燒。
       sore throat|n.|喉嚨痛|I have a sore throat.|我喉嚨痛。
-      reschedule|v.|改期|I need to reschedule my appointment.|我需要改預約時間。
+      reschedule|v.|改期；重新安排時間|I need to reschedule my appointment.|我需要改預約時間。
       symptom|n.|症狀|What are your symptoms?|你有什麼症狀？
       recover|v.|康復|I hope you recover soon.|希望你早日康復。
     `),

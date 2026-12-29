@@ -394,7 +394,7 @@ export const BLUE_BANK: Unit[] = [
     quarterly|adj./adv.|每季的|We publish a quarterly report.|我們每季發布報告。
     bond|n.|債券|Government bonds are a safe investment.|政府債券是安全的投資。
     commodity|n.|商品；原物料|Oil is an important commodity.|石油是重要的原物料。
-    broker|n.|經紀人|She works as a stock broker.|她是股票經紀人。
+    broker|n.|經紀人|My broker advised me to sell the shares.|我的經紀人建議我把股票賣掉。
     valuation|n.|估值|The company's valuation reached one billion dollars.|公司估值達到十億美元。
     collateral|n.|擔保品|The bank asked for collateral.|銀行要求提供擔保品。
     lender|n.|貸方；放款人|The lender approved the loan.|放款機構核准了貸款。
@@ -612,7 +612,7 @@ export const BLUE_BANK: Unit[] = [
     overlap|v./n.|重疊|The two meetings overlap by thirty minutes.|兩場會議重疊了三十分鐘。
     override|v.|推翻；凌駕|Safety concerns override cost considerations.|安全考量優先於成本考量。
     thrive|v.|興旺；茁壯|Small businesses thrive in this neighborhood.|小型商家在這一區生意興隆。
-    warrant|v./n.|使有正當理由；保證書|The results warrant further study.|這些結果值得進一步研究。
+    warrant|v./n.|使有正當理由；授權令|The results warrant further study.|這些結果值得進一步研究。|※「保證書、保固」是 warranty，不要搞混。
     salvage|v./n.|搶救|The team managed to salvage most of the data.|團隊設法搶救了大部分資料。
     simulate|v.|模擬|The program simulates real flight conditions.|這個程式模擬真實的飛行狀況。
     solidify|v.|鞏固；凝固|The deal will solidify our position in Asia.|這筆交易會鞏固我們在亞洲的地位。
@@ -692,7 +692,7 @@ export const BLUE_BANK: Unit[] = [
     patent|n.|專利|The company holds a patent on the design.|公司擁有這項設計的專利。
     perception|n.|看法；感知|Customer perception of the brand has improved.|顧客對品牌的觀感改善了。
     precedent|n.|先例|There is no precedent for such a large order.|這麼大的訂單沒有先例。
-    premise|n.|前提；（複數）場所|Smoking is not allowed on the premises.|場所內禁止吸菸。
+    premise|n.|前提；（複數）場所|The plan is based on a false premise.|這個計畫建立在錯誤的前提上。
     remittance|n.|匯款|Please send your remittance by the end of the month.|請在月底前匯款。
     scrutiny|n.|詳細審查|The budget is under close scrutiny.|預算正受到嚴格審查。
     setback|n.|挫折；阻礙|The delay was a major setback for the project.|延誤是這個計畫的一大挫折。
@@ -711,7 +711,7 @@ export const BLUE_BANK: Unit[] = [
     forum|n.|論壇|The company held a forum on workplace safety.|公司舉辦了職場安全論壇。
     interval|n.|間隔|Buses run at fifteen-minute intervals.|公車每十五分鐘一班。
     outage|n.|停電；服務中斷|The power outage lasted three hours.|停電持續了三小時。
-    rebate|n.|退款；折扣|You can get a rebate on energy-saving appliances.|購買節能家電可以退款。
+    rebate|n.|部分退款；折扣|You can get a rebate on energy-saving appliances.|購買節能家電可以拿到部分退款。
     referral|n.|推薦；轉介|Most of our new clients come from referrals.|我們大部分新客戶來自推薦。
     mileage|n.|里程數|The rental car has unlimited mileage.|這輛租車不限里程。
     stockpile|n./v.|儲備|The factory has a stockpile of raw materials.|工廠囤有一批原料。
