@@ -128,7 +128,7 @@ describe('說明與解析', () => {
     for (const [lang, lines] of ZH)
       for (const l of lines) {
         // 去掉引用的外文（日文的「」、讀音標註）再查
-        const s = l.s.replace(/「[^」]*」/g, '');
+        const s = l.s.replace(/「[^」]*」/g, '').replace(/菠蘿麵包/g, ''); // 水果叫鳳梨，麵包在台灣就叫菠蘿麵包
         const t = TERMS.find((x) => s.includes(x));
         if (t) bad.push(`${l.at}：${t}（${l.s.slice(0, 40)}）`);
         if (lang !== 'ja' && SIMPLIFIED.test(l.s)) bad.push(`${l.at}：簡體字（${l.s.slice(0, 40)}）`);

@@ -54,8 +54,18 @@ const RAW: Record<string, PartLoader[]> = {
 
   // ───────── 日文：五十音 → N5 → … → N1 ─────────
   'ja.kana': [pick(() => import('./ja-kana'), 'KANA_UNITS')],
-  'ja.n5': [pick(() => import('./ja-n5'), 'N5_UNITS'), pick(() => import('./ja-n5-bank'), 'N5_BANK')],
-  'ja.n4': [join(pick(() => import('./ja-n4'), 'N4_UNITS'), pick(() => import('./ja-n4-rl'), 'N4_RL')), pick(() => import('./ja-n4-bank'), 'N4_BANK')],
+  'ja.n5': [
+    pick(() => import('./ja-n5'), 'N5_UNITS'),
+    pick(() => import('./ja-n5-bank2'), 'N5_FIRST'),
+    pick(() => import('./ja-n5-bank'), 'N5_BANK'),
+    pick(() => import('./ja-n5-bank2'), 'N5_BANK_2'),
+  ],
+  'ja.n4': [
+    join(pick(() => import('./ja-n4'), 'N4_UNITS'), pick(() => import('./ja-n4-rl'), 'N4_RL')),
+    pick(() => import('./ja-n4-bank2'), 'N4_FIRST'),
+    pick(() => import('./ja-n4-bank'), 'N4_BANK'),
+    pick(() => import('./ja-n4-bank2'), 'N4_BANK_2'),
+  ],
   'ja.n3': [
     join(pick(() => import('./ja-n3'), 'N3_UNITS'), pick(() => import('./ja-n3-rl'), 'N3_RL')),
     pick(() => import('./ja-n3-bank1'), 'N3_BANK_1'),

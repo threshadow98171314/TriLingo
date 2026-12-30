@@ -157,6 +157,7 @@ const JA: CourseMeta = {
     }),
     stage({
       id: 'ja.n5',
+      fresh: '0.18',
       short: 'N5',
       title: 'JLPT N5',
       subtitle: '入門',
@@ -167,7 +168,7 @@ const JA: CourseMeta = {
     }),
     stage({
       id: 'ja.n4',
-      fresh: '0.15',
+      fresh: '0.18',
       short: 'N4',
       title: 'JLPT N4',
       subtitle: '初級',

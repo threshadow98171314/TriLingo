@@ -45,7 +45,7 @@ const hira = (s) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCod
 /** 括號外面的「は」「へ」是助詞（唸 わ、え），還是單字的一部分（唸 は、へ）。before、after 是前後的原文 */
 const inWord = (c, before, after) =>
   c === 'は'
-    ? (!before && !after) || /^は(?:い(?:[、。！？!?\s]|$)|ず|じめ|っき|んこ|んです|がき|る[にかが]|ら[はし]|き(?:はき|と)|や(?:い|く|めに)|さみ|たら|な(?:$|[がを])|しか)/.test(c + after) ||
+    ? (!before && !after) || /を$/.test(before) || /^は(?:い(?:[、。！？!?\s]|$)|ず|じめ|っき|んこ|んです|がき|る[にかが]|ら[はし]|き(?:はき|と)|や(?:い|く|めに)|さみ|たら|な(?:$|[がを])|しか)/.test(c + after) ||
       (/お$/.test(before) && /^よ/.test(after)) || (/ご$/.test(before) && /^ん/.test(after)) || (/や$/.test(before) && /^り/.test(after)) || (/も$/.test(before) && /^や/.test(after)) ||
       (/て$/.test(before) && /^[まめ]/.test(after)) || (/ち$/.test(before) && /^だか/.test(after)) || (/おし$/.test(before) && /^らい/.test(after)) || (/き$/.test(before) && /^き/.test(after)) || (/^ら/.test(after) && /はら$/.test(before))
     : (!before && !after) || /^(?:ん(?:$|[^ぁ-ゖ]|で|し|こ)|や(?:[、。にのをがは]|$)|りくだ)/.test(after);
