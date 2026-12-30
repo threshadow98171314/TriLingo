@@ -34,7 +34,10 @@ export const sayOf = (i: VocabItem): string => i.say ?? i.furi ?? i.w;
 
 /** 拼法不同、聽起來一樣的字，一行一組（日文看讀音就知道，不用列；只差空格的也不用列） */
 const SAME_SOUND = `son sun|aunt ant|meat meet|sweet suite|weather whether|right write|see sea|wait weight|sail sale|bored board|fare fair
-ensure insure|stationary stationery|complement compliment|principal principle|낮다 낫다|입 잎|어떻게 어떡해|재고하다 제고하다
+ensure insure|stationary stationery|complement compliment|principal principle|air heir|cite site|close clothes|dear deer|heal heel|hear here
+hole whole|medal metal|pair pear|peace piece|pedal petal|plain plane|poor pour|role roll|root route|sew so|steal steel|too two|toe tow
+vary very|waist waste|waive wave|wear where|way weigh|weak week|accept except|affect effect|latter ladder|formally formerly
+낮다 낫다|입 잎|어떻게 어떡해|재고하다 제고하다
 삶 삼|매일 메일|읽다 익다|덥다 덮다|모레 모래|앉다 안다|곧 곳|빗 빛 빚|잠옷 자못|일기 읽기|붙이다 부치다|짓다 짙다|있다 잊다 잇다|없다 업다|시키다 식히다|때 떼|꽤 꾀|세다 새다|맑다 막다|목 몫
 다치다 닫히다|붓다 붙다|묵다 묶다 묽다|버리다 벌이다|젓다 젖다|매다 메다|집다 짚다|살림 산림|드리다 들이다|같다 갖다|담다 닮다`;
 const soundGroup = new Map(SAME_SOUND.split(/[|\n]/).flatMap((g, _, all) => g.split(' ').map((w) => [w, `${all.indexOf(g)}`] as const)));

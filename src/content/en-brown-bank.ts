@@ -214,7 +214,7 @@ export const BROWN_BANK: Unit[] = [
     toast|n./v.|敬酒；吐司|Let's make a toast to the new team.|讓我們為新團隊乾杯。
     treat|v./n.|請客|Lunch is my treat today.|今天午餐我請客。
     split|v.|分攤|Let's split the bill.|我們分攤帳單吧。
-    separate|adj./v.|分開的|Can we have separate checks?|可以分開結帳嗎？
+    separate|adj./v.|分開的|Can we have separate checks?|可以分開結帳嗎？|※形容詞的 -ate 輕輕唸過，動詞的 -ate 唸成 eight 的音
     takeout|n.|外帶|Let's get takeout tonight.|今晚叫外帶吧。
     delivery|n.|外送；配送|Do you offer delivery?|你們有外送嗎？
     leftovers|n.|剩菜|Can I take the leftovers home?|剩菜可以打包回家嗎？
@@ -366,8 +366,8 @@ export const BROWN_BANK: Unit[] = [
     offer|v./n.|提供；提議|We offer a discount to students.|我們提供學生折扣。
     prepare|v.|準備|I need to prepare for the meeting.|我需要為會議做準備。
     complete|v.|完成|Please complete the form.|請填完表格。
-    increase|v./n.|增加|Sales increased by ten percent.|銷售額增加了百分之十。
-    decrease|v./n.|減少|The number of visitors decreased.|訪客人數減少了。
+    increase|v./n.|增加|Sales increased by ten percent.|銷售額增加了百分之十。|※動詞重音在後 inCREASE，名詞重音在前 INcrease
+    decrease|v./n.|減少|The number of visitors decreased.|訪客人數減少了。|※動詞重音在後 deCREASE，名詞重音在前 DEcrease
     improve|v.|改善|We need to improve our service.|我們需要改善服務。
     expect|v.|預期|We expect a large crowd tonight.|我們預期今晚會有很多人。
     review|v./n.|審閱；評論|Please review the contract.|請審閱合約。

@@ -45,11 +45,28 @@ export function Ruby({ s }: { s: string }) {
   );
 }
 
+/** 最長的一個英文字大概有幾個字級寬：m、w 特別寬，i、l、t 特別窄（寧可算寬一點） */
+function wordEms(s: string): number {
+  const ems = (w: string) => [...w].reduce((n, c) => n + (/[mw]/i.test(c) ? 0.95 : /[ijl]/.test(c) ? 0.3 : /[frt]/.test(c) ? 0.42 : 0.63), 0);
+  return Math.max(...s.split(/[\s-]+/).map(ems));
+}
+
+/**
+ * 英文字從中間硬斷（announ／cement）很難讀，所以長的字在小格子裡要先縮小：
+ * 這裡給出字的寬度 --ems，各個格子的字級在 styles.css、games.css 裡用它算（搜尋 --ems）。
+ * 縮到最小還放不下，單獨一個字才照音節加連字號斷行；片語在空格換行就好。
+ */
+function longStyle(s: string): CSSProperties | undefined {
+  if (!/[a-z]{7}/i.test(s)) return undefined;
+  const hyphens = /\s/.test(s.trim()) ? undefined : 'auto';
+  return { '--ems': wordEms(s).toFixed(2), hyphens, WebkitHyphens: hyphens } as CSSProperties;
+}
+
 /** 帶語言標記的文字：瀏覽器會依 lang 選用正確的日文／韓文字型 */
 export function Tx({ s, lang, className }: { s: string; lang: LangId | 'zh'; className?: string }) {
   if (lang === 'zh') return <span className={className}>{s}</span>;
   return (
-    <span lang={lang} className={className}>
+    <span lang={lang} className={className} style={lang === 'en' ? longStyle(s) : undefined}>
       {lang === 'ja' ? <Ruby s={s} /> : s}
     </span>
   );

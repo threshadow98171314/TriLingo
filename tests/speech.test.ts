@@ -79,6 +79,8 @@ describe('英文朗讀', () => {
   it('詞性不同、唸法不同的字：換成唸得對的寫法', () => {
     expect(enSpoken('tear')).toBe('tare');
     expect(enSpoken('attribute')).toBe('a tribute');
+    expect(enSpoken('use')).toBe('ewes');
+    expect(enSpoken('bow')).toBe('bough');
     // 句子裡線上語音看得懂前後文，不換
     expect(enSpoken("Don't tear the receipt.")).toBe("Don't tear the receipt.");
     expect(enSpoken('present')).toBe('present');
@@ -88,12 +90,14 @@ describe('英文朗讀', () => {
   it('Windows 內建語音唸錯的句子', () => {
     expect(enSpoken('I used to live here. I used a coupon.', true)).toBe('I used to live here. I ewesed a coupon.');
     expect(enSpoken('The use of phones is banned. Please use a basket.', true)).toBe('The use of phones is banned. Please ewes a basket.');
+    expect(enSpoken('Excuse me, where is the exit?', true)).toBe('Excuze me, where is the exit?');
+    expect(enSpoken('We no longer use paper cups. Use only this door. It is for internal use only.', true)).toBe('We no longer ewes paper cups. Ewes only this door. It is for internal use only.');
     expect(isBasicEnVoice('Microsoft Zira - English (United States)')).toBe(true);
     expect(isBasicEnVoice('Microsoft Aria Online (Natural) - English (United States)')).toBe(false);
   });
 
   it('清單上的字，課程教的詞性就是換成的那個唸法', () => {
-    const verbs = 'tear attribute refuse conserve conduct present postulate graduate coordinate initiate'.split(' ');
+    const verbs = 'tear attribute refuse conserve conduct present postulate graduate coordinate initiate use bow excuse combine construct suspect convict rebel associate affect'.split(' ');
     const words = COURSES.en.stages.flatMap((s) => s.units.flatMap((u) => u.items)).filter(isVocab);
     for (const w of verbs) for (const i of words.filter((x) => x.w === w)) expect(i.pos, w).toMatch(/^v\./);
     for (const i of words.filter((x) => x.w === 'invalid')) expect(i.pos).toBe('adj.');

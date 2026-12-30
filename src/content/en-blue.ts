@@ -192,7 +192,7 @@ const trip = vocabUnit('en.blue.trip', '🧳', '出差與會展', 'Business Trav
   en('keynote', 'n.', '主題（演講）', 'The CEO will give the keynote speech.|執行長將發表主題演講。'),
   en('attendee', 'n.', '與會者', 'All attendees will receive a free bag.|所有與會者都會拿到一個免費的袋子。'),
   en('boarding pass', 'n.', '登機證', 'Please show your boarding pass at the gate.|請在登機門出示登機證。'),
-  en('delegate', 'n.', '代表', 'Delegates from ten countries attended the meeting.|來自十個國家的代表出席了會議。'),
+  en('delegate', 'n.', '代表', 'Delegates from ten countries attended the meeting.|來自十個國家的代表出席了會議。', { note: '名詞的 -ate 輕輕唸過，動詞（委派）的 -ate 唸成 eight 的音' }),
   en('convention', 'n.', '大會；會議', 'The convention center is next to the station.|會議中心就在車站旁邊。'),
   en('jet lag', 'n.', '時差（造成的疲勞）', 'I still have jet lag after my long flight.|長途飛行之後我還在調時差。'),
 ]);
@@ -299,7 +299,7 @@ const part7 = grammarUnit('en.blue.part7', '📰', '閱讀：Part 7 單篇與多
       note(
         'Part 7 閱讀理解',
         [
-          'Part 7 有單篇、雙篇、三篇文章，題數佔閱讀測驗一半以上，時間最容易不夠。',
+          'Part 7 有單篇、雙篇、三篇文章，題數占閱讀測驗一半以上，時間最容易不夠。',
           '先看問題、再回文章找答案；常見題型：目的（purpose）、細節、推論（most likely）、同義字。',
           '答案常常是換句話說：文章寫 given out，選項寫 distributed。',
           '多篇閱讀：答案常常要把兩篇的資訊合起來才找得到。',

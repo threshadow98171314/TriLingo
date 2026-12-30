@@ -16,6 +16,7 @@ import {
   recog,
   reshuffle,
   sharesSense,
+  spellEx,
   typedAnswer,
   typeWordEx,
   type Ctx,
@@ -347,6 +348,18 @@ describe('出題引擎', () => {
     const a = buildLesson(u, u.lessons[0], ctxOf('ja', 99), () => false);
     const b = buildLesson(u, u.lessons[0], ctxOf('ja', 99), () => false);
     expect(a).toEqual(b);
+  });
+
+  it('英文拼字題：專有名詞第一個字母是大寫的字卡，其他字都是小寫', () => {
+    const all = vocabOf('en');
+    const proper = all.filter((i) => i.kind === 'word' && /^[A-Z]/.test(i.w));
+    expect(proper.map((i) => i.w)).toEqual(expect.arrayContaining(['Monday', 'May', 'Christmas']));
+    for (const i of [...proper, ...all.filter((x) => ['apple', 'march'].includes(x.w))]) {
+      const ex = spellEx(i, all, ctxOf('en', 3), 20)!;
+      expect(ex.answer.join(''), i.w).toBe(i.w);
+      expect(ex.bank, i.w).toEqual(expect.arrayContaining(ex.answer));
+      expect(ex.bank.filter((c) => /[A-Z]/.test(c)), i.w).toEqual(ex.answer.filter((c) => /[A-Z]/.test(c)));
+    }
   });
 
   it('日文單字題只顯示假名，不讓漢字洩漏答案', () => {

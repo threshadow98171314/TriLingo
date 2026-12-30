@@ -135,9 +135,39 @@ describe('說明與解析', () => {
       }
     expect(bad).toEqual([]);
   });
+
+  it('同一個字的寫法前後一致，不會一下寫「秘密」、一下寫「祕密」', () => {
+    // 前面是不用的寫法，後面是課程統一的寫法（兩種都不算錯，混著用才會讓人以為是不同的字）
+    const ONE =
+      '祕/秘 汙/污 佔/占 佈/布 兇/凶 妳/你 部份/部分 身份/身分 姐姐/姊姊 抽煙/抽菸 香煙/香菸 企畫/企劃 計劃/計畫 儘量/盡量 儘快/盡快 儘早/盡早 盡管/儘管 雇用/僱用 鑒於/鑑於 品嘗/品嚐 注冊/註冊 渡假/度假 飯團/飯糰 胡蘿蔔/紅蘿蔔 瞭解/了解 其它/其他 贊嘆/讚嘆 稱贊/稱讚 讚助/贊助 抽像/抽象'
+        .split(' ')
+        .map((p) => p.split('/'));
+    const bad: string[] = [];
+    for (const [, lines] of ZH)
+      for (const l of lines) {
+        // 引用的外文、韓文漢字詞的漢字（漢字詞：計劃）照原本的寫法
+        const s = l.s.replace(/「[^」]*」/g, '').replace(/漢字詞?：[^。；]*/g, '');
+        for (const [no, yes] of ONE) if (s.includes(no)) bad.push(`${l.at}：${no} → ${yes}（${l.s.slice(0, 40)}）`);
+      }
+    expect(bad).toEqual([]);
+  });
 });
 
 describe('讀音', () => {
+  it('英文：動詞和名詞（形容詞）唸法不同的字，兩種詞性一起教時要寫出差別', () => {
+    // 重音不同（REcord／reCORD）、-ate 的唸法不同（estimate）
+    const H = new Set(
+      (
+        'abstract compound conduct conflict console contest contract contrast convert convict decrease digest discount escort export extract import increase insert insult object overhaul overlap ' +
+        'permit present produce progress project protest rebel rebound record refund reject subject suspect torment transplant ' +
+        'advocate affiliate aggregate alternate animate approximate articulate associate certificate coordinate delegate deliberate desolate duplicate elaborate estimate graduate moderate predicate separate subordinate'
+      ).split(' '),
+    );
+    const both = items(byLang('en')).filter((i) => isVocab(i) && H.has(i.w) && /v\./.test(i.pos ?? '') && /(^|\/)(n|adj)\./.test(i.pos ?? ''));
+    expect(both.length).toBeGreaterThan(20);
+    expect(both.filter((i) => isVocab(i) && !/重音|-ate/.test(i.note ?? '')).map((i) => i.id)).toEqual([]);
+  });
+
   it('日文：標註的讀音不會比漢字還短（中文黏在漢字前面時會這樣）', () => {
     // 連續的漢字全部對應到同一個中括號：說明文字寫「用漢字[かんじ]」會變成「用漢字」唸「かんじ」，要寫成 用「漢字[かんじ]」
     const RE = /([㐀-鿿々]+)\[([^\]]+)\]/g;

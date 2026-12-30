@@ -18,7 +18,7 @@ export const GOLD_BANK: Unit[] = [
     adjourn|v.|休會；延期|The meeting will adjourn at five.|會議將於五點休會。
     amass|v.|累積；積聚|He managed to amass a large fortune.|他累積了一大筆財富。
     append|v.|附加|Please append your signature to the form.|請在表格上簽名。
-    articulate|v./adj.|清楚表達；口齒清晰的|She can articulate complex ideas clearly.|她能清楚表達複雜的想法。
+    articulate|v./adj.|清楚表達；口齒清晰的|She can articulate complex ideas clearly.|她能清楚表達複雜的想法。|※動詞的 -ate 唸成 eight 的音，形容詞的 -ate 輕輕唸過
     ascertain|v.|查明；確定|We need to ascertain the cause of the delay.|我們需要查明延誤的原因。
     attest|v.|證明|Our many awards attest to our quality.|我們獲得的眾多獎項證明了我們的品質。
     augment|v.|增加；擴大|He teaches at night to augment his income.|他晚上教課以增加收入。
@@ -102,7 +102,7 @@ export const GOLD_BANK: Unit[] = [
     propel|v.|推動|Strong sales propelled the company to the top.|強勁的業績推動公司登上龍頭。
     abstain|v.|棄權；戒除|Two members abstained from the vote.|兩位成員投票時棄權。
     accredit|v.|認證；授權|The school is accredited by the government.|這所學校獲得政府認證。
-    aggregate|adj./n./v.|總計的；合計|The aggregate cost was higher than expected.|總成本比預期高。
+    aggregate|adj./n./v.|總計的；合計|The aggregate cost was higher than expected.|總成本比預期高。|※形容詞和名詞的 -ate 輕輕唸過，動詞的 -ate 唸成 eight 的音
     apportion|v.|分配|The costs were apportioned among the partners.|費用由合夥人分攤。
     arbitrate|v.|仲裁|A third party will arbitrate the dispute.|將由第三方仲裁這起爭議。
     bypass|v./n.|繞過；繞道|The new road will bypass the city center.|新道路將繞過市中心。
@@ -169,7 +169,7 @@ export const GOLD_BANK: Unit[] = [
     plausible|adj.|似乎合理的|His explanation sounds plausible.|他的解釋聽起來合理。
     pragmatic|adj.|務實的|We need a pragmatic approach.|我們需要務實的做法。
     precarious|adj.|不穩定的；危險的|The company is in a precarious financial position.|公司的財務狀況岌岌可危。
-    predominant|adj.|主要的；佔優勢的|English is the predominant language at the meeting.|會議中主要使用英語。
+    predominant|adj.|主要的；占優勢的|English is the predominant language at the meeting.|會議中主要使用英語。
     proactive|adj.|主動積極的|We take a proactive approach to safety.|我們以主動積極的方式處理安全問題。
     proficient|adj.|熟練的|She is proficient in three languages.|她精通三種語言。
     prolific|adj.|多產的|He is a prolific writer.|他是一位多產作家。
@@ -196,7 +196,7 @@ export const GOLD_BANK: Unit[] = [
     vigilant|adj.|警覺的|Please remain vigilant at all times.|請隨時保持警覺。
     volatile|adj.|不穩定的；易變的|The stock market is volatile.|股市波動很大。
     worthwhile|adj.|值得的|The trip was worthwhile.|這趟旅程很值得。
-    alternate|adj./v.|交替的；輪流|We hold meetings on alternate Mondays.|我們隔週一開會。
+    alternate|adj./v.|交替的；輪流|We hold meetings on alternate Mondays.|我們隔週一開會。|※形容詞的 -ate 輕輕唸過，動詞的 -ate 唸成 eight 的音
     collaborative|adj.|合作的|It was a collaborative effort.|這是合作努力的成果。
     conclusive|adj.|決定性的；確鑿的|There is no conclusive evidence.|沒有確鑿的證據。
     dormant|adj.|休眠的；靜止的|The account has been dormant for two years.|這個帳戶已經兩年沒有動靜。
@@ -339,7 +339,7 @@ export const GOLD_BANK: Unit[] = [
   `)),
   deck('en.gold.bank.verbs5', '🏃', '高階動詞 ⑤', VERB, enList(`
     assert|v.|斷言；主張|The CEO asserted that the company was in good shape.|執行長斷言公司狀況良好。
-    confide|v.|吐露（祕密）|She confided her concerns to her manager.|她向主管吐露了她的擔憂。
+    confide|v.|吐露（秘密）|She confided her concerns to her manager.|她向主管吐露了她的擔憂。
     construe|v.|解讀|His silence was construed as agreement.|他的沉默被解讀為同意。
     elicit|v.|引出（反應、資訊）|The survey is designed to elicit honest answers.|這份問卷是為了引出真實的回答。
     ensue|v.|接著發生|A long discussion ensued.|接著是一場冗長的討論。
@@ -368,7 +368,7 @@ export const GOLD_BANK: Unit[] = [
     coerce|v.|強迫|No employee should be coerced into working overtime.|不應強迫任何員工加班。
     condone|v.|容忍；寬恕|The company does not condone discrimination.|公司不容許任何歧視。
     confiscate|v.|沒收|Security may confiscate prohibited items.|保全可能會沒收違禁品。
-    contest|v./n.|對…提出異議；比賽|The company plans to contest the decision.|公司打算對決定提出異議。
+    contest|v./n.|對…提出異議；比賽|The company plans to contest the decision.|公司打算對決定提出異議。|※動詞重音在後 conTEST，名詞重音在前 CONtest
     contradict|v.|與…矛盾；反駁|The new data contradicts the earlier report.|新數據和先前的報告矛盾。
     counteract|v.|抵銷；對抗|Lower prices helped counteract the drop in demand.|降價有助於抵銷需求的下滑。
     decipher|v.|解讀（難懂的東西）|I couldn't decipher his handwriting.|我看不懂他的字跡。

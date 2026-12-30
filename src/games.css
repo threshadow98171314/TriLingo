@@ -607,7 +607,7 @@ button.dcard:hover:not(.dim) {
   line-height: 1.8;
 }
 .dquiz-prompt.big {
-  font-size: 2rem;
+  font-size: min(2rem, calc((100vw - 84px) / var(--ems, 1)));
 }
 .dquiz-opts {
   display: grid;
@@ -1554,7 +1554,7 @@ button.pcard {
   line-height: 1;
 }
 .drill-prompt .prompt-text.big {
-  font-size: clamp(1.7rem, 7vw, 2.4rem);
+  font-size: min(clamp(1.7rem, 7vw, 2.4rem), calc((100vw - 124px) / var(--ems, 1)));
   font-weight: 900;
   overflow-wrap: anywhere;
 }

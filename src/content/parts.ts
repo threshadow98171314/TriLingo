@@ -26,11 +26,20 @@ const join =
 
 const RAW: Record<string, PartLoader[]> = {
   // ───────── 英文：多益證書路線 ─────────
-  'en.orange': [pick(() => import('./en-orange'), 'ORANGE_UNITS'), pick(() => import('./en-orange-bank'), 'ORANGE_BANK')],
-  'en.brown': [pick(() => import('./en-brown'), 'BROWN_UNITS'), pick(() => import('./en-brown-bank'), 'BROWN_BANK')],
-  'en.green': [pick(() => import('./en-green'), 'GREEN_UNITS'), pick(() => import('./en-green-bank'), 'GREEN_BANK')],
-  'en.blue': [pick(() => import('./en-blue'), 'BLUE_UNITS'), pick(() => import('./en-blue-bank'), 'BLUE_BANK')],
-  'en.gold': [join(pick(() => import('./en-gold'), 'GOLD_UNITS'), pick(() => import('./en-gold2'), 'GOLD_UNITS_2')), pick(() => import('./en-gold-bank'), 'GOLD_BANK')],
+  'en.orange': [
+    pick(() => import('./en-orange'), 'ORANGE_UNITS'),
+    pick(() => import('./en-orange-bank2'), 'ORANGE_FIRST'),
+    pick(() => import('./en-orange-bank'), 'ORANGE_BANK'),
+    pick(() => import('./en-orange-bank2'), 'ORANGE_BANK_2'),
+  ],
+  'en.brown': [pick(() => import('./en-brown'), 'BROWN_UNITS'), pick(() => import('./en-brown-bank'), 'BROWN_BANK'), pick(() => import('./en-brown-bank2'), 'BROWN_BANK_2')],
+  'en.green': [pick(() => import('./en-green'), 'GREEN_UNITS'), pick(() => import('./en-green-bank'), 'GREEN_BANK'), pick(() => import('./en-green-bank2'), 'GREEN_BANK_2')],
+  'en.blue': [pick(() => import('./en-blue'), 'BLUE_UNITS'), pick(() => import('./en-blue-bank'), 'BLUE_BANK'), pick(() => import('./en-blue-bank2'), 'BLUE_BANK_2')],
+  'en.gold': [
+    join(pick(() => import('./en-gold'), 'GOLD_UNITS'), pick(() => import('./en-gold2'), 'GOLD_UNITS_2')),
+    pick(() => import('./en-gold-bank'), 'GOLD_BANK'),
+    pick(() => import('./en-gold-bank2'), 'GOLD_BANK_2'),
+  ],
   'en.drill': [
     pick(() => import('./en-drill-p5a'), 'DRILL_P5A'),
     pick(() => import('./en-drill-p5b'), 'DRILL_P5B'),

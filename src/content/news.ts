@@ -18,6 +18,7 @@ export interface NewsItem {
 export const NEWS: { version: string; items: NewsItem[] } = {
   version: '0.18',
   items: [
+    { lang: 'en', text: '英文單字庫新增 2,269 字，總共 5,336 字：補上以前漏收的基本字（數字、星期、月份、介系詞、big、go、company…），從橘色到金色共 89 組，重音會隨詞性改變的字附唸法說明', to: '/l/en/bank/en.orange', cta: '去英文單字庫' },
     { lang: 'ko', text: '韓文單字庫新增 1,880 字，總共 3,913 字：補上以前漏收的初級基本字（있다「有」、한국「韓國」、맛「味道」…），中高級的動詞、形容詞、副詞、名詞、漢字詞也多了 900 多字，每個字都有拼音和例句', to: '/l/ko/bank/ko.k1', cta: '去韓文單字庫' },
     { lang: 'ja', text: 'N1 單字庫新增 652 字，總共 1,059 字：形容詞、動詞、複合動詞、副詞、名詞、漢語共 27 組，每個字都有例句，容易搞混的附說明', to: '/l/ja/bank/ja.n1', cta: '去 N1 單字庫' },
     { icon: '🎯', text: '新題庫：日檢 409 題（助詞、N4～N1 文法、敬語、文脈規定、換句話說、聽解、讀解）和 TOPIK 408 題（文法、詞彙搭配、慣用語、聽力、閱讀），照考試題型分類，不用依序解鎖，每題都有解析', to: '/l/{lang}/s/{lang}.drill', cta: '去題庫' },

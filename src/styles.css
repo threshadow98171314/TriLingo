@@ -615,8 +615,9 @@ rt {
   text-align: center;
   gap: 10px;
 }
+/* --ems 是最長的英文字有幾個字級寬（ui.tsx 的 longStyle）：很長的字要縮小，窄手機才放得下 */
 .item-card.big .ic-word {
-  font-size: clamp(2.2rem, 9vw, 3.4rem);
+  font-size: min(clamp(2.2rem, 9vw, 3.4rem), calc((100vw - 74px) / var(--ems, 1)));
 }
 .item-card.big.phrase .ic-word,
 .item-card.big .ic-sentence {
@@ -1720,7 +1721,7 @@ button.dex-tile:hover {
   line-height: 1.9;
 }
 .prompt-text.big {
-  font-size: clamp(2.3rem, 11vw, 3.6rem);
+  font-size: min(clamp(2.3rem, 11vw, 3.6rem), calc((100vw - 32px) / var(--ems, 1)));
   line-height: 1.4;
 }
 /* 多益 Part 3／4／7：文章（或沒有語音時的對話稿）放在框裡，問題另外加粗 */
@@ -1979,6 +1980,15 @@ button.dex-tile:hover {
     transform 0.08s,
     opacity 0.25s,
     border-color 0.1s;
+}
+/* 一格只放得下幾個字母的牌（配對、記憶翻牌）：長的英文字縮到剛好一行，最小 12px */
+.match-card,
+.mem-front {
+  container-type: inline-size;
+}
+.match-card [lang='en'],
+.mem-front [lang='en'] {
+  font-size: clamp(0.75rem, calc(100cqi / var(--ems, 1)), 1em);
 }
 .match-card.sel {
   border-color: var(--lang);
@@ -2568,6 +2578,7 @@ button.dex-tile:hover {
 }
 .match-board .match-card {
   min-height: 84px;
+  padding: 10px 6px;
 }
 @media (min-width: 620px) {
   .match-board {
@@ -3692,7 +3703,7 @@ button.dex-tile:hover {
 }
 .guide-icon {
   flex: none;
-  width: 30px;
+  width: 34px;
   text-align: center;
   font-size: 1.5rem;
   line-height: 1.2;
@@ -4021,7 +4032,7 @@ button.dex-tile:hover {
   animation: shake 0.35s both;
 }
 .tf-word {
-  font-size: 2rem;
+  font-size: min(2rem, calc((100vw - 84px) / var(--ems, 1)));
   font-weight: 800;
   line-height: 1.5;
 }

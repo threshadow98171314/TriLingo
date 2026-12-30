@@ -169,7 +169,7 @@ export function jaNote(kind: JaKind, ref: string, got: string): string {
     case 'sokuon-extra':
       return `多了促音「っ」：${eg(ref, got)}這裡沒有停頓。`;
     case 'n-miss':
-      return `少了「ん」：${eg(ref, got)}「ん」也佔一拍，很容易聽漏。`;
+      return `少了「ん」：${eg(ref, got)}「ん」也占一拍，很容易聽漏。`;
     case 'n-extra':
       return `多了「ん」：${eg(ref, got)}`;
     case 'long-miss':

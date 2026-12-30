@@ -17,6 +17,7 @@ const EN: CourseMeta = {
   stages: [
     stage({
       id: 'en.orange',
+      fresh: '0.18',
       short: '橘色',
       title: '橘色證書',
       subtitle: '10 – 215 分',
@@ -27,6 +28,7 @@ const EN: CourseMeta = {
     }),
     stage({
       id: 'en.brown',
+      fresh: '0.18',
       short: '棕色',
       title: '棕色證書',
       subtitle: '220 – 465 分',
@@ -37,6 +39,7 @@ const EN: CourseMeta = {
     }),
     stage({
       id: 'en.green',
+      fresh: '0.18',
       short: '綠色',
       title: '綠色證書',
       subtitle: '470 – 725 分',
@@ -47,6 +50,7 @@ const EN: CourseMeta = {
     }),
     stage({
       id: 'en.blue',
+      fresh: '0.18',
       short: '藍色',
       title: '藍色證書',
       subtitle: '730 – 855 分',
@@ -57,7 +61,7 @@ const EN: CourseMeta = {
     }),
     stage({
       id: 'en.gold',
-      fresh: '0.15',
+      fresh: '0.18',
       short: '金色',
       title: '金色證書',
       subtitle: '860 – 990 分',

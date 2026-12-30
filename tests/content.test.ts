@@ -213,9 +213,10 @@ describe('項目內容', () => {
   it('英文：單字是英文字母，例句裡有出現該單字（或其變化形）', () => {
     for (const it of items(byLang('en'))) {
       if (!isVocab(it)) continue;
-      expect(it.w, it.id).toMatch(/^[a-z ]+$/);
+      // 星期、月份、節日（Monday、May、Christmas）是專有名詞，第一個字母大寫
+      expect(it.w, it.id).toMatch(/^([a-z ]+|[A-Z][a-z]+)$/);
       // 取字根前幾個字母比對，容許 leave → leaves、delay → delayed 之類的變化
-      const stem = it.w.slice(0, Math.max(3, it.w.length - 2));
+      const stem = it.w.toLowerCase().slice(0, Math.max(3, it.w.length - 2));
       expect(it.ex?.s.toLowerCase(), it.id).toContain(stem);
       for (const e of it.more ?? []) expect(e.s.toLowerCase(), `${it.id} 更多例句`).toContain(stem);
     }

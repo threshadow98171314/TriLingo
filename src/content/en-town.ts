@@ -357,7 +357,7 @@ export const TOWN_UNITS: Unit[] = [
       semester|n.|學期|The new semester starts in September.|新學期九月開始。
       enroll|v.|註冊；報名|She enrolled in an evening class.|她報名了夜間課程。
       tuition|n.|學費|Tuition has gone up this year.|今年學費漲了。
-      graduate|v.|畢業|He graduated from college last year.|他去年大學畢業。
+      graduate|v.|畢業|He graduated from college last year.|他去年大學畢業。|※動詞的 -ate 唸成 eight 的音，名詞（畢業生）的 -ate 輕輕唸過
       lecture|n.|講課；演講|The lecture was very interesting.|那堂課很有趣。
     `),
     [

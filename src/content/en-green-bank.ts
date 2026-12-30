@@ -24,7 +24,7 @@ export const GREEN_BANK: Unit[] = [
     cover letter|n.|求職信|Please send a resume and a cover letter.|請寄履歷和求職信。
     interviewer|n.|面試官|The interviewer asked about my experience.|面試官問了我的經歷。
     employer|n.|雇主|My employer pays for my training.|我的雇主負擔我的培訓費用。
-    employment|n.|就業；雇用|He found employment at a bank.|他在銀行找到工作。
+    employment|n.|就業；僱用|He found employment at a bank.|他在銀行找到工作。
     full time|adj./adv.|全職|She works full time.|她是全職員工。
     part time|adj./adv.|兼職|I work part time at a cafe.|我在咖啡館打工。
     temporary|adj.|臨時的|This is a temporary position.|這是臨時職位。
@@ -176,7 +176,7 @@ export const GREEN_BANK: Unit[] = [
   deck('en.green.bank.production', '🏭', '製造與生產', OPS, enList(`
     factory|n.|工廠|The factory produces car parts.|這家工廠生產汽車零件。
     plant|n.|工廠；植物|The company is building a new plant in Vietnam.|公司正在越南蓋新工廠。
-    produce|v.|生產|We produce ten thousand units a day.|我們每天生產一萬件。
+    produce|v.|生產|We produce ten thousand units a day.|我們每天生產一萬件。|※動詞重音在後 proDUCE，名詞（農產品）重音在前 PROduce
     production|n.|生產|Production will start next month.|下個月開始生產。
     productivity|n.|生產力|New machines improved productivity.|新機器提高了生產力。
     assembly line|n.|生產線|He works on the assembly line.|他在生產線上工作。
@@ -221,8 +221,8 @@ export const GREEN_BANK: Unit[] = [
     forklift|n.|堆高機|He is driving a forklift.|他正在開堆高機。
     packaging|n.|包裝|The packaging is made from recycled paper.|包裝是用再生紙做的。
     storage|n.|儲存；倉儲|We need more storage space.|我們需要更多儲存空間。
-    import|v./n.|進口|We import coffee from Brazil.|我們從巴西進口咖啡。
-    export|v./n.|出口|Japan exports many cars.|日本出口很多汽車。
+    import|v./n.|進口|We import coffee from Brazil.|我們從巴西進口咖啡。|※動詞重音在後 imPORT，名詞重音在前 IMport
+    export|v./n.|出口|Japan exports many cars.|日本出口很多汽車。|※動詞重音在後 exPORT，名詞重音在前 EXport
     carrier|n.|運輸業者；航空公司|We use a reliable carrier for shipping.|我們用可靠的貨運業者送貨。
     fleet|n.|車隊；船隊|The company has a fleet of fifty trucks.|公司有五十輛卡車的車隊。
     distribution|n.|配銷；分配|The distribution center is near the airport.|配銷中心在機場附近。
@@ -255,7 +255,7 @@ export const GREEN_BANK: Unit[] = [
     durable|adj.|耐用的|These boots are very durable.|這雙靴子非常耐用。
   `)),
   deck('en.green.bank.legal', '⚖️', '合約與法務', DOCS, enList(`
-    contract|n.|合約|Both sides signed the contract.|雙方簽了合約。
+    contract|n.|合約|Both sides signed the contract.|雙方簽了合約。|※名詞重音在前 CONtract，動詞（收縮、簽約）重音在後 conTRACT
     legal|adj.|法律的；合法的|We need legal advice.|我們需要法律建議。
     lawyer|n.|律師|You should talk to a lawyer.|你應該找律師談談。
     attorney|n.|律師|Her attorney will contact you.|她的律師會聯絡你。
@@ -268,7 +268,7 @@ export const GREEN_BANK: Unit[] = [
     violate|v.|違反|Do not violate the rules.|不要違反規定。
     comply|v.|遵守|All employees must comply with the rules.|所有員工都必須遵守規定。
     compliance|n.|遵守；合規|We check compliance every year.|我們每年檢查合規情況。
-    permit|n./v.|許可證；允許|You need a permit to park here.|在這裡停車需要許可證。
+    permit|n./v.|許可證；允許|You need a permit to park here.|在這裡停車需要許可證。|※名詞重音在前 PERmit，動詞重音在後 perMIT
     authorize|v.|授權|Only managers can authorize refunds.|只有經理能授權退款。
     approve|v.|批准|The plan was approved by the board.|計畫已獲董事會批准。
     approval|n.|批准|We are waiting for approval.|我們正在等待批准。
@@ -289,7 +289,7 @@ export const GREEN_BANK: Unit[] = [
     format|n.|格式|Please use the standard format.|請使用標準格式。
     template|n.|範本|You can use this template for the report.|報告可以使用這個範本。
     original|n./adj.|原件；原本的|Please keep the original.|請保留原件。
-    duplicate|n./v.|副本；複製|Please make a duplicate of this key.|請把這把鑰匙複製一把。
+    duplicate|n./v.|副本；複製|Please make a duplicate of this key.|請把這把鑰匙複製一把。|※名詞的 -ate 輕輕唸過，動詞的 -ate 唸成 eight 的音
     summary|n.|摘要|Here is a summary of the meeting.|這是會議摘要。
     outline|n.|大綱|Please send me an outline of your plan.|請把你的計畫大綱寄給我。
     appendix|n.|附錄|The data is in the appendix.|資料在附錄裡。
@@ -306,7 +306,7 @@ export const GREEN_BANK: Unit[] = [
     detail|n.|細節|Please send me the details.|請把細節寄給我。
     clarify|v.|澄清；釐清|Could you clarify this point?|可以釐清一下這一點嗎？
     mention|v.|提到|As I mentioned, the meeting is canceled.|如我所提，會議取消了。
-    record|n./v.|紀錄；記錄|Please keep a record of all payments.|請保存所有付款紀錄。
+    record|n./v.|紀錄；記錄|Please keep a record of all payments.|請保存所有付款紀錄。|※名詞重音在前 RECord，動詞重音在後 reCORD
   `)),
   deck('en.green.bank.events', '🎤', '活動與研討會', DOCS, enList(`
     event|n.|活動|The event starts at seven.|活動七點開始。
@@ -429,7 +429,7 @@ export const GREEN_BANK: Unit[] = [
     location|n.|地點|The new store is in a great location.|新店位在很好的地點。
     parking space|n.|停車位|Each tenant has one parking space.|每位房客有一個停車位。
     lot|n.|一塊地；停車場|They bought a lot to build a house.|他們買了一塊地蓋房子。
-    occupy|v.|佔用；佔據|The company occupies three floors.|公司佔用三層樓。
+    occupy|v.|占用；占據|The company occupies three floors.|公司占用三層樓。
     vacant|adj.|空著的|The office next door is vacant.|隔壁的辦公室空著。
     security guard|n.|保全|The security guard checked our badges.|保全檢查了我們的識別證。
     renovation|n.|翻修|The lobby is closed for renovation.|大廳因翻修而關閉。
@@ -475,7 +475,7 @@ export const GREEN_BANK: Unit[] = [
     analyze|v.|分析|We need to analyze the data.|我們需要分析資料。
     coordinate|v.|協調|She coordinates the training program.|她負責協調訓練計畫。
     collaborate|v.|合作|We collaborate with several universities.|我們和幾所大學合作。
-    conduct|v.|進行；實施|We conducted a survey of our customers.|我們對顧客進行了調查。
+    conduct|v.|進行；實施|We conducted a survey of our customers.|我們對顧客進行了調查。|※動詞重音在後 conDUCT，名詞（行為）重音在前 CONduct
     determine|v.|決定；查明|The price will be determined later.|價格稍後決定。
     develop|v.|開發；發展|They are developing a new product.|他們正在開發新產品。
     ensure|v.|確保|Please ensure that all doors are locked.|請確保所有門都已上鎖。
@@ -488,7 +488,7 @@ export const GREEN_BANK: Unit[] = [
     participate|v.|參加|Everyone is encouraged to participate.|鼓勵大家參加。
     perform|v.|執行；表演|The software performs well.|這個軟體效能很好。
     predict|v.|預測|Experts predict strong sales.|專家預測業績會很強勁。
-    present|v.|發表；呈現|She will present the results tomorrow.|她明天要發表結果。
+    present|v.|發表；呈現|She will present the results tomorrow.|她明天要發表結果。|※動詞重音在後 preSENT，名詞（禮物）重音在前 PREsent
     propose|v.|提議|I propose that we meet again next week.|我提議下週再開一次會。
     pursue|v.|追求；從事|She wants to pursue a career in law.|她想從事法律工作。
     submit|v.|提交|Please submit your report by Friday.|請在星期五前提交報告。

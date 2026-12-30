@@ -373,7 +373,7 @@ export const ORANGE_BANK: Unit[] = [
     build|v.|建造|They are building a new bridge.|他們正在蓋一座新橋。
     draw|v.|畫（線條）|Can you draw a map for me?|你可以幫我畫張地圖嗎？
     write|v.|寫|Write your name at the top.|在最上面寫上你的名字。
-    read|v.|讀|I read the newspaper every morning.|我每天早上看報紙。
+    read|v.|讀|I read the newspaper every morning.|我每天早上看報紙。|※過去式也寫成 read，唸法和 red 一樣
     spell|v.|拼字|How do you spell your last name?|你的姓怎麼拼？
     count|v.|數；計算|Please count the chairs in the room.|請數一下房間裡的椅子。
     add|v.|加；增加|Add some salt to the soup.|在湯裡加點鹽。
@@ -565,7 +565,7 @@ export const ORANGE_BANK: Unit[] = [
     sea|n.|海|The hotel has a view of the sea.|飯店看得到海景。
     ocean|n.|海洋|The Pacific Ocean is huge.|太平洋很大。
     island|n.|島|Taiwan is an island.|台灣是一座島。|※s 不發音。
-    desert|n.|沙漠|It rarely rains in the desert.|沙漠很少下雨。|※dessert（甜點）多一個 s。
+    desert|n.|沙漠|It rarely rains in the desert.|沙漠很少下雨。|※重音在前；dessert（甜點）多一個 s，重音在後
     sun|n.|太陽|The sun rises in the east.|太陽從東邊升起。
     moon|n.|月亮|The moon is very bright tonight.|今晚月亮很亮。
     star|n.|星星|I can see many stars in the countryside.|在鄉下可以看到很多星星。

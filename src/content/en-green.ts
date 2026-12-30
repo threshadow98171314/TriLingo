@@ -92,7 +92,7 @@ const market = vocabUnit('en.green.market', '📣', '行銷與銷售', 'Marketin
   en('demand', 'n.', '需求', 'Demand for electric cars is growing.|電動車的需求正在成長。'),
   en('competitor', 'n.', '競爭對手', 'Our main competitor lowered its prices.|我們的主要競爭對手降價了。'),
   en('strategy', 'n.', '策略', 'We need a new marketing strategy.|我們需要新的行銷策略。'),
-  en('market share', 'n.', '市佔率', 'The company increased its market share last year.|公司去年提高了市佔率。'),
+  en('market share', 'n.', '市占率', 'The company increased its market share last year.|公司去年提高了市占率。'),
 ]);
 
 const part3 = grammarUnit(
@@ -203,7 +203,7 @@ const finance = vocabUnit('en.green.finance', '💰', '財務與預算', 'Financ
   en('invoice', 'n.', '請款單；發票', 'Please send us an invoice for the order.|請把這筆訂單的請款單寄給我們。'),
   en('revenue', 'n.', '營收', 'Revenue rose by ten percent this year.|今年營收成長了百分之十。'),
   en('profit', 'n.', '利潤', 'The company made a large profit last year.|公司去年獲利豐厚。'),
-  en('estimate', 'n./v.', '估價；估計', 'Can you give me an estimate for the repair?|可以給我修理的估價嗎？'),
+  en('estimate', 'n./v.', '估價；估計', 'Can you give me an estimate for the repair?|可以給我修理的估價嗎？', { note: '名詞的 -ate 輕輕唸過，動詞的 -ate 唸成 eight 的音' }),
   en('reimburse', 'v.', '報銷；償還', 'The company will reimburse your taxi fare.|公司會報銷你的計程車費。'),
   en('deposit', 'n./v.', '訂金；存款', 'A deposit of fifty dollars is required.|需要五十美元的訂金。'),
   en('quarter', 'n.', '季（一年的四分之一）', 'Sales increased in the third quarter.|第三季銷售成長了。'),

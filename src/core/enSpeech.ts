@@ -9,6 +9,8 @@ const ANY: Record<string, string> = {
   tear: 'tare', // 動詞「撕」；唸成名詞「眼淚」就錯了
   attribute: 'a tribute', // 動詞「歸因於」，重音在 tri
   invalid: 'in valid', // 形容詞「無效的」，重音在 val
+  use: 'ewes', // 動詞「使用」，字尾唸 z；名詞「用途」才唸 s
+  bow: 'bough', // 「鞠躬」，和 cow 押韻；「弓、蝴蝶結」才和 go 押韻
 };
 
 /** 只有 Windows 內建的語音才換：寫法是一個一個聽它的音素試出來的，別的語音不一定唸得對 */
@@ -24,6 +26,14 @@ const BASIC: Record<string, string> = {
   delegate: 'dela git', // 名詞「代表」
   contest: 'contestt',
   extract: 'ickstract',
+  excuse: 'excuze', // 動詞「原諒」，字尾唸 z
+  combine: 'combyne',
+  construct: 'construckt',
+  suspect: 'suspeckt',
+  convict: 'convickt',
+  rebel: 'ribell',
+  associate: 'associ-ate',
+  affect: 'affekt', // 唸成 AFfect 是另一個字（心理學的「情感」）
 };
 
 /** 句子裡唸錯的（一樣只有 Windows 內建的語音） */
@@ -32,11 +42,13 @@ const SENTENCE: [RegExp, string][] = [
   [/\bobject to\b/g, 'objekt to'],
   [/\bpostulate\b/g, 'postulait'],
   [/\bbroadcast live\b/g, 'broadcast lighve'],
+  [/\b([Ee])xcuse me\b/g, '$1xcuze me'],
+  [/\bpeople associate\b/g, 'people associ-ate'],
   // used to（以前常常、習慣於）唸 s，其他的 used 唸 z
   [/\bused\b(?! to\b)/g, 'ewesed'],
   // 動詞 use 唸 z；the use of 這種名詞唸 s，不動
-  [/\b(to|please|can|will|should|could|may|must|not|now|teenagers|calls) use\b/gi, '$1 ewes'],
-  [/(^|[.!?] )Use\b(?= (?:a|an|the|this|these|another|your)\b)/g, '$1Ewes'],
+  [/\b(to|please|can|will|should|could|may|must|not|now|longer|teenagers|calls) use\b/gi, '$1 ewes'],
+  [/(^|[.!?] )Use\b(?= (?:a|an|the|this|these|another|your|only)\b)/g, '$1Ewes'],
 ];
 
 /** 交給英文語音唸的文字。basic：用的是 Windows 內建的語音 */

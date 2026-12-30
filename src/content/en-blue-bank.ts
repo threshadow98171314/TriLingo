@@ -15,7 +15,7 @@ export const BLUE_BANK: Unit[] = [
     accumulate|v.|累積|You can accumulate points with every purchase.|每次消費都能累積點數。
     adhere|v.|遵守；黏附|All staff must adhere to the safety rules.|全體員工都必須遵守安全規定。
     administer|v.|管理；執行|The test is administered twice a year.|這項考試一年舉辦兩次。
-    advocate|v./n.|提倡；擁護者|She advocates for flexible working hours.|她提倡彈性工時。
+    advocate|v./n.|提倡；擁護者|She advocates for flexible working hours.|她提倡彈性工時。|※動詞的 -ate 唸成 eight 的音，名詞的 -ate 輕輕唸過
     alleviate|v.|減輕；緩和|The new road will alleviate traffic.|新道路將紓解交通。
     amend|v.|修訂|The contract was amended last week.|合約上週修訂了。
     appoint|v.|任命；指定|She was appointed head of sales.|她被任命為業務主管。
@@ -24,7 +24,7 @@ export const BLUE_BANK: Unit[] = [
     bolster|v.|增強；支持|The ads helped bolster sales.|廣告幫助提振了業績。
     comprise|v.|包含；組成|The team comprises five engineers.|這個團隊由五名工程師組成。
     consolidate|v.|整合；合併|We consolidated our two offices into one.|我們把兩間辦公室整併成一間。
-    constitute|v.|構成|Women constitute half of our staff.|女性佔我們員工的一半。
+    constitute|v.|構成|Women constitute half of our staff.|女性占我們員工的一半。
     convene|v.|召開|The board will convene next Monday.|董事會將於下週一召開。
     curtail|v.|削減；縮短|The company curtailed travel expenses.|公司削減了差旅費。
     designate|v.|指定|This area is designated for smoking.|這區是指定吸菸區。
@@ -55,7 +55,7 @@ export const BLUE_BANK: Unit[] = [
     navigate|v.|導航；應付|The app helps you navigate the city.|這個應用程式幫你在城市裡導航。
     nominate|v.|提名|She was nominated for the award.|她被提名角逐這個獎。
     outperform|v.|表現優於|Our new product outperformed the competition.|我們的新產品表現優於競爭對手。
-    overhaul|v./n.|徹底檢修；全面改革|The company overhauled its website.|公司全面改版了網站。
+    overhaul|v./n.|徹底檢修；全面改革|The company overhauled its website.|公司全面改版了網站。|※動詞重音在後 overHAUL，名詞重音在前 OVERhaul
     overlook|v.|忽略；俯瞰|We overlooked a small mistake.|我們忽略了一個小錯誤。
     persuade|v.|說服|She persuaded the client to sign the contract.|她說服客戶簽了合約。
     precede|v.|在…之前|A short speech will precede the dinner.|晚宴前會有簡短致詞。
@@ -141,7 +141,7 @@ export const BLUE_BANK: Unit[] = [
     dependable|adj.|可靠的|He is a dependable worker.|他是個可靠的員工。
     diverse|adj.|多元的|We have a diverse team.|我們的團隊很多元。
     eager|adj.|渴望的|She is eager to learn.|她很渴望學習。
-    elaborate|adj./v.|精心的；詳細說明|They prepared an elaborate dinner.|他們準備了一頓精心的晚餐。
+    elaborate|adj./v.|精心的；詳細說明|They prepared an elaborate dinner.|他們準備了一頓精心的晚餐。|※形容詞的 -ate 輕輕唸過，動詞的 -ate 唸成 eight 的音
     enthusiastic|adj.|熱情的|The audience was enthusiastic.|觀眾非常熱情。
   `)),
   deck('en.blue.bank.adj2', '🎨', '進階形容詞 ②', ADJ, enList(`
@@ -342,7 +342,7 @@ export const BLUE_BANK: Unit[] = [
     milestone|n.|里程碑|Reaching one million users was a milestone.|突破一百萬名使用者是一個里程碑。
     momentum|n.|動能；氣勢|The campaign is gaining momentum.|這場活動越來越有聲勢。
     objective|n.|目標|What is the main objective of the project?|這個專案的主要目標是什麼？
-    occupancy|n.|入住率；佔用|The hotel has a high occupancy rate.|這家飯店的住房率很高。
+    occupancy|n.|入住率；占用|The hotel has a high occupancy rate.|這家飯店的住房率很高。
     outcome|n.|結果|We are waiting for the outcome of the meeting.|我們在等會議的結果。
     oversight|n.|疏忽；監督|The error was due to an oversight.|錯誤是因為疏忽造成的。
     patron|n.|顧客；贊助者|The restaurant is popular with local patrons.|這家餐廳很受當地顧客歡迎。
@@ -383,7 +383,7 @@ export const BLUE_BANK: Unit[] = [
     yield|n./v.|產量；產生|The investment yielded a good return.|這筆投資帶來不錯的報酬。
     accountability|n.|責任歸屬|We need more accountability in management.|管理階層需要更明確的責任歸屬。
     adherence|n.|遵守|Strict adherence to the rules is required.|必須嚴格遵守規定。
-    affiliate|n./v.|附屬機構；隸屬|The hotel is an affiliate of a large chain.|這家飯店隸屬於一家大型連鎖集團。
+    affiliate|n./v.|附屬機構；隸屬|The hotel is an affiliate of a large chain.|這家飯店隸屬於一家大型連鎖集團。|※名詞的 -ate 輕輕唸過，動詞的 -ate 唸成 eight 的音
     aptitude|n.|天資；才能|She has an aptitude for languages.|她很有語言天分。
     backlog|n.|積壓的工作|We have a backlog of orders.|我們有一堆積壓的訂單。
   `)),
@@ -497,7 +497,7 @@ export const BLUE_BANK: Unit[] = [
   `)),
   deck('en.blue.bank.phrases1', '📌', 'Part 7 常見片語 ①', PHRASE, enList(`
     in accordance with|phr.|依照|Please act in accordance with the rules.|請依照規定行事。
-    in light of|phr.|鑒於|In light of the weather, the event was canceled.|鑒於天氣狀況，活動取消了。
+    in light of|phr.|鑑於|In light of the weather, the event was canceled.|鑑於天氣狀況，活動取消了。
     on account of|phr.|由於|The flight was delayed on account of fog.|班機因起霧而延誤。
     in conjunction with|phr.|與…一起|The event is held in conjunction with the city.|這場活動與市政府合辦。
     with the exception of|phr.|除了…之外|The store is open daily with the exception of Monday.|除了星期一之外這家店每天營業。
@@ -512,7 +512,7 @@ export const BLUE_BANK: Unit[] = [
     until further notice|phr.|直到另行通知|The pool is closed until further notice.|游泳池暫停開放，直到另行通知。
     take effect|v.|生效|The new rules take effect next month.|新規定下個月生效。
     entitled to|phr.|有權享有|Members are entitled to a discount.|會員有權享有折扣。
-    account for|v.|佔（比例）；說明|Online sales account for half of our revenue.|線上銷售佔我們營收的一半。
+    account for|v.|占（比例）；說明|Online sales account for half of our revenue.|線上銷售占我們營收的一半。
     look into|v.|調查|We will look into the problem.|我們會調查這個問題。
     carry out|v.|執行|We will carry out the survey next month.|我們下個月將執行調查。
     set aside|v.|撥出；留出|Please set aside some time for the training.|請撥出一些時間參加訓練。
@@ -579,7 +579,7 @@ export const BLUE_BANK: Unit[] = [
     enlist|v.|爭取（幫助）；招募|We enlisted the help of a consultant.|我們請了一位顧問協助。
     excel|v.|擅長；表現優異|She excels at negotiating with clients.|她很擅長和客戶談判。
     exert|v.|施加（壓力、影響）|Rising costs exert pressure on small businesses.|成本上升對小企業造成壓力。
-    extract|v./n.|提取；摘錄|The software extracts data from the forms.|軟體會從表單中擷取資料。
+    extract|v./n.|提取；摘錄|The software extracts data from the forms.|軟體會從表單中擷取資料。|※動詞重音在後 exTRACT，名詞重音在前 EXtract
     fluctuate|v.|波動|Fuel prices fluctuate from week to week.|油價每週都在波動。
     illustrate|v.|說明；畫插圖|The chart illustrates last year's sales.|這張圖說明了去年的銷售。
     innovate|v.|創新|Companies must innovate to stay competitive.|企業必須創新才能保持競爭力。
@@ -609,7 +609,7 @@ export const BLUE_BANK: Unit[] = [
     convert|v.|轉換；改裝|The old factory was converted into apartments.|舊工廠被改建成公寓。
     devote|v.|奉獻；專用於|She devotes her weekends to volunteer work.|她把週末都投入志工服務。|※devote to＋V-ing。
     govern|v.|管理；規範|Strict rules govern the use of client data.|客戶資料的使用受嚴格規範管理。
-    overlap|v./n.|重疊|The two meetings overlap by thirty minutes.|兩場會議重疊了三十分鐘。
+    overlap|v./n.|重疊|The two meetings overlap by thirty minutes.|兩場會議重疊了三十分鐘。|※動詞重音在後 overLAP，名詞重音在前 OVERlap
     override|v.|推翻；凌駕|Safety concerns override cost considerations.|安全考量優先於成本考量。
     thrive|v.|興旺；茁壯|Small businesses thrive in this neighborhood.|小型商家在這一區生意興隆。
     warrant|v./n.|使有正當理由；授權令|The results warrant further study.|這些結果值得進一步研究。|※「保證書、保固」是 warranty，不要搞混。
@@ -627,7 +627,7 @@ export const BLUE_BANK: Unit[] = [
     compulsory|adj.|強制的|Attendance at the safety training is compulsory.|安全訓練必須參加。
     conspicuous|adj.|顯眼的|Place the sign in a conspicuous location.|把告示放在顯眼的地方。
     credible|adj.|可信的|We need credible data to support the claim.|我們需要可信的數據來支持這個說法。
-    deliberate|adj./v.|刻意的；深思熟慮的|It was a deliberate decision to delay the launch.|延後上市是刻意的決定。
+    deliberate|adj./v.|刻意的；深思熟慮的|It was a deliberate decision to delay the launch.|延後上市是刻意的決定。|※形容詞的 -ate 輕輕唸過，動詞的 -ate 唸成 eight 的音
     distinct|adj.|明顯的；不同的|There is a distinct difference between the two models.|兩款型號有明顯的差別。
     dynamic|adj.|充滿活力的|We are looking for a dynamic sales manager.|我們正在找一位有活力的業務經理。
     equivalent|adj./n.|相等的；等值物|The fee is equivalent to one month's rent.|這筆費用相當於一個月的房租。

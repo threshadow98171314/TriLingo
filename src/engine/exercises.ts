@@ -471,6 +471,8 @@ export function spellEx(i: VocabItem, pool: VocabItem[], ctx: Ctx, maxCells = 9)
     for (const c of cellsOf(o, ctx.lang) ?? []) if (!have.has(c) && !extra.includes(c)) extra.push(c);
     if (extra.length >= 8) break;
   }
+  // 專有名詞（Monday、May）的第一個字母要大寫，字卡也用大寫
+  if (ctx.lang === 'en' && /^[A-Z]/.test(i.w)) cells[0] = i.w[0];
   const bank = shuffle([...cells, ...shuffle(extra, ctx.rng).slice(0, cells.length >= 6 ? 2 : 3)], ctx.rng);
   return {
     t: 'tiles',

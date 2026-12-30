@@ -25,7 +25,7 @@
 - 同一題、同一個盤面不能有兩個都對的答案：錯誤選項用 `exercises.ts` 的 `others()` 挑（會排除 `engine/sameMeaning.ts` 裡意思一樣的說法）；分類大挑戰的主題在 `engine/topics.ts`。新增常用單字時，順便看這兩張表要不要加。
 - 插畫：貼紙的資料在 `art/stickerData.ts`、插畫在 `art/stickers.tsx`（會動的在 `stickersAnim.tsx`），用 id 對應。`core/` 的程式（存檔、商店、成就）只能引用 `stickerData.ts`，不要 import 插畫檔（會把插畫打包回主程式）；新增貼紙兩邊都要加，`tests/shop.test.ts` 會檢查。
 - 學習進度以「單元 id＋原文」當 key 儲存：已上線項目的原文不要改，否則該字的進度會歸零。
-- 朗讀：`speak()`、`SpeakBtn` 的日文一律傳標了讀音的「漢字[よみ]」（單字用 `sayOf(item)`，例句用 `ex.furi ?? ex.s`），不要只傳漢字或只傳假名。新增日文內容後跑 `npm run check:speech -- --fix`（要在有日文語音的 Windows 上），它會把 Windows 語音唸錯的字收進 `core/jaSpeech.ts`；有兩種常用唸法的字自己加進 `ALWAYS` 清單。新增拼法不同、聽起來一樣的英文、韓文單字時，加進 `engine/item.ts` 的 `SAME_SOUND`。
+- 朗讀：`speak()`、`SpeakBtn` 的日文一律傳標了讀音的「漢字[よみ]」（單字用 `sayOf(item)`，例句用 `ex.furi ?? ex.s`），不要只傳漢字或只傳假名。新增日文內容後跑 `npm run check:speech -- --fix`（要在有日文語音的 Windows 上），它會把 Windows 語音唸錯的字收進 `core/jaSpeech.ts`；有兩種常用唸法的字自己加進 `ALWAYS` 清單。新增拼法不同、聽起來一樣的英文、韓文單字時，加進 `engine/item.ts` 的 `SAME_SOUND`。`check:speech` 只檢查日文；英文單獨唸會唸成另一個詞性的字（use、present）加進 `core/enSpeech.ts`，兩種詞性一起教、唸法又不同的字要在說明寫出差別（測試會檢查）。
 - 新增內容後一定要跑 `npm test`，`tests/content.test.ts` 會抓 id 重複、振假名漏標、選項重複等筆誤。
 - `tsconfig.json` 開了 `noUnusedLocals`、`noUnusedParameters`：用不到的變數、匯入要刪掉，不然 `npm run build` 會失敗。
 

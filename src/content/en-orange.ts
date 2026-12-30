@@ -89,7 +89,7 @@ const verbs = vocabUnit('en.orange.verbs', '🏃', '常用動詞', 'Common Verbs
   en('call', 'v.', '打電話', 'I will call you back later.|我晚點回電給你。'),
   en('visit', 'v.', '拜訪；參觀', 'We will visit the factory tomorrow.|我們明天將參觀工廠。'),
   en('open', 'v.', '打開；開始營業', 'The shop opens at ten.|這家店十點開始營業。'),
-  en('close', 'v.', '關閉', 'Please close the door.|請關門。'),
+  en('close', 'v.', '關閉', 'Please close the door.|請關門。', { note: '動詞的字尾唸 z，形容詞（近的）的字尾唸 s' }),
   en('start', 'v.', '開始', 'The class starts at seven.|課程七點開始。'),
   en('finish', 'v.', '完成', 'I finished the report.|我完成了報告。'),
   en('need', 'v.', '需要', 'I need more time.|我需要更多時間。'),

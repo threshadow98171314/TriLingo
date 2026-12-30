@@ -25,7 +25,7 @@ const phone = vocabUnit('en.brown.phone', '📞', '電話應對', 'On the Phone'
   en('voicemail', 'n.', '語音信箱', 'I left a voicemail for him.|我在他的語音信箱留了言。'),
   en('call back', 'phr.', '回電', 'I will call back after lunch.|我午餐後回電。'),
   en('reach', 'v.', '聯絡上', 'You can reach me at this number.|您可以打這支電話聯絡我。'),
-  en('line', 'n.', '電話線路', 'The line is busy.|電話佔線中。'),
+  en('line', 'n.', '電話線路', 'The line is busy.|電話占線中。'),
   en('hang up', 'phr.', '掛斷電話', 'Please do not hang up.|請不要掛斷。'),
 ]);
 
@@ -158,7 +158,7 @@ const product = vocabUnit('en.brown.product', '📦', '產品與服務', 'Produc
   en('warranty', 'n.', '保固', 'The laptop comes with a two-year warranty.|這台筆電附兩年保固。'),
   en('in stock', 'phr.', '有庫存', 'Is this item in stock?|這個商品有庫存嗎？', { note: '相反是 out of stock（缺貨）。' }),
   en('deliver', 'v.', '遞送', 'We deliver within three days.|我們三天內送達。'),
-  en('refund', 'n./v.', '退款', 'You can get a full refund within 30 days.|三十天內可以全額退款。'),
+  en('refund', 'n./v.', '退款', 'You can get a full refund within 30 days.|三十天內可以全額退款。', { note: '名詞重音在前 REfund，動詞重音在後 reFUND' }),
   en('replace', 'v.', '更換', 'We will replace the broken part for free.|我們會免費更換壞掉的零件。'),
   en('complaint', 'n.', '客訴；抱怨', 'We received a complaint from a customer.|我們收到一位顧客的客訴。'),
 ]);
