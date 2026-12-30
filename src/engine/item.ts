@@ -41,7 +41,8 @@ buy by bye|sell cell|their there|be bee|would wood|no know|in inn|for four|hi hi
 tail tale|seed cede|sore soar|soul sole|mail male|hour our
 낮다 낫다|입 잎|어떻게 어떡해|재고하다 제고하다
 삶 삼|매일 메일|읽다 익다|덥다 덮다|모레 모래|앉다 안다|곧 곳|빗 빛 빚|잠옷 자못|일기 읽기|붙이다 부치다|짓다 짙다|있다 잊다 잇다|없다 업다|시키다 식히다|때 떼|꽤 꾀|세다 새다|맑다 막다|목 몫
-다치다 닫히다|붓다 붙다|묵다 묶다 묽다|버리다 벌이다|젓다 젖다|매다 메다|집다 짚다|살림 산림|드리다 들이다|같다 갖다|담다 닮다`;
+다치다 닫히다|붓다 붙다|묵다 묶다 묽다|버리다 벌이다|젓다 젖다|매다 메다|집다 짚다|살림 산림|드리다 들이다|같다 갖다|담다 닮다
+같이 가치|것 겉|넓다 널다|맡다 맞다|무늬 문의|밑 및|새로 세로|세우다 새우다`;
 const soundGroup = new Map(SAME_SOUND.split(/[|\n]/).flatMap((g, _, all) => g.split(' ').map((w) => [w, `${all.indexOf(g)}`] as const)));
 
 /** 有沒有拼法不同、聽起來一樣的字（낮다、낫다）：光聽聲音分不出是哪一個 */

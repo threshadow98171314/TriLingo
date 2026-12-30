@@ -86,6 +86,23 @@ describe('從課程句子裡找例句', () => {
     expect(k('시장', '市場', '시장에서 샀어요.|在市場買的。')).toBe(true);
   });
 
+  it('韓文：句子裡的詞是課程裡另一個更長的字，就不算短的那個字', () => {
+    /** others 是課程裡的其他字 */
+    const uses = (w: string, m: string, line: string, ...others: string[]) =>
+      examplesOf(id(ko(w, 'x', m), 'w'), 'ko', buildCorpus('ko', [id(ko('x', 'x', 'x', line), '1'), ...others.map((o, n) => id(ko(o, 'x', 'x'), `o${n}`))])).length === 1;
+    expect(uses('이모', '阿姨', '이모부가 태워 주셨어요.|姨丈開車送我。', '이모부')).toBe(false);
+    expect(uses('코스', '路線', '길가에 코스모스가 피었어요.|路邊開著波斯菊。', '코스모스')).toBe(false);
+    expect(uses('도서', '圖書', '도서관은 조용해요.|圖書館很安靜。', '도서관')).toBe(false);
+    expect(uses('마치', '好像', '일을 마치고 푹 쉬었어요.|做完工作後好好休息，像重生一樣好。', '마치다')).toBe(false);
+    expect(uses('살아나다', '活過來', '경쟁에서 살아남았어요.|在競爭中存活下來。', '살아남다')).toBe(false);
+    // 同一個字的活用、加助詞
+    expect(uses('사랑하다', '愛', '나도 사랑해.|我也愛你。', '사랑해')).toBe(true);
+    expect(uses('덕분', '託福', '덕분에 즐거웠어요.|託你的福很開心。', '덕분에')).toBe(true);
+    expect(uses('마치다', '結束', '일을 마치고 쉬었어요.|結束工作後休息了。', '마치')).toBe(true);
+    expect(uses('감사하다', '感謝', '정말 감사합니다.|非常感謝。', '감사합니다')).toBe(true);
+    expect(uses('여기', '這裡', '여기서 사진을 찍어요.|在這裡拍照吧。', '여기다')).toBe(true);
+  });
+
   it('自己的例句排第一，最多三句', () => {
     const w = id(ja('会議[かいぎ]', '會議', '会議[かいぎ]が始[はじ]まる。|會議開始。', { more: ['会議[かいぎ]に出[で]る。|出席會議。'] }), 'w');
     const corpus = buildCorpus('ja', [

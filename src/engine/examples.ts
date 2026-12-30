@@ -10,6 +10,16 @@ export interface CorpusEntry {
   key: string;
   /** 日文：去掉振假名的原句（比對只有假名的字） */
   plain?: string;
+  /** 韓文：句子裡的每個詞，和它開頭是課程裡的哪個字 */
+  words?: KoWord[];
+}
+
+interface KoWord {
+  s: string;
+  /** 開頭最長的名詞、副詞：이모부가 是 이모부（姨丈），不是 이모（阿姨） */
+  noun: string;
+  /** 開頭最長的動詞、形容詞語幹：마치고 是 마치다（結束），不是 마치（好像） */
+  verb: string;
 }
 
 /** 例句太長在回饋區塊裡不好讀：超過就不拿來當補充例句 */
@@ -21,15 +31,35 @@ function entryOf(ex: Example, lang: LangId): CorpusEntry | null {
   return lang === 'ja' ? { ex, key, plain: furiPlain(key) } : { ex, key };
 }
 
+/** 韓文的詞和助詞、語尾連在一起寫：用課程裡最長的字來認這個詞到底是哪個字 */
+function koReader(items: Item[]): (s: string) => KoWord[] {
+  const nouns = new Set<string>();
+  const stems = new Set<string>();
+  let max = 2;
+  for (const it of items) {
+    if (!('w' in it) || !/^[가-힣]{2,}$/.test(it.w)) continue;
+    max = Math.max(max, it.w.length);
+    // 감사합니다、고맙습니다 是整句的說法，不是動詞原形
+    if (it.w.length > 2 && it.w.endsWith('다') && !(it.w.endsWith('니다') && syl(it.w[it.w.length - 3]) % 28 === 17)) stems.add(it.w.slice(0, -1));
+    else nouns.add(it.w);
+  }
+  const longest = (s: string, set: Set<string>, ok = (_n: number) => true) => {
+    for (let n = Math.min(max, s.length); n > 1; n--) if (set.has(s.slice(0, n)) && ok(n)) return s.slice(0, n);
+    return '';
+  };
+  return (text) => (text.match(/[가-힣]+/g) ?? []).map((s) => ({ s, noun: longest(s, nouns), verb: longest(s, stems, (n) => KO_ENDS.includes(s[n])) }));
+}
+
 /** 一個語言所有可以拿來當例句的句子：單字的例句、課文句子、文法說明的例句 */
 export function buildCorpus(lang: LangId, items: Item[], extra: Example[] = []): CorpusEntry[] {
   const seen = new Set<string>();
   const out: CorpusEntry[] = [];
+  const read = lang === 'ko' ? koReader(items) : null;
   const add = (ex: Example | undefined) => {
     if (!ex || seen.has(ex.s)) return;
     seen.add(ex.s);
     const e = entryOf(ex, lang);
-    if (e) out.push(e);
+    if (e) out.push(read ? { ...e, words: read(ex.s) } : e);
   };
   for (const it of items) {
     if (it.kind === 'sentence') add({ s: it.s, furi: it.furi, t: it.t });
@@ -99,7 +129,8 @@ const syl = (c: string) => c.charCodeAt(0) - 0xac00;
 const chr = (n: number) => String.fromCharCode(0xac00 + n);
 
 /** 韓文動詞、形容詞的語幹後面可以接的字：바라고、바라는，不會配到 바라보다 */
-const KO_END = '(?=[고다는지게기자던네니나거겠면며려러도세시셨십신실더든듯길서요야으은을음읍습어아었았])';
+const KO_ENDS = '고다는지게기자던네니나거겠면며려러도세시셨십신실더든듯길서요야으은을음읍습어아었았';
+const KO_END = `(?=[${KO_ENDS}])`;
 
 /**
  * 韓文單字在句子裡開頭會出現的樣子（正規表示式）。名詞就是它自己；動詞、形容詞是語幹，加上最後一個字和語尾
@@ -208,9 +239,17 @@ function shapeOf(i: VocabItem, lang: LangId): Matcher | null {
   }
   if (i.w.includes(' ')) return null;
   if (i.w.replace(/(하|)다$/, '').length < 2) return null;
-  const re = new RegExp(`(^|[^가-힣])(${koHeads(i.w).join('|')})`);
+  const re = new RegExp(`^(${koHeads(i.w).join('|')})`);
+  const stem = i.w.length > 2 && i.w.endsWith('다') ? i.w.slice(0, -1) : '';
+  const base = stem.endsWith('하') && stem.length > 2 ? stem.slice(0, -1) : stem || i.w;
+  // 同一個字的活用、加助詞不算另一個字：사랑해、맛있어요、덕분에、절대로、부모님
+  const same = !stem ? /^(에|에서|님|로|야|[하해했합].*)$/ : base === stem ? null : /^[하해했할한함합]/;
+  const longer = (n: string) => n.length > base.length && !(same ? same.test(n.slice(base.length)) : re.test(n));
+  // 這個詞是課程裡另一個更長的字就不算（이모부 不是 이모、살아남다 不是 살아나다）
+  // 여기서、여기는 後面是助詞，不是動詞 여기다
+  const other = (k: KoWord) => longer(k.noun) || (stem ? k.verb !== stem && k.verb.length >= stem.length : k.verb === i.w && !/^[는도서요은을음]/.test(k.s.slice(i.w.length)));
   // 大部分的句子連第一個字都沒有：先用快的方法擋掉
-  return (e) => e.key.includes(i.w[0]) && re.test(e.key);
+  return (e) => e.key.includes(i.w[0]) && !!e.words?.some((k) => re.test(k.s) && !other(k));
 }
 
 /**

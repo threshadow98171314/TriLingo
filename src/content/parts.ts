@@ -137,10 +137,10 @@ const RAW: Record<string, PartLoader[]> = {
 
   // ───────── 韓文：한글 → 初級 → 中級 → 高級 ─────────
   'ko.hangul': [pick(() => import('./ko-hangul'), 'HANGUL_UNITS')],
-  'ko.k1': [pick(() => import('./ko-k1'), 'K1_UNITS'), pick(() => import('./ko-k1-bank2'), 'K1_FIRST'), pick(() => import('./ko-k1-bank'), 'K1_BANK'), pick(() => import('./ko-k1-bank2'), 'K1_BANK_2')],
-  'ko.k2': [pick(() => import('./ko-k2'), 'K2_UNITS'), pick(() => import('./ko-k2-bank'), 'K2_BANK'), pick(() => import('./ko-k2-bank2'), 'K2_BANK_2')],
-  'ko.k3': [pick(() => import('./ko-k3'), 'K3_UNITS'), pick(() => import('./ko-k3-bank'), 'K3_BANK'), pick(() => import('./ko-k3-bank2'), 'K3_BANK_2')],
-  'ko.k4': [join(pick(() => import('./ko-k4'), 'K4_UNITS'), pick(() => import('./ko-k4-rl'), 'K4_RL')), pick(() => import('./ko-k4-bank'), 'K4_BANK'), pick(() => import('./ko-k4-bank2'), 'K4_BANK_2')],
+  'ko.k1': [pick(() => import('./ko-k1'), 'K1_UNITS'), pick(() => import('./ko-k1-bank2'), 'K1_FIRST'), pick(() => import('./ko-k1-bank3'), 'K1_FIRST_2'), pick(() => import('./ko-k1-bank'), 'K1_BANK'), pick(() => import('./ko-k1-bank2'), 'K1_BANK_2'), pick(() => import('./ko-k1-bank3'), 'K1_BANK_3')],
+  'ko.k2': [pick(() => import('./ko-k2'), 'K2_UNITS'), pick(() => import('./ko-k2-bank'), 'K2_BANK'), pick(() => import('./ko-k2-bank2'), 'K2_BANK_2'), pick(() => import('./ko-k2-bank3'), 'K2_BANK_3')],
+  'ko.k3': [pick(() => import('./ko-k3'), 'K3_UNITS'), pick(() => import('./ko-k3-bank'), 'K3_BANK'), pick(() => import('./ko-k3-bank2'), 'K3_BANK_2'), pick(() => import('./ko-k3-bank3'), 'K3_BANK_3')],
+  'ko.k4': [join(pick(() => import('./ko-k4'), 'K4_UNITS'), pick(() => import('./ko-k4-rl'), 'K4_RL')), pick(() => import('./ko-k4-bank'), 'K4_BANK'), pick(() => import('./ko-k4-bank2'), 'K4_BANK_2'), pick(() => import('./ko-k4-bank3'), 'K4_BANK_3')],
   'ko.k5': [join(pick(() => import('./ko-k5'), 'K5_UNITS'), pick(() => import('./ko-k5-rl'), 'K5_RL')), pick(() => import('./ko-k5-bank'), 'K5_BANK'), pick(() => import('./ko-k5-bank2'), 'K5_BANK_2')],
   'ko.k6': [pick(() => import('./ko-k6'), 'K6_UNITS'), pick(() => import('./ko-k6-bank'), 'K6_BANK')],
   'ko.drill': [
