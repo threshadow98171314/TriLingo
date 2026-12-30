@@ -180,7 +180,7 @@ describe('項目內容', () => {
           expect(it.r!, it.id).toMatch(KANA_OK);
         }
         check(it.furi ?? it.w, it.id);
-        for (const e of exsOf(it)) check(e.furi ?? e.s, `${it.id} 例句`);
+        for (const e of exsOf(it)) check((e.furi ?? e.s).replace(/[「」]/g, ''), `${it.id} 例句`);
         for (const t of it.tokens ?? []) check(t, `${it.id} 分詞`);
       } else if (it.kind === 'sentence') {
         check(it.furi ?? it.s, it.id);

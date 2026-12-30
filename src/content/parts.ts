@@ -72,12 +72,14 @@ const RAW: Record<string, PartLoader[]> = {
     pick(() => import('./ja-n5-bank2'), 'N5_FIRST'),
     pick(() => import('./ja-n5-bank'), 'N5_BANK'),
     pick(() => import('./ja-n5-bank2'), 'N5_BANK_2'),
+    pick(() => import('./ja-n5-bank3'), 'N5_BANK_3'),
   ],
   'ja.n4': [
     join(pick(() => import('./ja-n4'), 'N4_UNITS'), pick(() => import('./ja-n4-rl'), 'N4_RL')),
     pick(() => import('./ja-n4-bank2'), 'N4_FIRST'),
     pick(() => import('./ja-n4-bank'), 'N4_BANK'),
     pick(() => import('./ja-n4-bank2'), 'N4_BANK_2'),
+    pick(() => import('./ja-n4-bank3'), 'N4_BANK_3'),
   ],
   'ja.n3': [
     join(pick(() => import('./ja-n3'), 'N3_UNITS'), pick(() => import('./ja-n3-rl'), 'N3_RL')),
@@ -94,6 +96,10 @@ const RAW: Record<string, PartLoader[]> = {
     pick(() => import('./ja-n3-bank11'), 'N3_BANK_11'),
     pick(() => import('./ja-n3-bank12'), 'N3_BANK_12'),
     pick(() => import('./ja-n3-bank13'), 'N3_BANK_13'),
+    pick(() => import('./ja-n3-bank14'), 'N3_BANK_14'),
+    pick(() => import('./ja-n3-bank15'), 'N3_BANK_15'),
+    pick(() => import('./ja-n3-bank16'), 'N3_BANK_16'),
+    pick(() => import('./ja-n3-bank17'), 'N3_BANK_17'),
   ],
   'ja.n2': [
     join(pick(() => import('./ja-n2'), 'N2_UNITS'), pick(() => import('./ja-n2-rl'), 'N2_RL')),
@@ -114,6 +120,9 @@ const RAW: Record<string, PartLoader[]> = {
     pick(() => import('./ja-n2-bank15'), 'N2_BANK_15'),
     pick(() => import('./ja-n2-bank16'), 'N2_BANK_16'),
     pick(() => import('./ja-n2-bank17'), 'N2_BANK_17'),
+    pick(() => import('./ja-n2-bank18'), 'N2_BANK_18'),
+    pick(() => import('./ja-n2-bank19'), 'N2_BANK_19'),
+    pick(() => import('./ja-n2-bank20'), 'N2_BANK_20'),
   ],
   'ja.n1': [
     join(pick(() => import('./ja-n1'), 'N1_UNITS'), pick(() => import('./ja-n1-read'), 'N1_RL')),

@@ -33,7 +33,7 @@ const SOUND2 = Object.fromEntries(
   (
     'きゃキア きゅキウ きょキオ しゃ?ャ しゅ?ュ しょショ ちゃチャ ちゅ??ュ ちょ?ョ にゃニア にゅニウ にょニオ ひゃヒャ ひゅヒュ ひょヒョ みゃッッャ みゅッッュ みょッッョ ' +
     'りゃンャ りゅンュ りょリョ ぎゃギア ぎゅギウ ぎょギオ じゃ?ア じゅジュ じょジョ びゃビビャ びゅビビュ びょビビョ ぴゃパパャ ぴゅパパュ ぴょパパョ ' +
-    'ふぁ??ア ふぃ??イ ふぇフエ ふぉフオ てぃテイ でぃディ うぃウィ うぇウェ うぉヲ しぇ?ジジエ じぇヂヂジジエ ちぇ??ジジエ ゔぁバ でゅデゥ'
+    'ふぁ??ア ふぃ??イ ふぇフエ ふぉフオ てぃテイ でぃディ うぃウィ うぇウェ うぉヲ しぇ?ジジエ じぇヂヂジジエ ちぇ??ジジエ ゔぁバ でゅデゥ どぅゥ'
   )
     .split(' ')
     .map((x) => [x.slice(0, 2), x.slice(2)]),
@@ -45,10 +45,10 @@ const hira = (s) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCod
 /** 括號外面的「は」「へ」是助詞（唸 わ、え），還是單字的一部分（唸 は、へ）。before、after 是前後的原文 */
 const inWord = (c, before, after) =>
   c === 'は'
-    ? (!before && !after) || /を$/.test(before) || /^は(?:い(?:[、。！？!?\s]|$)|ず|じめ|っき|んこ|んです|がき|る[にかが]|ら[はし]|き(?:はき|と)|や(?:い|く|めに)|さみ|たら|な(?:$|[がを])|しか|しご(?:$|[をがにでの]))/.test(c + after) ||
+    ? (!before && !after) || /を$/.test(before) || /^は(?:い(?:[、。！？!?\s]|$)|ず|じめ|っき|んこ|んです|がき|る[にかが]|ら[はし]|き(?:はき|と)|や(?:い|く|めに)|さみ|たら|な(?:$|[がを])|しか|しご(?:$|[をがにでの])|まぐり)/.test(c + after) ||
       (/お$/.test(before) && /^よ/.test(after)) || (/ご$/.test(before) && /^ん/.test(after)) || (/や$/.test(before) && /^り/.test(after)) || (/も$/.test(before) && /^や/.test(after)) ||
-      (/て$/.test(before) && /^[まめ]/.test(after)) || (/ち$/.test(before) && /^だか/.test(after)) || (/おし$/.test(before) && /^らい/.test(after)) || (/き$/.test(before) && /^き/.test(after)) || (/^ら/.test(after) && /はら$/.test(before))
-    : (!before && !after) || /^(?:ん(?:$|[^ぁ-ゖ]|で|し|こ)|や(?:[、。にのをがは]|$)|りくだ)/.test(after);
+      (/て$/.test(before) && /^[まめ]/.test(after)) || (/ち$/.test(before) && /^だか/.test(after)) || (/おし$/.test(before) && /^らい/.test(after)) || (/き$/.test(before) && /^き/.test(after)) || (/ふくら$/.test(before) && /^ぎ/.test(after)) || (/^ら/.test(after) && /はら$/.test(before))
+    : (!before && !after) || /^(?:ん(?:$|[^ぁ-ゖ]|で|し|こ)|や(?:[、。にのをがは]|$)|りくだ|そ(?:$|[をがにでのは]))/.test(after);
 
 /** 一段假名該有的音（正規表示式）。around：括號外面的假名要看前後文，分出助詞 */
 function soundOf(kana, around) {

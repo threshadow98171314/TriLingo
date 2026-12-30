@@ -115,7 +115,7 @@ export const PICTURE_IDS = Object.keys(PICTURE_ZH);
 const BY_ZH = new Map<string, string>();
 for (const [id, zh] of Object.entries(PICTURE_ZH)) for (const z of zh) if (!BY_ZH.has(z)) BY_ZH.set(z, id);
 
-const partsOf = (meaning: string): string[] => meaning.split(/[；;、，,/／]/).map((s) => s.trim());
+const partsOf = (meaning: string): string[] => meaning.split(/[；;、，,/／](?![^（]*）)/).map((s) => s.trim()); // 括號裡的不拆：「推薦（人、書、東西）」不是「書」
 
 /** 一個意思對應的圖片 id（沒有就是 undefined） */
 export function pictureOf(meaning: string): string | undefined {
