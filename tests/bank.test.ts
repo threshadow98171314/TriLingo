@@ -84,6 +84,21 @@ describe('單字庫', () => {
     }
   });
 
+  it('同一關的單字組標題不重複，「中級動詞 ⑥」這種編號也不會出現兩次', () => {
+    for (const c of COURSE_LIST) {
+      for (const st of c.stages) {
+        const seen = new Set<string>();
+        for (const u of st.units.filter((x) => x.bank)) {
+          const no = u.title.match(/^.*?[②-⑳]/)?.[0];
+          for (const k of no && no !== u.title ? [u.title, no] : [u.title]) {
+            expect(seen.has(k), `${st.id}：${k}`).toBe(false);
+            seen.add(k);
+          }
+        }
+      }
+    }
+  });
+
   it('單字庫的字不和同一個語言的其他單元重複', () => {
     for (const c of COURSE_LIST) {
       // 情境小鎮是用學過的字練情境對話，本來就會和單字庫重複，不算
