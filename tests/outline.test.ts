@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { COURSES, COURSE_LIST, PART_UNITS } from '../src/content/all';
 import { OUTLINE } from '../src/content/index';
 import { outlineOf, stageIdOf, unitIdOf } from '../src/content/outline';
-import { outlineFiles, wordleIds } from '../src/content/outline-build';
+import { DAILY_STAGES, outlineFiles, wordleIds } from '../src/content/outline-build';
 import { PARTS } from '../src/content/parts';
 import { mulberry32 } from '../src/core/rng';
 import {
@@ -146,13 +146,16 @@ describe('只用大綱算進度', () => {
 });
 
 describe('猜詞的每日候選字', () => {
-  it('和原本從整個課程挑字的結果一樣（同一天的每日題目不變）', () => {
+  it('只從常用的關卡挑（不會考到 N1、金色證書的字），長度都剛好，一年下來很少重複', () => {
     for (const lang of LANGS) {
       const list = wordleIds(lang);
-      const items = COURSES[lang].stages.flatMap((st) => st.units.flatMap((u) => u.items)).filter(isVocab);
-      const pool = wordlePool(items, lang);
+      expect(DAILY_STAGES[lang].filter((id) => !COURSES[lang].stages.some((st) => st.id === id))).toEqual([]);
+      const stages = COURSES[lang].stages.filter((st) => DAILY_STAGES[lang].includes(st.id));
+      const pool = wordlePool(stages.flatMap((st) => st.units.flatMap((u) => u.items)).filter(isVocab), lang);
       expect(list).toEqual(pool.map((i) => i.id));
       expect(new Set(list).size).toBe(list.length);
+      expect(list.filter((id) => /^(en\.(blue|gold)|ja\.n[12]|ko\.k[56])\./.test(id))).toEqual([]);
+      expect(list.length).toBeGreaterThan(365);
       for (const day of ['2026-01-01', '2026-11-12', '2027-03-05']) expect(dailyPick(list, day, lang)).toBe(dailyPick(pool, day, lang)?.id);
       for (const i of pool) expect(tilesOf(i, lang)?.length).toBe(WORD_LEN[lang]);
     }

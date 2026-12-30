@@ -246,14 +246,14 @@ export const TABLE_SECONDS: PerLevel<number> = { easy: 20, normal: 15, hard: 10 
 /** 接龍：你有幾條命（電腦的在下面，照難度） */
 export const CHAIN_LIVES = 3;
 /**
- * 接龍：每回合幾秒；電腦認得前幾個關卡（加上你學過的字）裡面多少比例的字；可以看幾次提示（-1＝不限）；
- * 電腦有幾條命（只有一條的話，說出一個罕見的結尾就贏了，太容易）；
+ * 接龍：每回合幾秒；可以看幾次提示（-1＝不限）；電腦有幾條命（只有一條的話，說出一個罕見的結尾就贏了，太容易）。
+ * 電腦認得的字：你學過的字的 know 比例，再加上前 stages 個關卡裡隨機 extra 個。extra 是固定的字數，課程再加多少單字都不會變難。
  * help：電腦優先挑「你學過的字裡至少有幾個能接」的字；hardest：只從最難接的前幾成裡挑（1＝隨便挑）。
  */
-export const CHAIN: PerLevel<{ seconds: number; stages: number; know: number; hints: number; lives: number; help: number; hardest: number }> = {
-  easy: { seconds: 45, stages: 3, know: 0.35, hints: -1, lives: 2, help: 2, hardest: 1 },
-  normal: { seconds: 30, stages: 4, know: 0.7, hints: -1, lives: 2, help: 0, hardest: 1 },
-  hard: { seconds: 20, stages: 99, know: 1, hints: 3, lives: 3, help: 0, hardest: 0.4 },
+export const CHAIN: PerLevel<{ seconds: number; hints: number; lives: number; stages: number; know: number; extra: number; help: number; hardest: number }> = {
+  easy: { seconds: 45, hints: -1, lives: 2, stages: 3, know: 0.5, extra: 400, help: 2, hardest: 1 },
+  normal: { seconds: 30, hints: -1, lives: 2, stages: 4, know: 0.8, extra: 1200, help: 1, hardest: 1 },
+  hard: { seconds: 20, hints: 3, lives: 3, stages: 99, know: 1, extra: 2500, help: 1, hardest: 0.4 },
 };
 
 /** 卡牌對決：開始的生命、答題秒數、怪物的生命倍率、怪物每次攻擊多幾點、答錯時的威力（後面是帶著御守的） */
@@ -350,7 +350,7 @@ export function levelNote(game: LevelGame | 'spell', level: GameLevel, lang: Lan
     }
     case 'chain': {
       const c = CHAIN[level];
-      const know = { easy: '認得的字很少，會挑你接得下去的', normal: '認得不少字', hard: '認得所有的字，專挑難接的給你' }[level];
+      const know = { easy: '認得的字很少，會挑你接得下去的', normal: '認得不少字', hard: '認得很多字，專挑難接的給你' }[level];
       return `電腦 ${c.lives} 條命，${know}；每回合 ${c.seconds} 秒${c.hints < 0 ? '' : `，提示 ${c.hints} 次`}`;
     }
     case 'sevens':

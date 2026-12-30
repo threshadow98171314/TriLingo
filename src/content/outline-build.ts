@@ -22,9 +22,16 @@ import { encodeOutline, formatOutline } from './outline';
 const MORE_TEXT: Record<LangId, string> = { en: EN_MORE, ja: JA_MORE, ko: KO_MORE };
 const CONCEPTS = { en: EN_CONCEPTS, ja: JA_CONCEPTS, ko: KO_CONCEPTS };
 
-/** 猜詞的每日題目候選字：整個課程裡長度剛好的字，依課程順序（每日題目用日期挑其中一個，順序不能變） */
+/** 每日猜詞每個人的題目都一樣，只從比較常用的關卡出（英文到綠色證書、日文到 N3、韓文到中級），不會考到 N1 的字 */
+export const DAILY_STAGES: Record<LangId, readonly string[]> = {
+  en: ['en.orange', 'en.brown', 'en.green', 'en.town'],
+  ja: ['ja.kana', 'ja.n5', 'ja.n4', 'ja.n3', 'ja.town'],
+  ko: ['ko.hangul', 'ko.k1', 'ko.k2', 'ko.k3', 'ko.k4', 'ko.town'],
+};
+
+/** 猜詞的每日題目候選字：上面那些關卡裡長度剛好的字，依課程順序（每日題目用日期挑其中一個） */
 export function wordleIds(lang: LangId): string[] {
-  const items = COURSES[lang].stages.flatMap((st) => st.units.flatMap((u) => u.items)).filter(isVocab);
+  const items = COURSES[lang].stages.filter((st) => DAILY_STAGES[lang].includes(st.id)).flatMap((st) => st.units.flatMap((u) => u.items)).filter(isVocab);
   return wordlePool(items, lang).map((i) => i.id);
 }
 

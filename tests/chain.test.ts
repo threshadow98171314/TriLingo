@@ -56,16 +56,17 @@ describe('接龍對戰', () => {
     expect(C.aiMove(dict, known, new Set(['apple', 'egg']), prev, 'en', CHAIN.hard, new Set(), mulberry32(1))).toBeNull();
   });
 
-  it('簡單：電腦挑你學過的字接得下去的；困難：從最難接的字裡挑', () => {
-    // t 結尾有 3 個字能接、學過 2 個；n 結尾有 4 個字能接，都沒學過；y 結尾只有 2 個字能接
+  it('電腦先挑你學過的字接得下去的（簡單至少兩個、普通和困難至少一個）；困難再從最難接的字裡挑', () => {
+    // t 結尾有 3 個字能接、學過 2 個；n 結尾有 4 個字能接、學過 1 個；y 結尾有 2 個字能接，都沒學過
     const words = ['eat', 'even', 'easy', 'table', 'tape', 'tree', 'name', 'nose', 'nice', 'nine', 'yellow', 'yard'];
     const dict = C.buildDict(words.map((w) => v(w)), 'en');
     const known = new Set(['eat', 'even', 'easy']);
     const prev = C.chainWordOf(v('apple'), 'en')!;
-    const learned = new Set(['table', 'tape']);
+    const learned = new Set(['table', 'tape', 'name']);
     const says = (style: C.AiStyle) => new Set(Array.from({ length: 60 }, (_, seed) => C.aiMove(dict, known, new Set(['apple']), prev, 'en', style, learned, mulberry32(seed + 1))!.key));
     expect(says(CHAIN.easy)).toEqual(new Set(['eat']));
-    expect(says(CHAIN.normal)).toEqual(new Set(['eat', 'even', 'easy']));
+    expect(says(CHAIN.normal)).toEqual(new Set(['eat', 'even']));
+    expect(says(CHAIN.hard)).toEqual(new Set(['eat', 'even']));
     // 只從前幾成（至少 3 個）裡挑：候選夠多的時候才看得出差別
     const many = [...'abcdefghij'].map((c) => `e${c}${c}${c}`);
     const follow = [...'abcdefghij'].flatMap((c, i) => Array.from({ length: i + 2 }, (_, k) => `${c}${'xyzwvutsrqp'[k]}z`));
@@ -81,9 +82,21 @@ describe('接龍對戰', () => {
     expect(normal.lives).toBeLessThan(hard.lives);
     // 至少兩條命：不然說出一個罕見的結尾就贏了
     expect(easy.lives).toBeGreaterThanOrEqual(2);
-    expect([easy.know, normal.know, hard.know]).toEqual([...[easy.know, normal.know, hard.know]].sort((a, b) => a - b));
+    for (const k of ['know', 'extra'] as const) expect([easy[k], normal[k], hard[k]]).toEqual([easy[k], normal[k], hard[k]].sort((a, b) => a - b));
     expect(easy.seconds).toBeGreaterThan(normal.seconds);
     expect(normal.seconds).toBeGreaterThan(hard.seconds);
+  });
+
+  it('課程加再多單字，電腦認得的字數都一樣（難度才不會跟著變）', () => {
+    const words = (n: number, head: string) => C.buildDict(Array.from({ length: n }, (_, k) => v(head + [k % 26, Math.floor(k / 26) % 26, Math.floor(k / 676)].map((x) => String.fromCharCode(97 + x)).join(''))), 'en');
+    for (const rule of Object.values(CHAIN)) {
+      const own = words(300, 'a');
+      const [small, big] = [3000, 12000].map((n) => C.aiVocab(own, words(n, 'b'), rule, mulberry32(7)).size);
+      const want = own.length * rule.know + rule.extra;
+      for (const size of [small, big]) expect(Math.abs(size - want) / want).toBeLessThan(0.1);
+    }
+    // 字很少的時候：全部都認得，不會超過
+    expect(C.aiVocab([], words(50, 'b'), CHAIN.hard, mulberry32(1)).size).toBe(50);
   });
 
   it('英文：接最後一個字母，至少 3 個字母', () => {

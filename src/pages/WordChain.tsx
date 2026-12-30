@@ -134,13 +134,14 @@ function Game({ lang, play }: { lang: LangId; play: Play }) {
   const [learned] = useState(() => new Set(learnedVocab(getSave(), lang).flatMap((i) => C.chainWordOf(i, lang)?.key ?? [])));
   const back = `/l/${lang}/arcade`;
   const dict = useMemo(() => C.buildDict([...courseIndex(lang).items.values()].map((x) => x.item).filter(isVocab), lang), [lang]);
-  // 電腦認得的字：簡單、普通只用前幾個關卡的字（加上你學過的字），困難用整個課程
+  // 電腦認得的字：你學過的字的一部分，加上前幾個關卡裡固定字數的字
   const [known] = useState(() => {
     const idx = courseIndex(lang).items;
     const order = META[lang].stages.map((st) => st.id);
     const s = getSave();
-    const pool = dict.filter((w) => s.items[w.id] || order.indexOf(idx.get(w.id)?.stage.id ?? '') < rule.stages);
-    return C.knownSet(pool, rule.know, Math.random);
+    const own = dict.filter((w) => s.items[w.id]);
+    const others = dict.filter((w) => !s.items[w.id] && order.indexOf(idx.get(w.id)?.stage.id ?? '') < rule.stages);
+    return C.aiVocab(own, others, rule, Math.random);
   });
   const [entries, setEntries] = useState<Entry[]>([]);
   const [used, setUsed] = useState<Set<string>>(() => new Set());

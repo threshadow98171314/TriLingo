@@ -155,9 +155,12 @@ export function aiMove(
   return scored[Math.floor(rng() * scored.length)].w;
 }
 
-/** 電腦認得的字：隨機挑 share 比例（1＝全部） */
-export function knownSet(dict: ChainWord[], share: number, rng: Rng): Set<string> {
-  return new Set(dict.filter(() => share >= 1 || rng() < share).map((w) => w.key));
+/** 隨機挑 share 比例的字（1＝全部） */
+const someOf = (words: ChainWord[], share: number, rng: Rng): ChainWord[] => words.filter(() => share >= 1 || rng() < share);
+
+/** 電腦認得的字：你學過的字（own）的 know 比例，加上其他字（others）裡大約 extra 個，和字典有多大無關 */
+export function aiVocab(own: ChainWord[], others: ChainWord[], rule: { know: number; extra: number }, rng: Rng): Set<string> {
+  return new Set([...someOf(own, rule.know, rng), ...someOf(others, rule.extra / Math.max(1, others.length), rng)].map((w) => w.key));
 }
 
 export type Verdict = { ok: true; word: ChainWord } | { ok: false; reason: string; lose?: boolean };
