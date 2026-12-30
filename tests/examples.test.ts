@@ -27,10 +27,10 @@ describe('從課程句子裡找例句', () => {
   it('日文用讀音比對：同字不同音不會配錯', () => {
     const corpus = buildCorpus('ja', [
       id(ja('a', 'a', '気配[きくば]りが上手[じょうず]だ。|很會體貼人。'), '1'),
-      id(ja('b', 'b', '人[ひと]の気配[けはい]がする。|感覺有人。'), '2'),
+      id(ja('b', 'b', '人[ひと]の気配[けはい]がする。|好像有動靜。'), '2'),
     ]);
     const exs = examplesOf(id(ja('気配[けはい]', '動靜'), 'x'), 'ja', corpus);
-    expect(exs.map((e) => e.t)).toEqual(['感覺有人。']);
+    expect(exs.map((e) => e.t)).toEqual(['好像有動靜。']);
   });
 
   it('日文動詞、形容詞去掉活用語尾再比對', () => {
@@ -45,6 +45,45 @@ describe('從課程句子裡找例句', () => {
     expect(examplesOf(id(en('arrange', 'v.', '安排'), 'a'), 'en', corpus)).toHaveLength(1);
     const kc = buildCorpus('ko', [id(ko('x', 'x', 'x', '매일 공부해요.|每天讀書。'), '1')]);
     expect(examplesOf(id(ko('공부하다', 'gongbuhada', '讀書'), 'k'), 'ko', kc)).toHaveLength(1);
+  });
+
+  it('拼法一樣或包在別的字裡、意思不同的句子不拿來當例句', () => {
+    /** 這個字的例句裡會不會出現這一句 */
+    const uses = (lang: 'en' | 'ja' | 'ko', w: VocabItem, line: string) => {
+      const ex = lang === 'en' ? en('x', 'n.', 'x', line) : lang === 'ja' ? ja('x', 'x', line) : ko('x', 'x', 'x', line);
+      return examplesOf(id(w, 'w'), lang, buildCorpus(lang, [id(ex, '1')])).length === 1;
+    };
+    const e = (w: string, m: string, line: string, pos = 'v.') => uses('en', en(w, pos, m), line);
+    expect(e('ban', '禁止', 'A local band will play tonight.|今晚有禁止拍照的樂團表演。')).toBe(false);
+    expect(e('past', '過去', 'Paste it here.|把過去的內容貼在這裡。', 'n.')).toBe(false);
+    expect(e('last', '持續', 'Where did you last see it?|你最後在哪裡看到它？')).toBe(false);
+    expect(e('stop', '停止', 'The rain stopped.|雨停了。')).toBe(true);
+    expect(e('big', '大的', 'I need a bigger bag.|我需要更大的包包。', 'adj.')).toBe(true);
+    expect(e('at', '在', 'We met at noon.|我們在中午見面。', 'prep.')).toBe(true);
+
+    const j = (w: string, m: string, line: string) => uses('ja', ja(w, m), line);
+    expect(j('いかが', '如何', '夏[なつ]はすいかがよく売[う]れます。|夏天西瓜賣得如何。')).toBe(false);
+    expect(j('リスト', '清單', '彼女[かのじょ]はジャーナリストだ。|她是列清單的記者。')).toBe(false);
+    expect(j('写[うつ]る', '拍進', '写真[しゃしん]を写[うつ]しました。|拍了照片。')).toBe(false);
+    expect(j('写[うつ]る', '拍進', '私[わたし]も写[うつ]っている。|我也拍進去了。')).toBe(true);
+    expect(j('開[あ]く', '開', 'ドアを開[あ]けました。|開了門。')).toBe(false);
+    expect(j('消[け]す', '關掉；擦掉', '消[け]しゴムを忘[わす]れた。|忘了帶橡皮擦。')).toBe(false);
+    expect(j('消[け]す', '關掉；擦掉', '電気[でんき]を消[け]した。|把燈關掉了。')).toBe(true);
+    expect(j('読[よ]み', '讀音', '本[ほん]を読[よ]みました。|讀了書。')).toBe(false);
+    expect(j('太[ふと]る', '變胖', '線[せん]の太[ふと]さを変[か]える。|改變線條的粗細。')).toBe(false);
+    expect(j('食[た]べる', '吃', 'もう食[た]べた。|已經吃了。')).toBe(true);
+
+    const k = (w: string, m: string, line: string) => uses('ko', ko(w, 'x', m), line);
+    expect(k('기침', '咳嗽', '경기침체가 계속돼요.|景氣低迷，咳嗽不停。')).toBe(false);
+    expect(k('사과', '蘋果', '친구에게 사과했어요.|向朋友道歉了。')).toBe(false);
+    expect(k('바라다', '希望', '창밖을 바라봤어요.|望著窗外。')).toBe(false);
+    expect(k('나르다', '搬運', '나라의 운명이 걸렸어요.|關係到國家的命運。')).toBe(false);
+    expect(k('뒤지다', '翻找', '고기를 뒤집으세요.|請把肉翻面。')).toBe(false);
+    expect(k('다니다', '上（學、班）', '다녀오세요!|路上小心！')).toBe(false);
+    expect(k('마시다', '喝', '물을 마셔요.|喝水。')).toBe(true);
+    expect(k('어렵다', '困難', '시험이 어려웠어요.|考試很困難。')).toBe(true);
+    expect(k('만들다', '製作', '빵을 만드는 사람이에요.|是製作麵包的人。')).toBe(true);
+    expect(k('시장', '市場', '시장에서 샀어요.|在市場買的。')).toBe(true);
   });
 
   it('自己的例句排第一，最多三句', () => {

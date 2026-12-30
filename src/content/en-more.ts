@@ -347,4 +347,19 @@ collaborative|The two universities launched a collaborative research project.|�
 conclusive|The test results were not conclusive, so the doctor ordered more tests.|檢查結果無法確診，所以醫生安排了更多檢查。
 dormant|The volcano has been dormant for centuries.|這座火山已經休眠了好幾百年。
 decent|Everyone deserves a decent wage.|每個人都應該拿到像樣的薪水。
+
+# 同一個拼法還有別的意思的字：自己寫足三句，才不會從其他句子找到別的意思
+deliver|The store will deliver your sofa on Monday.|店家星期一會把沙發送到府上。
+party|The other party has not signed yet.|另一方還沒有簽名。
+attendee|Attendees must wear their name badges.|與會者必須配戴名牌。|We expect about two hundred attendees.|我們預計有兩百位與會者。
+hearing|The doctor tested my hearing.|醫生檢查了我的聽力。|Loud music can damage your hearing.|太大聲的音樂會損害聽力。
+shape|The cookies are in the shape of a star.|這些餅乾是星星的形狀。|Draw three different shapes.|畫出三個不同的形狀。
+wire|The wire is thin but strong.|這條金屬線很細，但是很牢固。|He cut the red wire.|他剪斷了紅色的電線。
+minutes|Please send the minutes to everyone.|請把會議紀錄寄給大家。|The minutes are attached to the email.|會議紀錄附在電子郵件裡。
+line|All our lines are busy now.|我們目前所有線路都在忙線中。|Please stay on the line.|請不要掛斷電話，稍等一下。
+lead|Who will lead the discussion?|誰要主持討論？|He leads a team of twelve engineers.|他帶領一個十二位工程師的團隊。
+gate|Boarding begins at gate five.|五號登機門開始登機。|Where is gate twenty?|二十號登機門在哪裡？
+level|This course is for beginner level students.|這門課適合初級程度的學生。|The two players are at the same level.|這兩位選手的水平差不多。
+advance|The soldiers advanced slowly.|士兵們緩緩前進。|The company gave her an advance on her salary.|公司預付了一部分薪水給她。
+determined|We are determined to finish on time.|我們下定決心要準時完成。|He had a determined look on his face.|他臉上露出堅決的神情。
 `;

@@ -4,7 +4,7 @@ import { mulberry32, sample } from '../src/core/rng';
 import { LANGS, type LangId, type VocabItem } from '../src/core/types';
 import { front, isVocab } from '../src/engine/exercises';
 import { senses } from '../src/engine/sameMeaning';
-import { PER_GROUP, pickPos, TOPIC_WORDS, TOPICS, topicSorter, topicsOf } from '../src/engine/topics';
+import { checkOther, PER_GROUP, pickPos, TOPIC_WORDS, TOPICS, topicSorter, topicsOf } from '../src/engine/topics';
 
 const vocab = (l: LangId): VocabItem[] => COURSES[l].stages.flatMap((s) => s.units.flatMap((u) => u.items.filter(isVocab))).filter((i) => i.kind !== 'char');
 const ALL = Object.fromEntries(LANGS.map((l) => [l, vocab(l)])) as Record<LangId, VocabItem[]>;
@@ -67,6 +67,13 @@ describe('分類大挑戰的主題表', () => {
     for (let s = 0; s < 40; s++) for (const g of ja.pick(2, mulberry32(s)) ?? []) expect(g.items.map((i) => i.w)).not.toContain('花');
     const ko = topicSorter('ko', ['배', '얼굴', '코', '입', '버스', '택시', '지하철'].map((w) => word('ko', w)), []);
     for (let s = 0; s < 40; s++) for (const g of ko.pick(2, mulberry32(s))!) expect(g.items.map((i) => i.w)).not.toContain('배');
+  });
+
+  it('課程裡同音、同形的字，另一個意思的主題都登記在 OTHER（還沒下載到那個字時也不會考錯）', () => {
+    for (const l of LANGS) expect(checkOther(l, ALL[l]), `${l}：把 missing 補進 topics.ts 的 OTHER，unknown 是打錯字或已經不在課程裡的字`).toEqual({ missing: [], unknown: [] });
+    // 真的抓得到漏掉的
+    const w = (m: string): VocabItem => ({ ...word('ja', '花'), w: 'てすと', r: undefined, furi: undefined, m });
+    expect(checkOther('ja', [w('樹'), w('鼻子')]).missing).toEqual(['てすと=body,nature']);
   });
 
   it('湊不出來就回傳 null；出過的主題還有別的可以換就不重複', () => {

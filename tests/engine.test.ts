@@ -352,7 +352,7 @@ describe('出題引擎', () => {
 
   it('英文拼字題：專有名詞第一個字母是大寫的字卡，其他字都是小寫', () => {
     const all = vocabOf('en');
-    const proper = all.filter((i) => i.kind === 'word' && /^[A-Z]/.test(i.w));
+    const proper = all.filter((i) => i.kind === 'word' && /^[A-Z][a-z]+$/.test(i.w)); // T-shirt、X-ray 有連字號，不出拼字題
     expect(proper.map((i) => i.w)).toEqual(expect.arrayContaining(['Monday', 'May', 'Christmas']));
     for (const i of [...proper, ...all.filter((x) => ['apple', 'march'].includes(x.w))]) {
       const ex = spellEx(i, all, ctxOf('en', 3), 20)!;

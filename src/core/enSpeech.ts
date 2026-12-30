@@ -34,6 +34,7 @@ const BASIC: Record<string, string> = {
   rebel: 'ribell',
   associate: 'associ-ate',
   affect: 'affekt', // 唸成 AFfect 是另一個字（心理學的「情感」）
+  content: 'con-tent', // 名詞「內容」，重音在前；重音在後是形容詞「滿足的」
 };
 
 /** 句子裡唸錯的（一樣只有 Windows 內建的語音） */
